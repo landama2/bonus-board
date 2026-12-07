@@ -2,30 +2,1208 @@
   "updated": "2026-12-07",
   "promos": [
     {
-      "id": "rb-novy-ucet-6x500-2026",
-      "bank": "Raiffeisenbank",
-      "product": "Personal account (CHYTRÝ, AKTIVNÍ or EXKLUZIVNÍ)",
+      "id": "csob-plus-konto-3000-2026",
+      "bank": "ČSOB",
+      "product": "Plus Konto",
       "category": "current-account",
-      "title": "Up to 3 000 Kč for a new personal account, 500 Kč a month for 6 months",
-      "reward": "6 × 500 Kč",
+      "title": "Up to 3 000 Kč for a new Plus Konto: 3 × 500 Kč, then 10 % cashback for 3 months",
+      "reward": "up to 1 500 Kč + up to 1 500 Kč cashback",
       "rewardCzk": 3000,
-      "audience": "new clients 18+, with no personal current account at RB in the 6 months before signing up",
+      "audience": "new clients aged 18–64 with no ČSOB account in the last 12 months",
       "conditions": [
-        "Open a personal account with the CHYTRÝ, AKTIVNÍ or EXKLUZIVNÍ plan.",
-        "500 Kč for each month in which the monthly activity condition is met, for 6 months."
+        "Open the account online in the ČSOB Smart app.",
+        "Months 1–3: 500 Kč for each month with at least 5 card payments (shops or online) and at least 15 000 Kč received.",
+        "Months 4–6: 10 % back on card payments, up to 500 Kč a month, with the same monthly activity.",
+        "Under 27: the 15 000 Kč incoming condition does not apply."
       ],
-      "goal": { "schedule": "monthly", "months": 6, "required": 1, "conditions": [{ "kind": "check", "label": "Meet RB's monthly activity condition (see terms)" }] },
+      "goal": {
+        "schedule": "monthly",
+        "months": 6,
+        "perMonth": true,
+        "conditions": [
+          {
+            "kind": "count",
+            "target": 5
+          },
+          {
+            "kind": "deposit",
+            "target": 15000,
+            "currency": "CZK"
+          }
+        ]
+      },
       "validUntil": "2026-12-31",
       "status": "active",
-      "confidence": "aggregator-only",
+      "confidence": "confirmed",
       "sources": [
-        { "url": "https://www.skrblik.cz/blog/nejlepsi-bonusy-u-beznych-uctu-ziskejte-odmenu-az-26-000-korun/", "kind": "aggregator", "checked": "2026-12-07" },
-        { "url": "https://www.top.cz/odmena-za-zalozeni-uctu-v-raiffeisenbank", "kind": "aggregator", "checked": "2026-12-07" }
+        {
+          "url": "https://www.csob.cz/lide/ucty/plus-konto",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.banky.cz/clanky/csob-dava-za-plus-konto-az-3000-kc-kdo-na-bonus-dosahne/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
       ],
       "firstSeen": "2026-12-07",
       "lastSeen": "2026-12-07",
       "lastChanged": "2026-12-07",
-      "notes": "Seen in search-result summaries only. The monthly activity condition (which payments or incoming amount count) still has to be read in RB's terms. Each month earns its own 500 Kč, so in the app this is a 6-month run where any month met pays out."
+      "notes": "Confirmed on csob.cz on 2026-12-07 (\"Akce platí do 31. 12. 2026\"). Finance.cz had reported an end on 30 November; the bank page supersedes it. Not combinable with other ČSOB current-account discounts."
+    },
+    {
+      "id": "csob-plus-konto-65plus-2500",
+      "bank": "ČSOB",
+      "product": "Plus Konto or Poštovní účet (65+)",
+      "category": "current-account",
+      "title": "Up to 2 500 Kč for new clients aged 65+",
+      "reward": "1 000 Kč + 3 × 500 Kč",
+      "rewardCzk": 2500,
+      "audience": "new clients aged 65+ with no ČSOB current account in the last year",
+      "conditions": [
+        "1 000 Kč when a pension of at least 15 000 Kč arrives in one of the first 3 months.",
+        "500 Kč for each of 3 consecutive months with at least 5 card payments."
+      ],
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "End date not stated in the source."
+    },
+    {
+      "id": "rb-novy-ucet-6x500-2026",
+      "bank": "Raiffeisenbank",
+      "product": "Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ)",
+      "category": "current-account",
+      "title": "Up to 3 000 Kč, or up to 6 000 Kč cashback, for a new personal account",
+      "reward": "6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč",
+      "rewardCzk": 6000,
+      "audience": "new clients 18+ with no personal current account at RB in the 6 months before signing up; students too",
+      "conditions": [
+        "Pick one of three rewards when opening the account; they exclude each other.",
+        "Cash: 500 Kč for each month with at least 10 card payments, for 6 months (up to 3 000 Kč).",
+        "Groceries: 10 % back at supermarkets and online grocers, up to 500 Kč a month for 12 months, in months with at least 10 card payments.",
+        "Entertainment: 50 % back on streaming, music and AI subscriptions, up to 500 Kč a month for 12 months, in months with at least 10 card payments."
+      ],
+      "goal": {
+        "schedule": "monthly",
+        "months": 6,
+        "perMonth": true,
+        "conditions": [
+          {
+            "kind": "count",
+            "target": 10
+          }
+        ]
+      },
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.skrblik.cz/blog/nejlepsi-bonusy-u-beznych-uctu-ziskejte-odmenu-az-26-000-korun/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.top.cz/odmena-za-zalozeni-uctu-v-raiffeisenbank",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "rb.cz pages could not be read (JavaScript-only or moved). The two cashback options are worth up to 6 000 Kč but only if you spend enough in those categories."
+    },
+    {
+      "id": "unicredit-novy-ucet-4000-2026",
+      "bank": "UniCredit Bank",
+      "product": "Účet START, OPEN or TOP",
+      "category": "current-account",
+      "title": "Up to 4 000 Kč: 400 Kč for every month with 10 card payments, for 10 months",
+      "reward": "10 × 400 Kč",
+      "rewardCzk": 4000,
+      "audience": "new clients with no UniCredit account in the last 12 months and no other acquisition bonus in the last 3 years",
+      "conditions": [
+        "Open a START, OPEN or TOP account between 1 Oct and 31 Dec 2026.",
+        "400 Kč for each of the first 10 months with at least 10 card payments at shops or online (ATM withdrawals and top-ups of wallets like Revolut don’t count).",
+        "Paid the following month."
+      ],
+      "goal": {
+        "schedule": "monthly",
+        "months": 10,
+        "perMonth": true,
+        "conditions": [
+          {
+            "kind": "count",
+            "target": 10
+          }
+        ]
+      },
+      "validFrom": "2026-10-01",
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.mesec.cz/n/akcni-nabidky/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.banky.cz/clanky/unicredit-dava-az-4-000-kc-za-novy-ucet-kdo-na-odmenu-dosahne/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "unicreditbank.cz refused automated access. The bank may extend or end the campaign early."
+    },
+    {
+      "id": "unicredit-open-young-2200",
+      "bank": "UniCredit Bank",
+      "product": "Studentský účet OPEN Young",
+      "category": "current-account",
+      "title": "Up to 2 200 Kč for students opening OPEN Young with an Alive App promo code",
+      "reward": "500 Kč + 500 Kč + cashback up to 6 × 200 Kč",
+      "rewardCzk": 2200,
+      "audience": "new clients aged 15–25 with no UniCredit account in the last 12 months",
+      "conditions": [
+        "Enter a promo code generated in the Alive App when opening the account.",
+        "500 Kč for activating the debit card within 14 days of opening.",
+        "500 Kč for at least 3 card payments in the following month.",
+        "10 % cashback on card payments, up to 200 Kč a month, for the next 6 months."
+      ],
+      "validFrom": "2026-09-01",
+      "validUntil": "2027-08-31",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.unicreditbank.cz/content/dam/cee2020-pws-cz/cz-dokumenty/kampane/Podminky-marketingove-kampane-young.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07"
+    },
+    {
+      "id": "unicredit-detsky-ucet-500-2026",
+      "bank": "UniCredit Bank",
+      "product": "Children’s account",
+      "category": "current-account",
+      "title": "500 Kč for a child’s new account with a 500 Kč balance",
+      "reward": "500 Kč",
+      "rewardCzk": 500,
+      "audience": "children up to 15 who are new UniCredit clients",
+      "conditions": [
+        "Open a children’s account for a new client aged 15 or under by the end of 2026.",
+        "Have a balance of at least 500 Kč on it within one month of opening.",
+        "Paid within 3 months."
+      ],
+      "goal": {
+        "schedule": "window",
+        "days": 30,
+        "conditions": [
+          {
+            "kind": "balance",
+            "target": 500,
+            "currency": "CZK"
+          }
+        ]
+      },
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07"
+    },
+    {
+      "id": "moneta-tom-plus-cashback-5",
+      "bank": "MONETA Money Bank",
+      "product": "Tom Plus",
+      "category": "current-account",
+      "title": "5 % back on card payments for the first 6 months, up to 3 000 Kč",
+      "reward": "5 % cashback, up to 500 Kč a month",
+      "rewardCzk": 3000,
+      "audience": "new clients",
+      "conditions": [
+        "Open a Tom Plus account and pay with its debit card.",
+        "5 % back on card payments for 6 months, capped at 500 Kč a month (reached at 10 000 Kč spent a month), 3 000 Kč in total.",
+        "Combines with MONETA’s Odměny merchant rewards."
+      ],
+      "goal": {
+        "schedule": "monthly",
+        "months": 6,
+        "perMonth": true,
+        "conditions": [
+          {
+            "kind": "spend",
+            "target": 10000,
+            "currency": "CZK"
+          }
+        ]
+      },
+      "validFrom": "2026-09-01",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.banky.cz/clanky/moneta-nabidne-novym-klientum-5-vratku-z-plateb-kartou-az-do-3-000-kc/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.finance.cz/aktuality/moneta-vrati-novym-klientum-az-3-000-kc-z-kazde-platby-kartou-dostanou-5-zpet/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "No end date published. moneta.cz refused automated access."
+    },
+    {
+      "id": "mbank-bonus-mkonto-business-5000",
+      "bank": "mBank",
+      "product": "mKonto + mKonto Business (code BONUS)",
+      "category": "current-account",
+      "title": "Up to 5 000 Kč for opening mKonto and mKonto Business with the code BONUS",
+      "reward": "3 000 Kč + 2 × 1 000 Kč",
+      "rewardCzk": 5000,
+      "audience": "clients with no mKonto or mKonto Business between 1 Jan 2025 and 4 Oct 2026; needs a trade licence (IČO) for the business account",
+      "conditions": [
+        "Open mKonto with the code BONUS, then mKonto Business (also with BONUS) within 3 days: 3 000 Kč.",
+        "1 000 Kč for at least one incoming payment to the business account in each of the next two months.",
+        "Existing mKonto owners without a business account: up to 2 000 Kč for opening mKonto Business with BONUS and the same incoming payments."
+      ],
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Only top.cz reports this offer; a search of mbank.cz documents found only an earlier BONUS promotion (fuel-station cashback, ended). Confirm before acting."
+    },
+    {
+      "id": "airbank-o2-300",
+      "bank": "Air Bank",
+      "product": "Účet + O2 (Unity)",
+      "category": "current-account",
+      "title": "300 Kč every month for O2 customers who pay O2 from Air Bank",
+      "reward": "300 Kč a month",
+      "rewardCzk": 3600,
+      "audience": "new and existing Air Bank clients with O2 services",
+      "conditions": [
+        "Pay an O2 tariff of at least 600 Kč a month from the Air Bank account, on time.",
+        "Be a member of Unity (set in internet banking).",
+        "Each month: at least 25 000 Kč received and at least 5 card payments."
+      ],
+      "goal": {
+        "schedule": "monthly",
+        "perMonth": true,
+        "conditions": [
+          {
+            "kind": "deposit",
+            "target": 25000,
+            "currency": "CZK"
+          },
+          {
+            "kind": "count",
+            "target": 5
+          },
+          {
+            "kind": "check",
+            "label": "O2 bill paid from Air Bank"
+          }
+        ]
+      },
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Ongoing, no end date. rewardCzk is 12 months × 300 Kč."
+    },
+    {
+      "id": "airbank-detsky-ucet-300",
+      "bank": "Air Bank",
+      "product": "Účet pro dítě",
+      "category": "current-account",
+      "title": "300 Kč for opening a child’s account",
+      "reward": "300 Kč",
+      "rewardCzk": 300,
+      "audience": "existing Air Bank clients",
+      "conditions": [
+        "Existing client opens an account for a child aged 8–14 in the My Air app, with the child as a disposer.",
+        "The child must be new to Air Bank."
+      ],
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07"
+    },
+    {
+      "id": "kb-novy-klient-4000-2026",
+      "bank": "Komerční banka",
+      "product": "KB+ account",
+      "category": "current-account",
+      "title": "Up to 4 000 Kč for new clients (autumn campaign)",
+      "reward": "up to 3 000 Kč + 1 000 Kč for moving an account",
+      "rewardCzk": 4000,
+      "conditions": [
+        "1 000 Kč for each month with at least 15 000 Kč received and at least 5 card payments, up to 3 000 Kč.",
+        "1 000 Kč for moving an account from another bank."
+      ],
+      "validFrom": "2026-10-25",
+      "validUntil": "2026-11-30",
+      "status": "ended",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.mesec.cz/n/akcni-nabidky/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.e15.cz/finexpert/banky-a-ucty/komercni-banka-laka-na-bonus-4-000-korun-cas-na-ziskani-penez-se-ale-krati-1433236",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Search results give the campaign as 25 Oct – 30 Nov 2026. top.cz lists no KB cash reward in December."
+    },
+    {
+      "id": "csas-detsky-ucet-500-2026",
+      "bank": "Česká spořitelna",
+      "product": "Children’s account (8–17)",
+      "category": "current-account",
+      "title": "Up to 500 Kč for a child’s account: 100 Kč a month for 5 months",
+      "reward": "5 × 100 Kč",
+      "rewardCzk": 500,
+      "conditions": [
+        "100 Kč for each of 5 months with at least 3 card payments."
+      ],
+      "validUntil": "2026-11-13",
+      "status": "ended",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07"
+    },
+    {
+      "id": "rb-podnikatel-1000",
+      "bank": "Raiffeisenbank",
+      "product": "Business account",
+      "category": "current-account",
+      "title": "1 000 Kč for a new business account",
+      "reward": "1 000 Kč",
+      "rewardCzk": 1000,
+      "audience": "sole traders and companies with no RB business account in the last 6 months",
+      "conditions": [
+        "Open a new business current account and use it actively (the bank sends the condition by SMS or e-mail in the first month).",
+        "Paid by the end of the 2nd month."
+      ],
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Until further notice."
+    },
+    {
+      "id": "kb-sporici-ucet-4-2",
+      "bank": "Komerční banka",
+      "product": "Spořicí účet",
+      "category": "savings",
+      "title": "Up to 4,2 % p.a. up to 1 000 000 Kč with any KB tariff",
+      "reward": "up to 4,2 % p.a. up to 1 000 000 Kč",
+      "conditions": [
+        "Open a savings account and, together or within 3 months, any KB tariff (the free Start tariff counts).",
+        "The bonus rate applies to balances up to 1 000 000 Kč, for new and existing clients."
+      ],
+      "goal": {
+        "schedule": "monthly",
+        "conditions": [
+          {
+            "kind": "check",
+            "label": "Keep a KB tariff"
+          }
+        ]
+      },
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.kb.cz/cs/obcane/sporeni/sporici-ucet",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "The rate can change; KB publishes it in its rate notice."
+    },
+    {
+      "id": "mbank-msporici-plus-4-41",
+      "bank": "mBank",
+      "product": "mSpořicí účet Plus",
+      "category": "savings",
+      "title": "4,41 % p.a. up to 250 000 Kč for active clients",
+      "reward": "4,41 % p.a. up to 250 000 Kč",
+      "conditions": [
+        "Each month: at least 15 000 Kč received and at least 5 card payments (card, phone or watch).",
+        "New users get the bonus rate for the first quarter without conditions.",
+        "Higher balances, up to 3 000 000 Kč, earn a lower rate."
+      ],
+      "goal": {
+        "schedule": "monthly",
+        "conditions": [
+          {
+            "kind": "deposit",
+            "target": 15000,
+            "currency": "CZK"
+          },
+          {
+            "kind": "count",
+            "target": 5
+          }
+        ]
+      },
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.mbank.cz/osobni/ucty/mkonto/",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Rate seen on mbank.cz; the conditions come from top.cz."
+    },
+    {
+      "id": "rb-bonusovy-sporici-ucet",
+      "bank": "Raiffeisenbank",
+      "product": "Bonusový spořicí účet",
+      "category": "savings",
+      "title": "Bonus savings rate up to 4,5 % p.a. for active clients",
+      "reward": "up to 4,5 % p.a.",
+      "conditions": [
+        "Bonus rate for clients who use their RB account actively (card payments each month)."
+      ],
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.rb.cz/",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "rb.cz advertises \"až 4,5 %\"; arecenze.cz reports 4,20 % up to 250 000 Kč from 1 Dec 2026. The exact tiers and card-payment count need the terms."
+    },
+    {
+      "id": "csas-level-up-5-2",
+      "bank": "Česká spořitelna",
+      "product": "Spořicí účet (Level Up)",
+      "category": "savings",
+      "title": "Savings rate from 0,20 % up to 5,20 % p.a., by Level Up loyalty level",
+      "reward": "up to 5,20 % p.a.",
+      "conditions": [
+        "Since 1 Oct 2026 the rate depends on Level Up points, earned for products and money held at the bank.",
+        "Start 0,20 %; level 1 up to 0,75 %; level 2 up to 2,50 %; level 3 up to 4,70 %; level 4 up to 5,20 %.",
+        "The top rates include an optional reward that competes with other rewards in the same group (one per group per 12 months)."
+      ],
+      "validFrom": "2026-10-01",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.finance.cz/aktuality/ceska-sporitelna-od-1-rijna-2026-nabizi-sporici-ucet-s-urokovou-sazbou-az-5-20-co-pro-ni-musite-udelat/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Most clients get far less than the headline rate."
+    },
+    {
+      "id": "moneta-sporici-4-5",
+      "bank": "MONETA Money Bank",
+      "product": "Spořicí účet",
+      "category": "savings",
+      "title": "4,5 % p.a. for savings accounts opened after 16 Sep 2026",
+      "reward": "4,5 % p.a.",
+      "conditions": [
+        "Applies only to savings accounts opened after 16 Sep 2026; older accounts get 2,6 %."
+      ],
+      "validFrom": "2026-09-16",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Balance cap and other conditions not yet read."
+    },
+    {
+      "id": "vub-sporeni-4-1",
+      "bank": "VÚB banka",
+      "product": "Spoření bez limitů",
+      "category": "savings",
+      "title": "4,10 % p.a. with no conditions",
+      "reward": "4,10 % p.a.",
+      "conditions": [
+        "No conditions and no balance limit (as reported on 12 Nov 2026)."
+      ],
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Outside the core list of banks, included as the best unconditional rate reported. An October table gave 3,8 %."
+    },
+    {
+      "id": "creditas-vyplatni-ucet-4-6",
+      "bank": "CREDITAS",
+      "product": "Výplatní účet + spoření",
+      "category": "savings",
+      "title": "4,60 % p.a. with card payments and income, 3,25 % without conditions",
+      "reward": "4,60 % p.a.",
+      "conditions": [
+        "The higher rate needs card payments and regular income to the CREDITAS payroll account."
+      ],
+      "validFrom": "2026-11-14",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Outside the core list of banks. Exact thresholds not yet read."
+    },
+    {
+      "id": "kb-detsky-sporici-500",
+      "bank": "Komerční banka",
+      "product": "Children’s savings account",
+      "category": "savings",
+      "title": "KB doubles a child’s first 500 Kč",
+      "reward": "500 Kč",
+      "rewardCzk": 500,
+      "conditions": [
+        "Open a children’s savings account (alone or with the Start or Standard tariff) for a child under 18.",
+        "Send at least 500 Kč to it within two months; KB adds 500 Kč."
+      ],
+      "goal": {
+        "schedule": "window",
+        "days": 60,
+        "conditions": [
+          {
+            "kind": "deposit",
+            "target": 500,
+            "currency": "CZK"
+          }
+        ]
+      },
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "End date not stated."
+    },
+    {
+      "id": "rb-kreditni-karta-style-2026",
+      "bank": "Raiffeisenbank",
+      "product": "Kreditní karta STYLE",
+      "category": "credit-card",
+      "title": "10 % back on payments in the first 90 days, up to 3 000 Kč",
+      "reward": "up to 3 000 Kč",
+      "rewardCzk": 3000,
+      "conditions": [
+        "10 % back on card payments in the first 90 days."
+      ],
+      "validFrom": "2026-06-01",
+      "validUntil": "2026-08-31",
+      "status": "ended",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.rb.cz/attachments/pi/pravidla-reklamni-akce/2026/pravidla_reklamni_akce_2026-kreditni_karta_STYLE.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07"
+    },
+    {
+      "id": "csas-doporucte-george",
+      "bank": "Česká spořitelna",
+      "product": "Doporučte George",
+      "category": "referral",
+      "title": "Up to 6 000 Kč for referring friends: 400 Kč a month to both of you",
+      "reward": "3 × 400 Kč each, up to 5 friends",
+      "rewardCzk": 6000,
+      "conditions": [
+        "The friend enters your code when opening a Standard, Plus or Premier account in George.",
+        "For each of the next 3 months with at least 4 card payments, you and the friend each get 400 Kč.",
+        "Up to 5 referred friends (6 000 Kč)."
+      ],
+      "status": "unclear",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.csas.cz/static_grg/cs/MGM/Prilohy/pravidla_marketingove_akce_doporucte_george.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "top.cz lists it in December 2026, but another overview says it ended on 28 Feb 2026. The rules PDF found is dated 1 Oct 2025."
+    },
+    {
+      "id": "mbank-doporucte-mbank",
+      "bank": "mBank",
+      "product": "Doporučte mBank",
+      "category": "referral",
+      "title": "1 000 Kč per referred friend who pays 10× by card, plus 1 000 Kč for every third",
+      "reward": "up to 26 000 Kč",
+      "rewardCzk": 26000,
+      "conditions": [
+        "Send a promo code from the app to up to 20 friends with no mBank account between 1 Jan 2024 and 1 Jan 2026.",
+        "The friend makes 10 card payments (phone, watch, ring or bracelet) within 60 days: 100 Kč per payment, 1 000 Kč per friend.",
+        "Extra 1 000 Kč for every third referred friend who makes at least one payment."
+      ],
+      "validFrom": "2026-01-30",
+      "validUntil": "2026-11-30",
+      "status": "unclear",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.mbank.cz/informace-k-produktum/dokumenty-ke-stazeni/dokumenty/akce/doporucte-mbank_pravidla-unor2026.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "The rules were extended several times; the latest end date in them is 30 Nov 2026. top.cz still lists the offer in December, so it may have been extended again."
+    },
+    {
+      "id": "rb-doporuceni",
+      "bank": "Raiffeisenbank",
+      "product": "Odměna za doporučení",
+      "category": "referral",
+      "title": "1 000 Kč for each friend who opens a personal account or building savings",
+      "reward": "1 000 Kč (2 000 Kč for some products)",
+      "rewardCzk": 1000,
+      "audience": "existing RB clients; the friend must be new to the RB group and 18+",
+      "conditions": [
+        "Send the link from the app (Nabídky); the friend registers a phone number with it and opens and activates a product within 30 days.",
+        "1 000 Kč for a personal account or building savings; 2 000 Kč for another product type."
+      ],
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "The source text naming the 2 000 Kč product was cut off."
+    },
+    {
+      "id": "airbank-pozvani-pratel",
+      "bank": "Air Bank",
+      "product": "Pozvání přátel",
+      "category": "referral",
+      "title": "500 Kč for the friend who opens an account through your link",
+      "reward": "500 Kč",
+      "rewardCzk": 500,
+      "conditions": [
+        "The friend opens a new framework agreement with a current account through your link within 45 days.",
+        "The friend gets 500 Kč after activation."
+      ],
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Until further notice. The reward goes to the new client."
+    },
+    {
+      "id": "trinity-doporuceni",
+      "bank": "Trinity Bank",
+      "product": "Doporučení",
+      "category": "referral",
+      "title": "Up to 1 500 Kč each for referring a friend who saves new money",
+      "reward": "up to 1 500 Kč each",
+      "rewardCzk": 1500,
+      "conditions": [
+        "The friend names you when opening a savings account online or at a branch.",
+        "Paid monthly for up to 5 months; the amount depends on the friend’s average daily balance of new money."
+      ],
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Outside the core list of banks."
+    },
+    {
+      "id": "revolut-welcome-500",
+      "bank": "Revolut",
+      "product": "Welcome bonus",
+      "category": "referral",
+      "title": "500 Kč for a new user who spends 500 Kč in the first month",
+      "reward": "500 Kč",
+      "rewardCzk": 500,
+      "conditions": [
+        "Register through a promotional link, add a card and make payments totalling 500 Kč within a month of opening."
+      ],
+      "goal": {
+        "schedule": "window",
+        "days": 30,
+        "conditions": [
+          {
+            "kind": "spend",
+            "target": 500,
+            "currency": "CZK"
+          }
+        ]
+      },
+      "validUntil": "2026-12-31",
+      "status": "unclear",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.cestujlevne.com/akcni-letenky/ziskej-exkluzivni-bonus-500-kc-za-registraci-do-revolutu",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Reported only by a travel-deals site with its own link; not found in Revolut’s Czech terms."
+    },
+    {
+      "id": "rsts-stavebko-6000-2026",
+      "bank": "Raiffeisen stavební spořitelna",
+      "product": "Stavební spoření",
+      "category": "building-savings",
+      "title": "Up to 6 000 Kč for a new building savings contract",
+      "reward": "up to 6 000 Kč",
+      "rewardCzk": 6000,
+      "conditions": [
+        "New contract signed from 1 Sep 2026.",
+        "First deposit by 30 Dec 2026 (the bank’s model example)."
+      ],
+      "validFrom": "2026-09-01",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finance.cz/aktuality/raiffeisen-stavebni-sporitelna-nabidne-od-1-zari-odmenu-6000-kc-za-stavebni-sporeni/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Exact deposit and balance conditions not yet read."
+    },
+    {
+      "id": "burinka-bonus-velky-vklad-2026",
+      "bank": "Buřinka (Česká spořitelna)",
+      "product": "Stavební spoření",
+      "category": "building-savings",
+      "title": "2 500 Kč for saving 75 000 Kč within 5 months of a new contract",
+      "reward": "2 500 Kč",
+      "rewardCzk": 2500,
+      "conditions": [
+        "New contract signed from 6 Feb 2026.",
+        "Deposit at least 75 000 Kč within 5 months."
+      ],
+      "goal": {
+        "schedule": "window",
+        "days": 150,
+        "conditions": [
+          {
+            "kind": "deposit",
+            "target": 75000,
+            "currency": "CZK"
+          }
+        ]
+      },
+      "validFrom": "2026-02-06",
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://gql.burinka.cz/media/2026/02/20260206-podminky-marketingove-akce-stavebko-v01.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "A December report says Buřinka’s bonus ends with the year. The terms PDF was found in search but could not be opened here (host not allowed), so the exact end date is unconfirmed."
+    }
+  ],
+  "changes": [
+    {
+      "date": "2026-12-07",
+      "id": "rb-novy-ucet-6x500-2026",
+      "kind": "changed",
+      "text": "Terms read: 10 card payments a month, plus two cashback options worth up to 6 000 Kč."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "csob-plus-konto-3000-2026",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "csob-plus-konto-65plus-2500",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "unicredit-novy-ucet-4000-2026",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "unicredit-open-young-2200",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "unicredit-detsky-ucet-500-2026",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "moneta-tom-plus-cashback-5",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "mbank-bonus-mkonto-business-5000",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "airbank-o2-300",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "airbank-detsky-ucet-300",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "rb-podnikatel-1000",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "kb-sporici-ucet-4-2",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "mbank-msporici-plus-4-41",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "rb-bonusovy-sporici-ucet",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "csas-level-up-5-2",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "moneta-sporici-4-5",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "vub-sporeni-4-1",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "creditas-vyplatni-ucet-4-6",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "kb-detsky-sporici-500",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "csas-doporucte-george",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "mbank-doporucte-mbank",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "rb-doporuceni",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "airbank-pozvani-pratel",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "trinity-doporuceni",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "revolut-welcome-500",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "rsts-stavebko-6000-2026",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "burinka-bonus-velky-vklad-2026",
+      "kind": "new",
+      "text": "Added in the first full survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "kb-novy-klient-4000-2026",
+      "kind": "ended",
+      "text": "Ended on 2026-11-30."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "csas-detsky-ucet-500-2026",
+      "kind": "ended",
+      "text": "Ended on 2026-11-13."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "rb-kreditni-karta-style-2026",
+      "kind": "ended",
+      "text": "Ended on 2026-08-31."
     }
   ]
 }

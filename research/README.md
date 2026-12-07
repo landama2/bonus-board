@@ -5,7 +5,7 @@ A dataset of the major bank promotions in Czechia, kept up to date by a weekly C
 
 | File | What |
 |---|---|
-| `promos.json` | The data: one entry per promotion (shape in `promos.ts`, type `Promo`). |
+| `promos.json` | The data: one entry per promotion (type `Promo` in `promos.ts`), and `changes`, the change log. |
 | `report.md` | Readable report, generated from `promos.json`. Don't edit by hand. |
 | `CHANGELOG.md` | One section per run: what was added, changed, ended. Newest first. |
 | `sources.md` | Banks, aggregators and categories to cover. |
@@ -32,7 +32,8 @@ This is the procedure a run follows. It is written as instructions to Claude.
    - `goal`: fill it in when the conditions map cleanly onto the app's goals (see `GoalTemplate` in `promos.ts`).
    - Never invent a number, a date or a URL. When unsure, write `status: "unclear"` and the doubt in `notes`.
 5. **Check and render:** `npm run research`. It fails on bad data; fix and rerun until it passes.
-6. **Log:** add a section at the top of `CHANGELOG.md`: `## YYYY-MM-DD`, then **New**, **Changed**, **Ended**, and
+6. **Log:** add one entry per new, changed or ended promotion at the top of `changes` in `promos.json` (newest first;
+   the app's Offers page shows these), and a section at the top of `CHANGELOG.md`: `## YYYY-MM-DD`, then **New**, **Changed**, **Ended**, and
    **Couldn't check** (sources that failed, and why). Write "No changes" when nothing changed.
 7. **Commit** `research/` only, with the message `research: weekly update YYYY-MM-DD`, and push to the working branch.
    Touch nothing outside `research/` (fixing a moved link in `sources.md` is fine).

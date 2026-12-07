@@ -20,6 +20,14 @@ Prefer the bank's own pages and its terms PDFs ("pravidla akce", "podmínky akce
 
 The paths above are starting points: banks move pages. When one is gone, search instead, and fix the link here.
 
+Also seen and worth covering: VÚB banka, CREDITAS, Trinity Bank, Raiffeisen stavební spořitelna, Buřinka, Modrá pyramida, ČSOB Stavební spořitelna.
+
+## Access notes (2026-12-07)
+- unicreditbank.cz, moneta.cz, partnersbanka.cz, penize.cz: refuse plain fetches (403). Use web search, or their terms PDFs where those load.
+- rb.cz, csas.cz, airbank.cz: pages render with JavaScript. Use a headless browser (Playwright is installed) or the terms PDFs.
+- csob.cz, kb.cz, mbank.cz: render fine in a headless browser.
+- Hosts outside the environment's allowlist (e.g. banky.cz, arecenze.cz, burinka.cz, cdn.revolut.com) can only be reached through web search.
+
 ## Aggregators and news (leads only)
 - https://www.mesec.cz/n/akcni-nabidky/
 - https://www.penize.cz
@@ -28,6 +36,8 @@ The paths above are starting points: banks move pages. When one is gone, search 
 - https://www.skrblik.cz
 - https://www.finance.cz
 - https://finex.cz
+- https://www.banky.cz
+- https://www.arecenze.cz (savings rates)
 
 ## Categories
 current accounts (welcome bonuses, fee waivers), savings accounts and term deposits (bonus rates and their conditions),

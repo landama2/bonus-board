@@ -23,6 +23,7 @@ export type GoalTemplate = {
   schedule: 'monthly' | 'once' | 'window';
   months?: number;   // monthly: fixed run length
   required?: number; // monthly: months that must be met, when fewer than all
+  perMonth?: boolean; // monthly: each month met pays out on its own (e.g. 500 Kč for every month with 10 card payments)
   days?: number;     // window: days from the start (e.g. from signing up)
   conditions: { kind: 'count' | 'spend' | 'deposit' | 'balance' | 'check'; target?: number; currency?: string; label?: string }[];
 };
@@ -51,7 +52,15 @@ export type Promo = {
   notes?: string;          // catches, fine print, doubts
 };
 
-export type Dataset = { updated: string; promos: Promo[] };
+/** One line of the change log, shown on the app's Offers page. Newest first. */
+export type Change = {
+  date: string;            // 'YYYY-MM-DD' of the run that saw it
+  id: string;              // the promotion's id
+  kind: 'new' | 'changed' | 'ended';
+  text: string;            // what changed, one short English sentence: 'Bonus raised from 3 000 to 4 000 Kč.'
+};
+
+export type Dataset = { updated: string; promos: Promo[]; changes: Change[] };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const isDay = (s: unknown): s is string => typeof s === 'string' && DAY.test(s) && !Number.isNaN(Date.parse(s));
@@ -92,6 +101,15 @@ export function check(d: Dataset, today: string): string[] {
       if (g.required != null && (g.months == null || g.required > g.months)) errs.push(`${at} goal.required needs months, and not more than it.`);
     }
   }
+  if (!Array.isArray(d.changes)) errs.push('`changes` must be a list.');
+  for (const c of d.changes ?? []) {
+    const at = `change ${c.date} ${c.id}:`;
+    if (!isDay(c.date)) errs.push(`${at} date must be YYYY-MM-DD.`);
+    if (!ids.has(c.id)) errs.push(`${at} no promotion has this id.`);
+    if (!['new', 'changed', 'ended'].includes(c.kind)) errs.push(`${at} unknown kind "${c.kind}".`);
+    if (!c.text?.trim()) errs.push(`${at} text is empty.`);
+  }
+  if ((d.changes ?? []).some((c, i, a) => i > 0 && c.date > a[i - 1]!.date)) errs.push('`changes` must be newest first.');
   return errs;
 }
 
@@ -113,6 +131,11 @@ export function render(d: Dataset, today: string): string {
     `${active.length} active, ${d.promos.filter((p) => p.status === 'upcoming').length} upcoming, ${d.promos.filter((p) => p.status === 'unclear').length} unclear, ${d.promos.filter((p) => p.status === 'ended').length} ended.`,
     '',
   ];
+  const recent = (d.changes ?? []).filter((c) => c.date === d.updated);
+  if (recent.length) {
+    const name = (id: string) => { const p = d.promos.find((x) => x.id === id); return p ? `${p.bank}: ${p.product}` : id; };
+    out.push(`## Changes on ${d.updated}`, '', ...recent.map((c) => `- **${c.kind}** · ${name(c.id)}: ${c.text}`), '');
+  }
   const ending = active.filter(soon);
   if (ending.length) out.push('## Ending within 30 days', '', head, ...ending.map(row), '');
   out.push('## Active, by value', '', head, ...active.map(row), '');
