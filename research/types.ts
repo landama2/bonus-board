@@ -1,0 +1,59 @@
+// Shapes of research/promos.json, shared by the checker (promos.ts) and the app's Offers screen.
+// No Node or DOM imports here: both sides compile this file.
+
+export const CATEGORIES = {
+  'current-account': 'Current accounts',
+  'savings': 'Savings accounts and term deposits',
+  'credit-card': 'Credit cards',
+  'referral': 'Referral bonuses',
+  'building-savings': 'Building savings (stavební spoření)',
+  'investment': 'Investment platforms',
+  'other': 'Other',
+} as const;
+export type Category = keyof typeof CATEGORIES;
+
+export type Status = 'active' | 'upcoming' | 'ended' | 'unclear';
+
+/** How the promotion would look as a goal in the app (see src/logic.ts). Optional: only when it maps cleanly. */
+export type GoalTemplate = {
+  schedule: 'monthly' | 'once' | 'window';
+  months?: number;   // monthly: fixed run length
+  required?: number; // monthly: months that must be met, when fewer than all
+  perMonth?: boolean; // monthly: each month met pays out on its own (e.g. 500 Kč for every month with 10 card payments)
+  days?: number;     // window: days from the start (e.g. from signing up)
+  conditions: { kind: 'count' | 'spend' | 'deposit' | 'balance' | 'check'; target?: number; currency?: string; label?: string }[];
+};
+
+export type Source = { url: string; kind: 'bank' | 'terms' | 'aggregator'; checked: string };
+
+export type Promo = {
+  id: string;              // stable slug, e.g. 'rb-novy-ucet-6x500-2026'; never reused for a different offer
+  bank: string;            // 'Raiffeisenbank'
+  product: string;         // 'Chytrý účet'
+  category: Category;
+  title: string;           // one-line English summary
+  reward: string;          // as the bank states it: '6 × 500 Kč', '5,5 % p.a. up to 250 000 Kč'
+  rewardCzk?: number;      // best-case value in CZK, for sorting; leave out when it can't be estimated honestly
+  audience?: string;       // who qualifies: 'new clients 18+, no RB account in the last 6 months'
+  conditions: string[];    // what must be done, in plain English, with numbers and deadlines
+  goal?: GoalTemplate;
+  validFrom?: string;      // 'YYYY-MM-DD': first day you can sign up
+  validUntil?: string;     // 'YYYY-MM-DD': last day you can sign up
+  status: Status;
+  confidence: 'confirmed' | 'aggregator-only'; // confirmed = read on the bank's own page or terms PDF
+  sources: Source[];
+  firstSeen: string;       // 'YYYY-MM-DD' run that first recorded it
+  lastSeen: string;        // last run that found it still offered
+  lastChanged: string;     // last run that changed its terms
+  notes?: string;          // catches, fine print, doubts
+};
+
+/** One line of the change log, shown on the app's Offers page. Newest first. */
+export type Change = {
+  date: string;            // 'YYYY-MM-DD' of the run that saw it
+  id: string;              // the promotion's id
+  kind: 'new' | 'changed' | 'ended';
+  text: string;            // what changed, one short English sentence: 'Bonus raised from 3 000 to 4 000 Kč.'
+};
+
+export type Dataset = { updated: string; promos: Promo[]; changes: Change[] };

@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import Icon, { type IconName } from './Icon';
 import { go, leave } from './route';
 
-export type Tab = 'month' | 'history' | 'goals' | 'accounts';
+export type Tab = 'month' | 'history' | 'goals' | 'offers' | 'accounts';
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'month', label: 'Month', icon: 'calendar' },
   { id: 'history', label: 'History', icon: 'history' },
   { id: 'goals', label: 'Goals', icon: 'target' },
+  { id: 'offers', label: 'Offers', icon: 'gift' },
   { id: 'accounts', label: 'Accounts', icon: 'card' },
 ];
 

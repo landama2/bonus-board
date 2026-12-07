@@ -152,7 +152,7 @@ test('fixed run of months, with "N of M must be met"', () => {
   const d: Data = { ...data, goals: [g], entries: [e(1, '2026-09'), e(2, '2026-10')] };
   assert.ok(isActive(g, '2026-12') && !isActive(g, '2027-01'));
   const now = new Date(2026, 10, 10); // November: Sep, Oct met; Nov, Dec still open
-  assert.deepEqual(runStatus(d, g, '2026-11', now), { index: 3, months: 4, required: 3, met: 2, reachable: true, earned: false });
+  assert.deepEqual(runStatus(d, g, '2026-11', now), { index: 3, months: 4, required: 3, met: 2, reachable: true, earned: false, perMonth: false });
   const dec = new Date(2026, 11, 10); // November missed: 2 met + only December left = 3, still reachable
   assert.equal(runStatus(d, g, '2026-12', dec)!.reachable, true);
   const d2 = { ...d, entries: [e(1, '2026-09')] }; // only Sep met, Oct and Nov missed
@@ -161,6 +161,8 @@ test('fixed run of months, with "N of M must be met"', () => {
   assert.equal(runStatus(all, g, '2026-11', now)!.earned, true);
   assert.ok(isFinished(g, new Date(2027, 0, 1)) && !isFinished(g, dec));
   assert.equal(runStatus(data, data.goals[0]!, '2026-11', now), null); // open-ended
+  const pm = { ...g, required: undefined, perMonth: true };
+  assert.deepEqual(runStatus(d2, pm, '2026-12', dec), { index: 4, months: 4, required: 1, met: 1, reachable: true, earned: true, perMonth: true });
 });
 
 test('goal validation', () => {

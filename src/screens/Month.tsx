@@ -110,6 +110,7 @@ function scheduleTag(d: Data, g: Goal, m: string, now: Date): string | null {
   }
   const r = runStatus(d, g, m, now);
   if (!r) return null;
+  if (r.perMonth) return `Month ${r.index} of ${r.months} · each month pays · ${r.met} met so far`;
   const need = r.required < r.months ? `${r.required} of ${r.months}` : `all ${r.months}`;
   const state = r.earned ? 'reward earned' : r.reachable ? `${r.met} met so far` : `${r.met} met, can’t reach ${r.required} any more`;
   return `Month ${r.index} of ${r.months} · needs ${need} · ${state}`;

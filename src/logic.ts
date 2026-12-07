@@ -38,6 +38,7 @@ export type Goal = {
   endMonth?: string;       // monthly: stopped, first month no longer active
   months?: number;         // monthly: fixed run of this many months
   required?: number;       // monthly fixed run: months that must be met for the reward (missing = all)
+  perMonth?: boolean;      // monthly: every month met pays out on its own (e.g. 500 Kč per month), so no month is "required"
   start?: string;          // window: 'YYYY-MM-DD'
   end?: string;            // window: 'YYYY-MM-DD', included
   order: number;
@@ -239,15 +240,15 @@ export function behind(d: Data, m: string, now: Date): Goal[] {
 }
 
 /** Fixed monthly run: months met so far vs. needed, and whether the reward is still reachable. */
-export type Run = { index: number; months: number; required: number; met: number; reachable: boolean; earned: boolean };
+export type Run = { index: number; months: number; required: number; met: number; reachable: boolean; earned: boolean; perMonth: boolean };
 export function runStatus(d: Data, g: Goal, m: string, now: Date): Run | null {
   if (g.schedule !== 'monthly' || !g.months) return null;
   const cur = monthOf(now);
   const months = Array.from({ length: g.months }, (_, i) => addMonths(g.month, i));
   const met = months.filter((x) => goalMet(d, g, x)).length;
   const open = months.filter((x) => x >= cur && !goalMet(d, g, x)).length;
-  const required = Math.min(g.required ?? g.months, g.months);
-  return { index: monthsBetween(g.month, m) + 1, months: g.months, required, met, reachable: met + open >= required, earned: met >= required };
+  const required = g.perMonth ? 1 : Math.min(g.required ?? g.months, g.months);
+  return { index: monthsBetween(g.month, m) + 1, months: g.months, required, met, reachable: met + open >= required, earned: met >= required, perMonth: !!g.perMonth };
 }
 
 /** History cell: met, missed, still open, part of a window that ends later, or not active. */
@@ -292,11 +293,12 @@ export function scheduleText(g: Goal, now: Date): string {
     case 'once': return `Only ${monthLabel(g.month)}`;
     case 'window': return g.start && g.end ? `${dayLabel(g.start, true)} – ${dayLabel(g.end, true)}` : 'Date range';
     case 'monthly': {
+      const pays = g.perMonth ? ', each month pays' : '';
       if (g.months) {
-        const need = g.required && g.required < g.months ? `, ${g.required} must be met` : '';
-        return `${g.months} ${g.months === 1 ? 'month' : 'months'} from ${monthLabel(g.month)}${need}`;
+        const need = !g.perMonth && g.required && g.required < g.months ? `, ${g.required} must be met` : '';
+        return `${g.months} ${g.months === 1 ? 'month' : 'months'} from ${monthLabel(g.month)}${need}${pays}`;
       }
-      return g.endMonth && g.endMonth <= monthOf(now) ? 'Stopped' : 'Every month';
+      return g.endMonth && g.endMonth <= monthOf(now) ? 'Stopped' : `Every month${pays}`;
     }
   }
 }

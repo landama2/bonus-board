@@ -18,9 +18,13 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
 - **Month:** progress per goal; log with **+1**, **+ Kč / + €**, **= balance** or a tick. In the last 5 days of the month
   (or of a date range), goals that are behind are flagged, and the installed app's icon shows how many.
 - **History:** met / missed for the last 12 months.
+- **Offers:** the current Czech bank promotions (accounts, savings, referrals, building savings…), what changed in the
+  last weekly update, and each offer's terms and sources. An offer can be added as a goal in one tap.
+  The list is bundled with the app from [`research/promos.json`](research/README.md) and refreshed weekly.
 - **Settings:** JSON backup export and import.
 
-Data stays on the device, in the browser's `localStorage` (key `goals.data`). Nothing is sent anywhere.
+Data stays on the device, in the browser's `localStorage` (key `goals.data`). Nothing is sent anywhere: the Offers
+list ships inside the app, and only opening a source link leaves it.
 
 ## Development
 ```sh
@@ -31,6 +35,6 @@ npm run research  # check research/promos.json, regenerate research/report.md
 npm run build   # production build into dist/
 ```
 
-Design: [`docs/design.md`](docs/design.md). `research/` holds a weekly-updated dataset of Czech bank promotions,
-for the owner only and not part of the app: see [`research/README.md`](research/README.md). Every push to `main` deploys to GitHub Pages
+Design: [`docs/design.md`](docs/design.md). `research/` holds the weekly-updated dataset of Czech bank promotions behind
+the Offers tab: see [`research/README.md`](research/README.md). Every push to `main` deploys to GitHub Pages
 (`.github/workflows/deploy.yml`).

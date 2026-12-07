@@ -6,6 +6,7 @@ import {
   accountCurrencies, addDays, addMonths, conditionCurrency, currencySymbol, dayLabel, dayOf, daysBetween, goalError,
   isDay, isMoney, isMonth, monthLabel, monthOf, needsAccount, nextId, parseAmount,
 } from '../logic';
+import { DATA, goalFromOffer } from '../offers';
 import { go, leave } from '../route';
 import { SubScreen } from '../Shell';
 import { load, update, useData } from '../store';
@@ -29,11 +30,17 @@ const freshId = (draft: Condition[]) => nextId([...load().goals.flatMap((g) => g
 
 const num = (s: string) => { const t = s.replace(/\s/g, ''); return /^\d+$/.test(t) ? Number(t) : undefined; };
 
-export default function GoalEdit({ id, month }: { id: number | null; month: string }) {
+export default function GoalEdit({ id, month, offer }: { id: number | null; month: string; offer?: string | null }) {
   const d = useData();
   const existing = id != null ? d.goals.find((g) => g.id === id) : undefined;
-  const [g, setG] = useState<Goal>(() => existing ?? {
-    id: 0, title: '', conditions: [{ id: freshId([]), kind: 'count', target: 5, accountId: d.accounts.find((a) => !a.archived)?.id }], schedule: 'monthly', month, order: 0,
+  const [g, setG] = useState<Goal>(() => {
+    if (existing) return existing;
+    // From the Offers screen: prefilled from the offer; the accounts are still to pick.
+    const promo = offer ? DATA.promos.find((p) => p.id === offer) : undefined;
+    let next = freshId([]);
+    const fromOffer = promo && goalFromOffer(promo, new Date(), () => next++);
+    if (fromOffer) return fromOffer;
+    return { id: 0, title: '', conditions: [{ id: freshId([]), kind: 'count', target: 5, accountId: d.accounts.find((a) => !a.archived)?.id }], schedule: 'monthly', month, order: 0 };
   });
   const [targets, setTargets] = useState<Record<number, string>>(() =>
     Object.fromEntries(g.conditions.map((c) => [c.id, c.target != null ? String(c.target).replace('.', ',') : ''])));
@@ -41,6 +48,7 @@ export default function GoalEdit({ id, month }: { id: number | null; month: stri
   const [fixed, setFixed] = useState(!!g.months);
   const [months, setMonths] = useState(String(g.months ?? 3));
   const [required, setRequired] = useState(g.required != null ? String(g.required) : '');
+  const [perMonth, setPerMonth] = useState(!!g.perMonth);
   const [start, setStart] = useState(() => g.start ?? dayOf(new Date()));
   const [byDays, setByDays] = useState(!g.end);
   const [days, setDays] = useState(g.start && g.end ? String(daysBetween(g.start, g.end)) : '30');
@@ -87,13 +95,13 @@ export default function GoalEdit({ id, month }: { id: number | null; month: stri
     const base = { ...g, title: g.title.trim(), benefit: g.benefit?.trim() || undefined, conditions };
     let next: Goal;
     if (g.schedule === 'window') {
-      next = { ...base, start, end: windowEnd, month: isDay(start) ? start.slice(0, 7) : g.month, endMonth: undefined, months: undefined, required: undefined };
+      next = { ...base, start, end: windowEnd, month: isDay(start) ? start.slice(0, 7) : g.month, endMonth: undefined, months: undefined, required: undefined, perMonth: undefined };
     } else if (g.schedule === 'once') {
-      next = { ...base, start: undefined, end: undefined, endMonth: undefined, months: undefined, required: undefined };
+      next = { ...base, start: undefined, end: undefined, endMonth: undefined, months: undefined, required: undefined, perMonth: undefined };
     } else {
       const m = fixed ? num(months) ?? NaN : undefined;
       const r = fixed && required.trim() ? num(required) ?? NaN : undefined;
-      next = { ...base, start: undefined, end: undefined, months: m, required: r === m ? undefined : r, endMonth: fixed ? undefined : g.endMonth };
+      next = { ...base, start: undefined, end: undefined, months: m, required: perMonth || r === m ? undefined : r, perMonth: perMonth || undefined, endMonth: fixed ? undefined : g.endMonth };
     }
     if (!isMonth(next.month)) return setError('Pick the month.');
     const err = goalError(next);
@@ -153,7 +161,11 @@ export default function GoalEdit({ id, month }: { id: number | null; month: stri
             <button aria-pressed={!fixed} onClick={() => setFixed(false)}>Until stopped</button>
             <button aria-pressed={fixed} onClick={() => setFixed(true)}>For a number of months</button>
           </div>
-          {fixed && (
+          <label className="toggle">
+            <input type="checkbox" checked={perMonth} onChange={(e) => setPerMonth(e.target.checked)} />
+            <span>Each month met pays on its own (e.g. 500 Kč for every month with 10 payments)</span>
+          </label>
+          {fixed && !perMonth && (
             <div className="row two">
               <label className="field">
                 <span className="field-label">Months</span>
@@ -165,8 +177,14 @@ export default function GoalEdit({ id, month }: { id: number | null; month: stri
               </label>
             </div>
           )}
+          {fixed && perMonth && (
+            <label className="field">
+              <span className="field-label">Months</span>
+              <input className="input" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} />
+            </label>
+          )}
           {fixed && num(months) != null && num(months)! > 0 && isMonth(g.month) && (
-            <p className="hint">{monthLabel(g.month)} – {monthLabel(addMonths(g.month, num(months)! - 1))}{required.trim() && num(required) !== num(months) ? `; the reward needs ${required} of ${months} months met.` : '; every month must be met.'}</p>
+            <p className="hint">{monthLabel(g.month)} – {monthLabel(addMonths(g.month, num(months)! - 1))}{perMonth ? '; each month met pays on its own.' : required.trim() && num(required) !== num(months) ? `; the reward needs ${required} of ${months} months met.` : '; every month must be met.'}</p>
           )}
         </>
       )}

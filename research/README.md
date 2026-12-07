@@ -1,7 +1,10 @@
 # Promotion research
 
 A dataset of the major bank promotions in Czechia, kept up to date by a weekly Claude Code run in this repository.
-**For the owner only:** it is not part of the app. Nothing here is bundled, deployed or read by the app.
+`promos.json` is bundled into the app at build time and shown on its **Offers** tab (`src/screens/Offers.tsx`):
+the list, "What changed" (from `changes`), and "Add as a goal" (from each offer's `goal`). The app fetches nothing;
+new data reaches it when the weekly update is merged to `main` and deployed. The checker, report and changelog stay
+in the repository only.
 
 | File | What |
 |---|---|
@@ -9,6 +12,7 @@ A dataset of the major bank promotions in Czechia, kept up to date by a weekly C
 | `report.md` | Readable report, generated from `promos.json`. Don't edit by hand. |
 | `CHANGELOG.md` | One section per run: what was added, changed, ended. Newest first. |
 | `sources.md` | Banks, aggregators and categories to cover. |
+| `types.ts` | The data's shape, shared by the checker and the app. |
 | `promos.ts` | Checks `promos.json` and writes `report.md`: `npm run research`. |
 
 ## The weekly run
@@ -35,6 +39,8 @@ This is the procedure a run follows. It is written as instructions to Claude.
 6. **Log:** add one entry per new, changed or ended promotion at the top of `changes` in `promos.json` (newest first;
    the app's Offers page shows these), and a section at the top of `CHANGELOG.md`: `## YYYY-MM-DD`, then **New**, **Changed**, **Ended**, and
    **Couldn't check** (sources that failed, and why). Write "No changes" when nothing changed.
-7. **Commit** `research/` only, with the message `research: weekly update YYYY-MM-DD`, and push to the working branch.
+7. **Run `npm test`** too (it checks that every offer's `goal` makes a valid goal in the app). Then **commit** `research/` only,
+   with the message `research: weekly update YYYY-MM-DD`, push the branch, and open a pull request to `main`
+   (or update the open one) so the owner can merge it; merging deploys the new data to the app.
    Touch nothing outside `research/` (fixing a moved link in `sources.md` is fine).
 8. Finish with a short summary: the counts, the new promotions worth acting on, and anything ending within 30 days.

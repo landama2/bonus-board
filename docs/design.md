@@ -142,3 +142,17 @@ Data `version: 2`. Stored data and backups of version 1 are upgraded when read (
     Behind = in its last 5 days and not met. In history the verdict shows in its last month; earlier months show "…".
     Entries logged into it are dated inside the range.
 - Recurring cycles that don't follow calendar months (e.g. billing cycles) are not supported yet.
+
+## Offers tab (2026-12-07)
+Designed in Claude Design (canvas "Bonus Board – Offers page"). A fifth tab, `#/offers`, between Goals and Accounts:
+- Counts (active, ending this month, confirmed by the bank), **What changed** (the latest run's `changes`, all on demand,
+  grouped by date), **Sign up before it ends** (active offers closing within 30 days), category chips (plus Ended), and
+  offer cards: bank badge, headline value (CZK, or the rate for savings), title, deadline and a trust chip
+  ("Confirmed by the bank" or "From comparison sites"). Active offers first, then by value.
+- `#/offer/<id>`: reward and deadline, who qualifies, what to do, **As a goal** with *Add as a goal*, notes, the offer's
+  own history and its sources with the dates they were checked.
+- *Add as a goal* opens the goal editor prefilled from the offer's `goal` template (title, reward as the benefit,
+  schedule, conditions); the user picks the accounts. A window starts today.
+- Goals gained `perMonth`: every month met pays out on its own (e.g. 500 Kč for each month with 10 payments), so the
+  Month card says "each month pays · N met so far" instead of counting towards a required number.
+- The data is `research/promos.json`, imported at build time; the app still makes no network requests.
