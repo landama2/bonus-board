@@ -2,10 +2,22 @@
 
 Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't edit by hand.
 
-24 active, 0 upcoming, 3 unclear, 3 ended.
+34 active, 0 upcoming, 5 unclear, 3 ended.
 
 ## Changes on 2026-12-07
 
+- **new** · XTB: Free share for new clients: Added in the broker and fintech survey.
+- **new** · XTB: Welcome interest on uninvested cash: Added in the broker and fintech survey.
+- **new** · Trading 212: Free fractional share: Added in the broker and fintech survey.
+- **new** · eToro: Shares for a first deposit: Added in the broker and fintech survey.
+- **new** · Fondee: Referral bonus: Added in the broker and fintech survey.
+- **new** · Portu: Referral: 3 months without fees: Added in the broker and fintech survey.
+- **new** · Patria: Free recurring ETF purchases for ČSOB clients: Added in the broker and fintech survey.
+- **new** · Patria: Free recurring ETFs for under-30s: Added in the broker and fintech survey.
+- **new** · Patria: DIP (long-term investment product): Added in the broker and fintech survey.
+- **new** · Anycoin: Referral bonus: Added in the broker and fintech survey.
+- **new** · Saxo Bank: Invite a friend: Added in the broker and fintech survey.
+- **new** · Wise: Invite a friend: Added in the broker and fintech survey.
 - **changed** · Raiffeisenbank: Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ): Terms read: 10 card payments a month, plus two cashback options worth up to 6 000 Kč.
 - **new** · ČSOB: Plus Konto: Added in the first full survey.
 - **new** · ČSOB: Plus Konto or Poštovní účet (65+): Added in the first full survey.
@@ -42,11 +54,15 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | Bank | Product | Reward | Max value | Sign up by | Checked |
 |---|---|---|---|---|---|
 | Raiffeisenbank | Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ) | 6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč | 6 000 Kč | 2026-12-31 | aggregator |
+| XTB | Welcome interest on uninvested cash | 5 % p.a. up to 605 000 Kč for 90 days | 5 370 Kč | 2026-12-31 | aggregator |
 | mBank | mKonto + mKonto Business (code BONUS) | 3 000 Kč + 2 × 1 000 Kč | 5 000 Kč | 2026-12-31 | aggregator |
 | UniCredit Bank | Účet START, OPEN or TOP | 10 × 400 Kč | 4 000 Kč | 2026-12-31 | aggregator |
 | ČSOB | Plus Konto | up to 1 500 Kč + up to 1 500 Kč cashback | 3 000 Kč | 2026-12-31 | ✓ |
 | Buřinka (Česká spořitelna) | Stavební spoření | 2 500 Kč | 2 500 Kč | 2026-12-31 | ✓ |
 | UniCredit Bank | Children’s account | 500 Kč | 500 Kč | 2026-12-31 | aggregator |
+| Patria | Free recurring ETF purchases for ČSOB clients | 100 % off the purchase fee on recurring ETF investments | – | 2026-12-31 | ✓ |
+| Patria | Free recurring ETFs for under-30s | 100 % off recurring ETF purchase fees, 50 % off currency conversion | – | 2026-12-31 | ✓ |
+| XTB | Free share for new clients | 1 Nike share (NKE.US) | – | 2026-12-15 | aggregator |
 
 ## Active, by value
 
@@ -54,6 +70,7 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 |---|---|---|---|---|---|
 | Raiffeisen stavební spořitelna | Stavební spoření | up to 6 000 Kč | 6 000 Kč | open | aggregator |
 | Raiffeisenbank | Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ) | 6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč | 6 000 Kč | 2026-12-31 | aggregator |
+| XTB | Welcome interest on uninvested cash | 5 % p.a. up to 605 000 Kč for 90 days | 5 370 Kč | 2026-12-31 | aggregator |
 | mBank | mKonto + mKonto Business (code BONUS) | 3 000 Kč + 2 × 1 000 Kč | 5 000 Kč | 2026-12-31 | aggregator |
 | UniCredit Bank | Účet START, OPEN or TOP | 10 × 400 Kč | 4 000 Kč | 2026-12-31 | aggregator |
 | Air Bank | Účet + O2 (Unity) | 300 Kč a month | 3 600 Kč | open | aggregator |
@@ -61,21 +78,30 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | MONETA Money Bank | Tom Plus | 5 % cashback, up to 500 Kč a month | 3 000 Kč | open | aggregator |
 | Buřinka (Česká spořitelna) | Stavební spoření | 2 500 Kč | 2 500 Kč | 2026-12-31 | ✓ |
 | ČSOB | Plus Konto or Poštovní účet (65+) | 1 000 Kč + 3 × 500 Kč | 2 500 Kč | open | aggregator |
+| Trading 212 | Free fractional share | Fractional share worth 8–100 € | 2 500 Kč | open | aggregator |
 | UniCredit Bank | Studentský účet OPEN Young | 500 Kč + 500 Kč + cashback up to 6 × 200 Kč | 2 200 Kč | 2027-08-31 | ✓ |
 | Trinity Bank | Doporučení | up to 1 500 Kč each | 1 500 Kč | open | aggregator |
 | Raiffeisenbank | Business account | 1 000 Kč | 1 000 Kč | open | aggregator |
 | Raiffeisenbank | Odměna za doporučení | 1 000 Kč (2 000 Kč for some products) | 1 000 Kč | open | aggregator |
 | Air Bank | Pozvání přátel | 500 Kč | 500 Kč | open | aggregator |
+| Fondee | Referral bonus | 500 Kč | 500 Kč | open | aggregator |
 | Komerční banka | Children’s savings account | 500 Kč | 500 Kč | open | aggregator |
 | UniCredit Bank | Children’s account | 500 Kč | 500 Kč | 2026-12-31 | aggregator |
 | Air Bank | Účet pro dítě | 300 Kč | 300 Kč | open | aggregator |
+| Anycoin | Referral bonus | 300 Kč for the new user, 500 Kč for the friend who invited them | 300 Kč | open | aggregator |
 | CREDITAS | Výplatní účet + spoření | 4,60 % p.a. | – | open | aggregator |
 | Česká spořitelna | Spořicí účet (Level Up) | up to 5,20 % p.a. | – | open | aggregator |
 | Komerční banka | Spořicí účet | up to 4,2 % p.a. up to 1 000 000 Kč | – | open | ✓ |
 | mBank | mSpořicí účet Plus | 4,41 % p.a. up to 250 000 Kč | – | open | ✓ |
 | MONETA Money Bank | Spořicí účet | 4,5 % p.a. | – | open | aggregator |
+| Patria | Free recurring ETF purchases for ČSOB clients | 100 % off the purchase fee on recurring ETF investments | – | 2026-12-31 | ✓ |
+| Patria | Free recurring ETFs for under-30s | 100 % off recurring ETF purchase fees, 50 % off currency conversion | – | 2026-12-31 | ✓ |
+| Patria | DIP (long-term investment product) | 50 % off securities purchase fees in a DIP | – | open | ✓ |
+| Portu | Referral: 3 months without fees | 90 days without management fee | – | open | aggregator |
 | Raiffeisenbank | Bonusový spořicí účet | up to 4,5 % p.a. | – | open | ✓ |
+| Saxo Bank | Invite a friend | Fee credits (amount shown in the invite) | – | open | ✓ |
 | VÚB banka | Spoření bez limitů | 4,10 % p.a. | – | open | aggregator |
+| XTB | Free share for new clients | 1 Nike share (NKE.US) | – | 2026-12-15 | aggregator |
 
 ## Current accounts
 
@@ -410,6 +436,42 @@ Note: Reported only by a travel-deals site with its own link; not found in Revol
 
 Sources: [aggregator](https://www.cestujlevne.com/akcni-letenky/ziskej-exkluzivni-bonus-500-kc-za-registraci-do-revolutu) (2026-12-07) · not yet confirmed on the bank’s own site
 
+### Anycoin: Referral bonus
+
+**300 Kč for a new Anycoin user invited by a friend.** Reward: 300 Kč for the new user, 500 Kč for the friend who invited them.
+
+- Register through a verified user’s referral link.
+- Make a transaction of at least 10 000 Kč; the inviting friend gets 500 Kč within a working day.
+
+Note: From finex.cz (updated 24 Nov 2026); it does not state the new user’s conditions for the 300 Kč, so the 10 000 Kč transaction may apply only to the referrer’s reward. anycoin.cz could not be fetched.
+
+Sources: [aggregator](https://finex.cz/recenze/anycoin/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Saxo Bank: Invite a friend
+
+**Trading fee credits for a new Saxo client invited by a friend.** Reward: Fee credits (amount shown in the invite).
+
+Who: new Saxo clients who join through a referral link.
+
+- Join through a friend’s referral link, get approved and deposit funds.
+- Commissions are refunded at the end of each trading day until the credits run out.
+- Credits expire 90 days after the first deposit.
+
+Note: The page does not state the credit amount or a minimum deposit; those are in the terms PDF, which could not be read.
+
+Sources: [bank](https://www.home.saxo/cs-cz/accounts/referrals) (2026-12-07)
+
+### Wise: Invite a friend (unclear)
+
+**A fee-free first transfer (or free card) for a new Wise user invited by a friend.** Reward: One fee-free transfer, or a free card, depending on region.
+
+- Sign up through a friend’s invite link.
+- The free transfer covers Wise’s own fee only; the amount it covers is shown on the invite page.
+
+Note: Wise says the programme is assigned by region and does not list which one applies to Czechia, nor the fee-free amount. Worth little unless you send a large international transfer.
+
+Sources: [bank](https://wise.com/uk/help/articles/77zvWSO4tKdGobXrgHIJAA/how-does-the-standard-invite-program-work) (2026-12-07)
+
 ## Building savings (stavební spoření)
 
 ### Raiffeisen stavební spořitelna: Stavební spoření
@@ -437,6 +499,142 @@ Sign up from 2026-02-06 until 2026-12-31.
 Note: A December report says Buřinka’s bonus ends with the year. The terms PDF was found in search but could not be opened here (host not allowed), so the exact end date is unconfirmed.
 
 Sources: [terms](https://gql.burinka.cz/media/2026/02/20260206-podminky-marketingove-akce-stavebko-v01.pdf) (2026-12-07)
+
+## Investment platforms
+
+### XTB: Welcome interest on uninvested cash
+
+**5 % p.a. on uninvested cash for the first 90 days at XTB.** Reward: 5 % p.a. up to 605 000 Kč for 90 days.
+
+Who: new clients opening their first XTB account between 14 Sep and 31 Dec 2026.
+
+- Each calendar month, buy or sell at least one stock or ETF (an investment plan counts).
+- In a month without a trade, cash earns the standard 1,40 % instead.
+- The rate applies to balances up to 605 000 Kč; above that, 1,40 %.
+
+Sign up from 2026-09-14 until 2026-12-31.
+
+Note: rewardCzk is the extra over the standard 1,40 % on 605 000 Kč for 90 days (about 5 370 Kč before tax). Read only on finex.cz (28 Sep 2026); xtb.com could not be fetched.
+
+Sources: [aggregator](https://finex.cz/xtb-laka-nove-klienty-na-5-procentni-urok-co-musite-splnit/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Trading 212: Free fractional share
+
+**A free fractional share worth 8 to 100 € for a new Trading 212 account.** Reward: Fractional share worth 8–100 €.
+
+Who: new clients in Czechia or Slovakia, once per person.
+
+- Sign up through a referral link or enter a promo code in the app.
+- Deposit at least the minimum (reported as 1 € or about 30 Kč) within 10 days of registering.
+- The share is picked at random; most are at the low end of the range. Credited within 3 working days.
+
+Note: rewardCzk is the 100 € best case at about 25 Kč/€; the typical share is worth far less. Trading 212’s Invite-a-Friend terms list Czechia, but the copy read names a campaign period that ended on 3 Dec 2025, so the current period is unconfirmed. finhacker.cz said it was still active on 6 Oct 2026.
+
+Sources: [aggregator](https://www.finhacker.cz/trading-212-promo-code-akcie-zdarma/) (2026-12-07), [terms](https://www.trading212.com/en/Invite-a-Friend-Terms) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Fondee: Referral bonus
+
+**500 Kč into your Fondee portfolio for signing up with a referral code.** Reward: 500 Kč.
+
+Who: adults who have never had a Fondee account (not children’s accounts).
+
+- Register with a referral code or invite link.
+- Deposit at least 500 Kč in total within 6 months of registering (several deposits count; it need not be invested).
+- Keep at least 1 000 Kč in the account for 3 months after the bonus is credited.
+
+Note: fondee.cz could not be fetched; terms as described on finhacker.cz (updated 16 Sep 2026). The person who invited you also gets 500 Kč.
+
+Sources: [aggregator](https://www.finhacker.cz/fondee-referencni-kod-bonus/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### eToro: Shares for a first deposit (unclear)
+
+**Up to 500 USD in shares for a first eToro deposit, by deposit size.** Reward: 40 / 100 / 300 / 500 USD in shares for a first deposit of 500 / 1 000 / 5 000 / 10 000 USD.
+
+Who: new clients in Czechia or Slovakia, one per person or household.
+
+- Complete identity and address verification.
+- First deposit decides the bonus: 500–999 USD → 40 USD; 1 000–4 999 → 100 USD; 5 000–9 999 → 300 USD; 10 000+ → 500 USD.
+- Keep the deposit in the account for at least 90 days, or the bonus is taken back.
+
+Note: From a paid advert on kurzy.cz (Sep 2026) quoting eToro terms dated 13 Nov 2025; not checked on etoro.com. No CZK value given: the bonus is in USD and needs a large deposit. A 1 % conversion fee applies to CZK deposits.
+
+Sources: [aggregator](https://zpravy.kurzy.cz/873585-etoro-bonus-2026-jak-ziskat-akcie-zdarma-za-zalozeni-uctu-az-500-usd/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Patria: Free recurring ETF purchases for ČSOB clients
+
+**No purchase fee on recurring ETF investments for active ČSOB clients.** Reward: 100 % off the purchase fee on recurring ETF investments.
+
+Who: private individuals with a ČSOB current account in CZK and a Patria investment agreement.
+
+- Set up recurring ETF investments online (web or app); the indigo robo-advisor is excluded.
+- Each month, one of: at least 5 card payments from the ČSOB account (age 18–26); 5 card payments and at least 15 000 Kč incoming (27+); or be a ČSOB Premium or Private Banking client.
+- Checked by the 10th of the following month; the discount stops when the conditions are not met.
+
+Sign up from 2025-12-01 until 2026-12-31.
+
+Note: Run jointly with ČSOB. Cannot be combined with other Patria purchase-fee discounts.
+
+Sources: [terms](https://cdn.patria.cz/Pravidelne-investice-do-ETF-zdarma.pdf) (2026-12-07)
+
+### Patria: Free recurring ETFs for under-30s
+
+**No purchase fee on recurring ETFs and half-price currency conversion for clients aged 30 or under.** Reward: 100 % off recurring ETF purchase fees, 50 % off currency conversion.
+
+Who: new or existing Patria clients aged 30 or under with a ČSOB account (bank code 0300) registered at Patria.
+
+- Register a ČSOB account (code 0300) at Patria for withdrawals.
+- Invest through Recurring investments online (web or app); not indigo.
+- Stay a Patria client for the whole promotion.
+
+Sign up from 2026-01-01 until 2026-12-31.
+
+Sources: [terms](https://cdn.patria.cz/Patria-ETF-zdarma-pro-mlade.pdf) (2026-12-07)
+
+### Patria: DIP (long-term investment product)
+
+**Half-price purchase fees inside a Patria DIP.** Reward: 50 % off securities purchase fees in a DIP.
+
+Who: any Patria client with a DIP, new or existing.
+
+- Open a DIP (dlouhodobý investiční produkt) at Patria.
+- The discount applies automatically to every executed purchase order, through any channel.
+
+Sign up from 2024-06-01.
+
+Note: No fixed end: runs until Patria writes the discount into its fee schedule. A DIP adds a tax deduction of up to 48 000 Kč a year, separate from this promotion.
+
+Sources: [terms](https://finance.patria.cz/dip/public/Pravidla_kampane_50_sleva_DIP.pdf) (2026-12-07)
+
+### Portu: Referral: 3 months without fees
+
+**Three months of Portu investing with no management fee via a referral code.** Reward: 90 days without management fee.
+
+Who: people who have never had a Portu account.
+
+- Register through an invite link or enter a referral code.
+- Invest at least 1 000 Kč and make no withdrawals for 6 months after the first deposit.
+- The 90 fee-free days start when the first deposit is invested.
+
+Note: No CZK value: the saving depends on how much you invest (Portu’s fee is a yearly percentage). portu.cz could not be fetched.
+
+Sources: [aggregator](https://www.finhacker.cz/portu-cz-referencni-kod-ziskejte-3-mesice-investovani-zdarma/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### XTB: Free share for new clients
+
+**One Nike share for a new XTB account with a 500 Kč deposit and one trade.** Reward: 1 Nike share (NKE.US).
+
+Who: new clients 18+ with EU tax residence and no XTB account in the last 12 months; first 3 000 participants.
+
+- Enter a partner referral code on the first registration screen; it cannot be added later.
+- Accept the promotion terms in the XTB mobile app.
+- Within 15 days of opening the account: deposit at least 500 Kč and make one stock or ETF trade of any size (fractions count).
+- The share is credited within 3 working days; it cannot be paid out as cash.
+
+Sign up from 2026-11-09 until 2026-12-15.
+
+Note: Ends early once 3 000 shares are handed out. Terms PDF (akcie.xtb.com) and xtb.com help pages could not be fetched; read on finex.cz, which quotes the rules. No CZK value given because the share price moves; a Nike share was roughly 1 500 to 2 000 Kč during 2026 (a guess).
+
+Sources: [aggregator](https://finex.cz/akce-je-zpet-xtb-rozdava-akcie-nike-odmena-ceka-nejvyse-na-prvnich-3-000-ucastniku/) (2026-12-07), [aggregator](https://www.finhacker.cz/xtb-uvitaci-bonus/) (2026-12-07) · not yet confirmed on the bank’s own site
 
 ## Ended
 

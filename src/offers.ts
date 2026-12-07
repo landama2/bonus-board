@@ -73,6 +73,10 @@ const BANKS: Record<string, [string, string]> = {
   'Raiffeisenbank': ['RB', '#a16207'], 'Raiffeisen stavební spořitelna': ['RSTS', '#a16207'], 'MONETA Money Bank': ['MO', '#0f8a5f'],
   'Air Bank': ['AB', '#0f8a5f'], 'mBank': ['mB', '#b42318'], 'Fio banka': ['Fio', '#1f4fd1'], 'UniCredit Bank': ['UC', '#b42318'],
   'Partners Banka': ['PB', '#7c3aed'], 'Revolut': ['R', '#14161a'],
+  // brokers, robo-advisors and fintechs
+  'XTB': ['XTB', '#b42318'], 'Trading 212': ['212', '#0e7490'], 'eToro': ['eT', '#0f8a5f'], 'Patria': ['Pa', '#1f4fd1'],
+  'Portu': ['Po', '#7c3aed'], 'Fondee': ['Fo', '#c2410c'], 'Saxo Bank': ['Sx', '#14161a'], 'Anycoin': ['Any', '#c2410c'],
+  'Coinbase': ['CB', '#1f4fd1'], 'Wise': ['W', '#0f8a5f'],
 };
 const FALLBACK = ['#1f4fd1', '#0f8a5f', '#c2410c', '#7c3aed', '#0e7490', '#475467'];
 
