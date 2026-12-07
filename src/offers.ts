@@ -15,6 +15,9 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 };
 export const CATEGORY_NAMES = CATEGORIES;
 
+/** Referral bonuses ("invite a friend"), shown in their own view on the Offers screen. */
+export const isReferral = (p: Promo) => p.category === 'referral';
+
 /** Offers worth showing as current: active, upcoming or not yet clear. */
 export const isCurrent = (p: Promo) => p.status !== 'ended';
 
