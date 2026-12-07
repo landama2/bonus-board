@@ -1,0 +1,31 @@
+{
+  "updated": "2026-12-07",
+  "promos": [
+    {
+      "id": "rb-novy-ucet-6x500-2026",
+      "bank": "Raiffeisenbank",
+      "product": "Personal account (CHYTRÝ, AKTIVNÍ or EXKLUZIVNÍ)",
+      "category": "current-account",
+      "title": "Up to 3 000 Kč for a new personal account, 500 Kč a month for 6 months",
+      "reward": "6 × 500 Kč",
+      "rewardCzk": 3000,
+      "audience": "new clients 18+, with no personal current account at RB in the 6 months before signing up",
+      "conditions": [
+        "Open a personal account with the CHYTRÝ, AKTIVNÍ or EXKLUZIVNÍ plan.",
+        "500 Kč for each month in which the monthly activity condition is met, for 6 months."
+      ],
+      "goal": { "schedule": "monthly", "months": 6, "required": 1, "conditions": [{ "kind": "check", "label": "Meet RB's monthly activity condition (see terms)" }] },
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        { "url": "https://www.skrblik.cz/blog/nejlepsi-bonusy-u-beznych-uctu-ziskejte-odmenu-az-26-000-korun/", "kind": "aggregator", "checked": "2026-12-07" },
+        { "url": "https://www.top.cz/odmena-za-zalozeni-uctu-v-raiffeisenbank", "kind": "aggregator", "checked": "2026-12-07" }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Seen in search-result summaries only. The monthly activity condition (which payments or incoming amount count) still has to be read in RB's terms. Each month earns its own 500 Kč, so in the app this is a 6-month run where any month met pays out."
+    }
+  ]
+}
