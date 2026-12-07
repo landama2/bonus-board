@@ -1,21 +1,15 @@
 import Icon from '../Icon';
-import { type Goal, conditionText, monthLabel, monthOf } from '../logic';
+import { type Goal, conditionText, isFinished, scheduleText } from '../logic';
 import { go } from '../route';
 import { TabScreen } from '../Shell';
 import { update, useData } from '../store';
 
-const repeatText = (g: Goal) => {
-  if (!g.recurring) return `Only ${monthLabel(g.month)}`;
-  if (g.endMonth && g.endMonth <= monthOf(new Date())) return 'Stopped';
-  return 'Every month';
-};
-
 export default function Goals() {
   const d = useData();
   const goals = [...d.goals].sort((a, b) => a.order - b.order);
-  const now = monthOf(new Date());
-  // Finished one-offs and stopped goals are kept (history) but listed apart.
-  const done = (g: Goal) => (g.recurring ? !!g.endMonth && g.endMonth <= now : g.month < now);
+  const now = new Date();
+  // Finished goals (past one-offs, ended runs and windows, stopped goals) are kept for history but listed apart.
+  const done = (g: Goal) => isFinished(g, now);
   const current = goals.filter((g) => !done(g));
   const past = goals.filter(done);
 
@@ -31,7 +25,7 @@ export default function Goals() {
       <button className="text" onClick={() => go(`/goal/${g.id}`)}>
         <span className="name">{g.title}</span>
         <span className="sub">{g.conditions.map((c) => conditionText(c, d.accounts)).join(' + ')}</span>
-        <span className="sub">{repeatText(g)}{g.benefit ? ` · ${g.benefit}` : ''}</span>
+        <span className="sub">{scheduleText(g, now)}{g.benefit ? ` · ${g.benefit}` : ''}</span>
       </button>
       {i != null && (
         <span className="order">

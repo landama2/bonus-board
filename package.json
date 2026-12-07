@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "tsx --test \"src/**/*.test.ts\"",
-    "preview": "vite preview"
+    "test": "tsx --test \"src/**/*.test.ts\" \"research/**/*.test.ts\"",
+    "preview": "vite preview",
+    "research": "tsx research/promos.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

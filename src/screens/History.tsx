@@ -1,10 +1,10 @@
-import { type Mark, addMonths, goalMet, isActive, mark, monthLabel, monthOf, activeGoals } from '../logic';
+import { type Mark, addMonths, isActive, mark, monthLabel, monthOf } from '../logic';
 import { go } from '../route';
 import { TabScreen } from '../Shell';
 import { useData } from '../store';
 
-const SYMBOL: Record<Mark, string> = { met: '✓', missed: '✗', open: '•', none: '' };
-const LABEL: Record<Mark, string> = { met: 'met', missed: 'missed', open: 'in progress', none: 'not active' };
+const SYMBOL: Record<Mark, string> = { met: '✓', missed: '✗', open: '•', span: '…', none: '' };
+const LABEL: Record<Mark, string> = { met: 'met', missed: 'missed', open: 'in progress', span: 'period continues', none: 'not active' };
 
 export default function History() {
   const d = useData();
@@ -44,14 +44,15 @@ export default function History() {
                 <tr className="totals">
                   <th scope="row" className="goal-col">Met</th>
                   {months.map((m) => {
-                    const a = activeGoals(d, m);
-                    return <td key={m}>{a.length ? `${a.filter((g) => goalMet(d, g, m)).length}/${a.length}` : ''}</td>;
+                    // Only goals with a verdict that month: a window counts in the month it ends.
+                    const ks = goals.map((g) => mark(d, g, m, now)).filter((k) => k !== 'none' && k !== 'span');
+                    return <td key={m}>{ks.length ? `${ks.filter((k) => k === 'met').length}/${ks.length}` : ''}</td>;
                   })}
                 </tr>
               </tbody>
             </table>
           </div>
-          <p className="legend">✓ met · ✗ missed · • this month, still open. Tap a month to open it.</p>
+          <p className="legend">✓ met · ✗ missed · • still open · … a date range that ends later. Tap a month to open it.</p>
         </>
       )}
     </TabScreen>

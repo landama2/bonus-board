@@ -1,36 +1,55 @@
-// Pure logic for the monthly goals app: data model, month arithmetic, derived progress.
+// Pure logic for the monthly goals app: data model, month and date arithmetic, derived progress.
 // Nothing here touches the DOM or storage, so it is all unit-tested.
 
-export type Account = { id: number; name: string; bank?: string; color?: string; archived?: boolean };
+export type Account = {
+  id: number;
+  name: string;
+  bank?: string;
+  color?: string;
+  archived?: boolean;
+  currencies?: string[]; // ISO 4217 codes the account holds; first is the main one. Missing = ['CZK'].
+};
 
-export type ConditionKind = 'count' | 'spend' | 'deposit' | 'check';
+export type ConditionKind = 'count' | 'spend' | 'deposit' | 'balance' | 'check';
 
 export type Condition = {
   id: number;
   kind: ConditionKind;
-  accountId?: number; // required for count/spend/deposit, optional for check
-  target?: number;    // count: payments; spend/deposit: Kč; check: unused
+  accountId?: number; // required for every kind but check
+  target?: number;    // count: payments; spend/deposit/balance: amount in `currency`; check: unused
+  currency?: string;  // spend/deposit/balance: one of the account's currencies. Missing = 'CZK'.
   label?: string;     // check: what to do
 };
+
+/**
+ * monthly: every calendar month from `month`, until stopped (`endMonth`) or for `months` months.
+ * once:    only in `month`.
+ * window:  one period from `start` to `end` (dates, both included); progress adds up over the whole period.
+ */
+export type Schedule = 'monthly' | 'once' | 'window';
 
 export type Goal = {
   id: number;
   title: string;
   benefit?: string;
   conditions: Condition[]; // all must be met
-  recurring: boolean;
-  month: string;           // one-off: its month; recurring: first month
-  endMonth?: string;       // recurring: first month it is no longer active
+  schedule: Schedule;
+  month: string;           // monthly: first month; once: its month; window: month of `start`
+  endMonth?: string;       // monthly: stopped, first month no longer active
+  months?: number;         // monthly: fixed run of this many months
+  required?: number;       // monthly fixed run: months that must be met for the reward (missing = all)
+  start?: string;          // window: 'YYYY-MM-DD'
+  end?: string;            // window: 'YYYY-MM-DD', included
   order: number;
 };
 
 export type Entry = { id: number; month: string; conditionId: number; value: number; date: string };
 
-export type Data = { version: 1; accounts: Account[]; goals: Goal[]; entries: Entry[] };
+export type Data = { version: 2; accounts: Account[]; goals: Goal[]; entries: Entry[] };
 
-export const EMPTY: Data = { version: 1, accounts: [], goals: [], entries: [] };
+export const EMPTY: Data = { version: 2, accounts: [], goals: [], entries: [] };
 
-/** Days before the month ends (today included) when unmet goals count as "behind". */
+/** Days before a month or a window ends (today included) when unmet goals count as "behind". */
 export const BEHIND_DAYS = 5;
 
 // ---------- months ('YYYY-MM') ----------
@@ -40,6 +59,13 @@ export const monthOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 
 export function addMonths(m: string, n: number): string {
   const [y, mo] = m.split('-').map(Number);
   return monthOf(new Date(y!, mo! - 1 + n, 1));
+}
+
+/** Whole months from `a` to `b` ('2026-11' → '2027-01' is 2). */
+export function monthsBetween(a: string, b: string): number {
+  const [ya, ma] = a.split('-').map(Number);
+  const [yb, mb] = b.split('-').map(Number);
+  return (yb! - ya!) * 12 + (mb! - ma!);
 }
 
 export const isMonth = (s: string | null | undefined): s is string => !!s && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
@@ -57,26 +83,111 @@ export function monthLabel(m: string, short = false): string {
   return new Date(y!, mo! - 1, 1).toLocaleDateString('en-GB', short ? { month: 'short' } : { month: 'long', year: 'numeric' });
 }
 
-// ---------- amounts ----------
+// ---------- dates ('YYYY-MM-DD', local calendar days) ----------
 
-export const formatKc = (n: number) => {
+export const dayOf = (d: Date) => `${monthOf(d)}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const isDay = (s: string | null | undefined): s is string =>
+  !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && dayOf(new Date(`${s}T12:00`)) === s;
+
+// Noon UTC, so day arithmetic never trips over daylight saving.
+const utc = (s: string) => Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)), 12);
+
+export function addDays(s: string, n: number): string {
+  const d = new Date(utc(s) + n * 86_400_000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+/** Days from `a` to `b` (same day is 0). */
+export const daysBetween = (a: string, b: string) => Math.round((utc(b) - utc(a)) / 86_400_000);
+
+export function dayLabel(s: string, withYear = false): string {
+  return new Date(`${s}T12:00`).toLocaleDateString('en-GB', withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+}
+
+// ---------- currencies and amounts ----------
+
+/** Offered first when picking a currency; every other one is listed after them. */
+export const MAIN_CURRENCIES = ['CZK', 'EUR', 'USD'];
+
+/** Every currency the browser knows, main ones first. */
+export function allCurrencies(): string[] {
+  const known = (Intl as typeof Intl & { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('currency') ?? [];
+  return [...MAIN_CURRENCIES, ...known.filter((c) => !MAIN_CURRENCIES.includes(c))];
+}
+
+let names: Intl.DisplayNames | null = null;
+export function currencyName(code: string): string {
+  try { names ??= new Intl.DisplayNames(['en'], { type: 'currency' }); return names.of(code) ?? code; } catch { return code; }
+}
+
+export const accountCurrencies = (a: Account | undefined) => (a?.currencies?.length ? a.currencies : ['CZK']);
+export const conditionCurrency = (c: Condition) => c.currency ?? 'CZK';
+
+/** Short symbol for buttons: 'Kč', '€', '$', else the code. */
+export function currencySymbol(code: string): string {
+  try {
+    const sym = new Intl.NumberFormat('cs-CZ', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' })
+      .formatToParts(0).find((p) => p.type === 'currency')?.value;
+    return sym || code;
+  } catch { return code; }
+}
+
+/** '5 000 Kč', '200 €', '12,50 $'; whole amounts without decimals. */
+export function formatMoney(n: number, currency = 'CZK'): string {
   const digits = Number.isInteger(n) ? 0 : 2;
-  return n.toLocaleString('cs-CZ', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' Kč';
-};
+  try {
+    return n.toLocaleString('cs-CZ', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits });
+  } catch {
+    return `${n.toLocaleString('cs-CZ', { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${currency}`;
+  }
+}
 
-// '1 250,50', '1250.5 Kč' -> 1250.5; null when it isn't a positive amount (max 2 decimals).
-export function parseAmount(s: string): number | null {
-  const t = s.replace(/\s|Kč|CZK/gi, '').replace(',', '.');
+export const formatKc = (n: number) => formatMoney(n, 'CZK');
+
+/**
+ * '1 250,50', '1250.5 Kč', '€ 200' -> 1250.5 / 200. Max 2 decimals.
+ * Null when it isn't an amount above 0, or with `signed` (balances), when it isn't a number at all.
+ */
+export function parseAmount(s: string, signed = false): number | null {
+  const neg = /^\s*[-−]/.test(s);
+  const t = s.replace(/[^\d.,]/g, '').replace(',', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
-  const n = Number(t);
+  const n = Number(t) * (neg ? -1 : 1);
+  if (signed) return n === 0 ? 0 : n;
   return n > 0 ? n : null;
 }
 
-// ---------- goals and progress ----------
+export const isMoney = (k: ConditionKind) => k === 'spend' || k === 'deposit' || k === 'balance';
+
+// ---------- schedules ----------
+
+/** Monthly goal: first month it is no longer active, if it has an end. */
+export function lastMonthExclusive(g: Goal): string | undefined {
+  const run = g.months ? addMonths(g.month, g.months) : undefined;
+  if (run && g.endMonth) return run < g.endMonth ? run : g.endMonth;
+  return run ?? g.endMonth;
+}
 
 export function isActive(g: Goal, m: string): boolean {
-  if (!g.recurring) return g.month === m;
-  return g.month <= m && (!g.endMonth || m < g.endMonth);
+  switch (g.schedule) {
+    case 'once': return g.month === m;
+    case 'window': return !!g.start && !!g.end && g.start.slice(0, 7) <= m && m <= g.end.slice(0, 7);
+    case 'monthly': {
+      const end = lastMonthExclusive(g);
+      return g.month <= m && (!end || m < end);
+    }
+  }
+}
+
+/** No longer shown as current: stopped or finished. */
+export function isFinished(g: Goal, now: Date): boolean {
+  const m = monthOf(now);
+  switch (g.schedule) {
+    case 'once': return g.month < m;
+    case 'window': return !!g.end && g.end < dayOf(now);
+    case 'monthly': { const end = lastMonthExclusive(g); return !!end && end <= m; }
+  }
 }
 
 export const activeGoals = (d: Data, m: string) =>
@@ -84,70 +195,157 @@ export const activeGoals = (d: Data, m: string) =>
 
 export const needsAccount = (k: ConditionKind) => k !== 'check';
 
-/** How far a condition is in month `m`: `done` vs `target` (check: 0/1 of 1). */
-export function progress(d: Data, c: Condition, m: string): { done: number; target: number; met: boolean } {
-  const es = d.entries.filter((e) => e.conditionId === c.id && e.month === m);
-  const done = c.kind === 'count' ? es.length : c.kind === 'check' ? (es.length ? 1 : 0) : es.reduce((s, e) => s + e.value, 0);
+/** The entries that count for a condition of `g` in month `m`: that month's, or the whole window's. */
+export function entriesFor(d: Data, g: Goal, c: Condition, m: string): Entry[] {
+  return d.entries.filter((e) => e.conditionId === c.id && (g.schedule === 'window' || e.month === m));
+}
+
+/** Latest entry by date, then by when it was logged. */
+const latest = (es: Entry[]) => es.reduce<Entry | undefined>((a, e) => (!a || e.date > a.date || (e.date === a.date && e.id > a.id) ? e : a), undefined);
+
+export type Progress = { done: number; target: number; met: boolean; logged: boolean };
+
+/** How far a condition is in month `m` (or in the goal's window): `done` vs `target`. */
+export function progress(d: Data, g: Goal, c: Condition, m: string): Progress {
+  const es = entriesFor(d, g, c, m);
   const target = c.kind === 'check' ? 1 : (c.target ?? 0);
-  return { done, target, met: done >= target };
+  let done: number;
+  switch (c.kind) {
+    case 'count': done = es.length; break;
+    case 'check': done = es.length ? 1 : 0; break;
+    case 'balance': done = latest(es)?.value ?? 0; break; // the balance logged last stands for the period's end
+    default: done = es.reduce((s, e) => s + e.value, 0);
+  }
+  const logged = es.length > 0;
+  return { done, target, logged, met: c.kind === 'balance' ? logged && done >= target : done >= target };
 }
 
-export const goalMet = (d: Data, g: Goal, m: string) => g.conditions.every((c) => progress(d, c, m).met);
+export const goalMet = (d: Data, g: Goal, m: string) => g.conditions.every((c) => progress(d, g, c, m).met);
 
-/** Behind = current month, inside the last BEHIND_DAYS days, and not met. */
+/** Window goal: days left until it ends, today included (0 once it is over). */
+export const windowDaysLeft = (g: Goal, now: Date) => (g.end ? Math.max(0, daysBetween(dayOf(now), g.end) + 1) : 0);
+
+/** Behind = shown in the current month, inside the last BEHIND_DAYS days of the month (or of the window), and not met. */
 export function behind(d: Data, m: string, now: Date): Goal[] {
-  if (m !== monthOf(now) || daysLeft(now) > BEHIND_DAYS) return [];
-  return activeGoals(d, m).filter((g) => !goalMet(d, g, m));
+  if (m !== monthOf(now)) return [];
+  return activeGoals(d, m).filter((g) => {
+    if (g.schedule === 'window') {
+      if (!g.start || g.start > dayOf(now)) return false;
+      const left = windowDaysLeft(g, now);
+      if (left < 1 || left > BEHIND_DAYS) return false;
+    } else if (daysLeft(now) > BEHIND_DAYS) return false;
+    return !goalMet(d, g, m);
+  });
 }
 
-/** History cell: met, missed, or not active that month. */
-export type Mark = 'met' | 'missed' | 'open' | 'none';
+/** Fixed monthly run: months met so far vs. needed, and whether the reward is still reachable. */
+export type Run = { index: number; months: number; required: number; met: number; reachable: boolean; earned: boolean };
+export function runStatus(d: Data, g: Goal, m: string, now: Date): Run | null {
+  if (g.schedule !== 'monthly' || !g.months) return null;
+  const cur = monthOf(now);
+  const months = Array.from({ length: g.months }, (_, i) => addMonths(g.month, i));
+  const met = months.filter((x) => goalMet(d, g, x)).length;
+  const open = months.filter((x) => x >= cur && !goalMet(d, g, x)).length;
+  const required = Math.min(g.required ?? g.months, g.months);
+  return { index: monthsBetween(g.month, m) + 1, months: g.months, required, met, reachable: met + open >= required, earned: met >= required };
+}
+
+/** History cell: met, missed, still open, part of a window that ends later, or not active. */
+export type Mark = 'met' | 'missed' | 'open' | 'span' | 'none';
 export function mark(d: Data, g: Goal, m: string, now: Date): Mark {
   if (!isActive(g, m)) return 'none';
+  if (g.schedule === 'window') {
+    if (m < g.end!.slice(0, 7)) return 'span'; // the verdict is shown in the window's last month
+    if (goalMet(d, g, m)) return 'met';
+    return g.end! >= dayOf(now) ? 'open' : 'missed';
+  }
   if (goalMet(d, g, m)) return 'met';
   return m >= monthOf(now) ? 'open' : 'missed';
 }
 
+// ---------- text ----------
+
 export function conditionText(c: Condition, accounts: Account[]): string {
   const acc = accounts.find((a) => a.id === c.accountId)?.name ?? 'unknown account';
+  const amount = formatMoney(c.target ?? 0, conditionCurrency(c));
   switch (c.kind) {
     case 'count': return `${c.target} payments with ${acc}`;
-    case 'spend': return `Spend ${formatKc(c.target ?? 0)} with ${acc}`;
-    case 'deposit': return `Receive ${formatKc(c.target ?? 0)} to ${acc}`;
+    case 'spend': return `Spend ${amount} with ${acc}`;
+    case 'deposit': return `Receive ${amount} to ${acc}`;
+    case 'balance': return `Balance at least ${amount} on ${acc} at the end`;
     case 'check': return c.label || 'Done';
   }
 }
 
-export function progressText(c: Condition, p: { done: number; target: number }): string {
-  if (c.kind === 'check') return p.done ? 'Done' : 'Not done';
-  if (c.kind === 'count') return `${p.done} / ${p.target}`;
-  return `${formatKc(p.done)} / ${formatKc(p.target)}`;
+export function progressText(c: Condition, p: Progress): string {
+  const cur = conditionCurrency(c);
+  switch (c.kind) {
+    case 'check': return p.done ? 'Done' : 'Not done';
+    case 'count': return `${p.done} / ${p.target}`;
+    case 'balance': return p.logged ? `Last logged ${formatMoney(p.done, cur)} · need ${formatMoney(p.target, cur)}` : 'No balance logged yet';
+    default: return `${formatMoney(p.done, cur)} / ${formatMoney(p.target, cur)}`;
+  }
 }
 
+export function scheduleText(g: Goal, now: Date): string {
+  switch (g.schedule) {
+    case 'once': return `Only ${monthLabel(g.month)}`;
+    case 'window': return g.start && g.end ? `${dayLabel(g.start, true)} – ${dayLabel(g.end, true)}` : 'Date range';
+    case 'monthly': {
+      if (g.months) {
+        const need = g.required && g.required < g.months ? `, ${g.required} must be met` : '';
+        return `${g.months} ${g.months === 1 ? 'month' : 'months'} from ${monthLabel(g.month)}${need}`;
+      }
+      return g.endMonth && g.endMonth <= monthOf(now) ? 'Stopped' : 'Every month';
+    }
+  }
+}
+
+// ---------- validation ----------
+
 /** Validation for the goal editor; null when the goal can be saved. */
-export function goalError(g: Pick<Goal, 'title' | 'conditions'>): string | null {
+export function goalError(g: Pick<Goal, 'title' | 'conditions'> & Partial<Goal>): string | null {
   if (!g.title.trim()) return 'Give the goal a name.';
   if (!g.conditions.length) return 'Add at least one condition.';
   for (const c of g.conditions) {
     if (needsAccount(c.kind) && c.accountId == null) return 'Pick an account for each condition.';
     if (c.kind === 'check' && !c.label?.trim()) return 'Describe each checkbox.';
-    if (c.kind !== 'check' && !(c.target! > 0)) return 'Each condition needs a target above 0.';
+    if (c.kind === 'balance') { if (!(c.target! >= 0)) return 'Each balance needs a target of 0 or more.'; }
+    else if (c.kind !== 'check' && !(c.target! > 0)) return 'Each condition needs a target above 0.';
     if (c.kind === 'count' && !Number.isInteger(c.target)) return 'Number of payments must be a whole number.';
+  }
+  if (g.schedule === 'monthly' && g.months != null) {
+    if (!Number.isInteger(g.months) || g.months < 1) return 'The number of months must be a whole number, 1 or more.';
+    if (g.required != null && (!Number.isInteger(g.required) || g.required < 1 || g.required > g.months)) return `Months that must be met: a whole number from 1 to ${g.months}.`;
+  }
+  if (g.schedule === 'window') {
+    if (!isDay(g.start)) return 'Pick the start date.';
+    if (!isDay(g.end)) return 'Pick the end date, or the number of days.';
+    if (g.end < g.start) return 'The end date must not be before the start.';
   }
   return null;
 }
 
 export const nextId = (xs: { id: number }[]) => Math.max(0, ...xs.map((x) => x.id)) + 1;
 
-// ---------- backup ----------
+// ---------- stored data and backup ----------
+
+type GoalV1 = Omit<Goal, 'schedule'> & { recurring?: boolean; schedule?: Schedule };
+
+/** Brings stored data or a backup of any version up to the current one. Throws when it isn't ours. */
+export function migrate(o: unknown): Data {
+  const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown } | null;
+  if (!d || (d.version !== 1 && d.version !== 2) || !Array.isArray(d.accounts) || !Array.isArray(d.goals) || !Array.isArray(d.entries)) {
+    throw new Error("That file isn't a goals backup.");
+  }
+  // v1 → v2: `recurring: boolean` became `schedule`; accounts and conditions without a currency are CZK.
+  const goals = (d.goals as GoalV1[]).map(({ recurring, ...g }) => ({ ...g, schedule: g.schedule ?? (recurring === false ? 'once' : 'monthly') }) as Goal);
+  return { version: 2, accounts: d.accounts as Account[], goals, entries: d.entries as Entry[] };
+}
 
 /** Parses a backup; throws an Error with a user-facing message when it isn't one. */
 export function parseBackup(text: string): Data {
   let d: unknown;
   try { d = JSON.parse(text); } catch { throw new Error("That file isn't a goals backup."); }
-  const o = d as Partial<Data> | null;
-  if (!o || o.version !== 1 || !Array.isArray(o.accounts) || !Array.isArray(o.goals) || !Array.isArray(o.entries)) {
-    throw new Error("That file isn't a goals backup.");
-  }
-  return { version: 1, accounts: o.accounts, goals: o.goals, entries: o.entries };
+  return migrate(d);
 }

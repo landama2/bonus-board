@@ -1,42 +1,73 @@
 import { useState } from 'react';
 import Icon from '../Icon';
 import { ask } from '../Dialog';
-import { type Condition, type ConditionKind, type Goal, addMonths, goalError, monthLabel, monthOf, needsAccount, nextId } from '../logic';
+import {
+  type Condition, type ConditionKind, type Goal, type Schedule,
+  accountCurrencies, addDays, addMonths, conditionCurrency, currencySymbol, dayLabel, dayOf, daysBetween, goalError,
+  isDay, isMoney, isMonth, monthLabel, monthOf, needsAccount, nextId, parseAmount,
+} from '../logic';
 import { go, leave } from '../route';
 import { SubScreen } from '../Shell';
 import { load, update, useData } from '../store';
 
 const KINDS: { id: ConditionKind; label: string; hint: string }[] = [
   { id: 'count', label: 'Payments', hint: 'Number of card payments' },
-  { id: 'spend', label: 'Spend', hint: 'Minimum spend in Kč' },
-  { id: 'deposit', label: 'Deposit', hint: 'Minimum incoming amount in Kč' },
+  { id: 'spend', label: 'Spend', hint: 'Minimum spend' },
+  { id: 'deposit', label: 'Deposit', hint: 'Minimum incoming amount' },
+  { id: 'balance', label: 'Balance', hint: 'Minimum balance at the end of the month or period' },
   { id: 'check', label: 'Checkbox', hint: 'Something to do once' },
+];
+
+const SCHEDULES: { id: Schedule; label: string }[] = [
+  { id: 'monthly', label: 'Every month' },
+  { id: 'once', label: 'One month' },
+  { id: 'window', label: 'Date range' },
 ];
 
 // Condition ids are unique across all goals, since entries point at them.
 const freshId = (draft: Condition[]) => nextId([...load().goals.flatMap((g) => g.conditions), ...draft]);
 
+const num = (s: string) => { const t = s.replace(/\s/g, ''); return /^\d+$/.test(t) ? Number(t) : undefined; };
+
 export default function GoalEdit({ id, month }: { id: number | null; month: string }) {
   const d = useData();
   const existing = id != null ? d.goals.find((g) => g.id === id) : undefined;
   const [g, setG] = useState<Goal>(() => existing ?? {
-    id: 0, title: '', conditions: [{ id: freshId([]), kind: 'count', target: 5, accountId: d.accounts.find((a) => !a.archived)?.id }], recurring: true, month, order: 0,
+    id: 0, title: '', conditions: [{ id: freshId([]), kind: 'count', target: 5, accountId: d.accounts.find((a) => !a.archived)?.id }], schedule: 'monthly', month, order: 0,
   });
   const [targets, setTargets] = useState<Record<number, string>>(() =>
-    Object.fromEntries(g.conditions.map((c) => [c.id, c.target != null ? String(c.target) : ''])));
+    Object.fromEntries(g.conditions.map((c) => [c.id, c.target != null ? String(c.target).replace('.', ',') : ''])));
+  // Schedule fields kept as typed text until Save.
+  const [fixed, setFixed] = useState(!!g.months);
+  const [months, setMonths] = useState(String(g.months ?? 3));
+  const [required, setRequired] = useState(g.required != null ? String(g.required) : '');
+  const [start, setStart] = useState(() => g.start ?? dayOf(new Date()));
+  const [byDays, setByDays] = useState(!g.end);
+  const [days, setDays] = useState(g.start && g.end ? String(daysBetween(g.start, g.end)) : '30');
+  const [end, setEnd] = useState(g.end ?? '');
   const [error, setError] = useState<string | null>(null);
   const now = monthOf(new Date());
 
   if (id != null && !existing) return <SubScreen title="Goal" back="/goals"><p className="empty">This goal no longer exists.</p></SubScreen>;
 
   const accounts = d.accounts.filter((a) => !a.archived || g.conditions.some((c) => c.accountId === a.id));
+  const accountOf = (c: Condition) => d.accounts.find((a) => a.id === c.accountId);
   const setCond = (cid: number, patch: Partial<Condition>) => setG({ ...g, conditions: g.conditions.map((c) => (c.id === cid ? { ...c, ...patch } : c)) });
-  // A new kind gets a new id, so entries logged under the old meaning don't count towards it.
+  // A new kind or currency gets a new id, so entries logged under the old meaning don't count towards it.
+  const renew = (c: Condition, patch: Partial<Condition>, target?: string) => {
+    const nid = freshId(g.conditions);
+    setG({ ...g, conditions: g.conditions.map((x) => (x.id === c.id ? { ...x, ...patch, id: nid } : x)) });
+    setTargets({ ...targets, [nid]: target ?? targets[c.id] ?? '' });
+  };
   const setKind = (c: Condition, kind: ConditionKind) => {
     if (kind === c.kind) return;
-    const nid = freshId(g.conditions);
-    setG({ ...g, conditions: g.conditions.map((x) => (x.id === c.id ? { id: nid, kind, accountId: needsAccount(kind) ? x.accountId : undefined, label: kind === 'check' ? x.label : undefined } : x)) });
-    setTargets({ ...targets, [nid]: kind === 'count' ? '5' : '' });
+    const currency = isMoney(kind) ? (c.currency ?? accountCurrencies(accountOf(c))[0]) : undefined;
+    renew(c, { kind, accountId: needsAccount(kind) ? c.accountId : undefined, label: kind === 'check' ? c.label : undefined, currency, target: undefined }, kind === 'count' ? '5' : '');
+  };
+  const setAccount = (c: Condition, accountId: number | undefined) => {
+    const cur = accountCurrencies(d.accounts.find((a) => a.id === accountId));
+    if (!isMoney(c.kind) || cur.includes(conditionCurrency(c))) return setCond(c.id, { accountId });
+    renew(c, { accountId, currency: cur[0] }); // the new account doesn't hold the old currency
   };
   const addCond = () => {
     const nid = freshId(g.conditions);
@@ -44,12 +75,27 @@ export default function GoalEdit({ id, month }: { id: number | null; month: stri
     setTargets({ ...targets, [nid]: '5' });
   };
 
+  const windowEnd = byDays ? (isDay(start) && num(days) != null ? addDays(start, num(days)!) : undefined) : end || undefined;
+
   const save = () => {
     const conditions = g.conditions.map((c) => {
-      const t = (targets[c.id] ?? '').replace(/\s/g, '').replace(',', '.');
-      return c.kind === 'check' ? { ...c, target: undefined, label: c.label?.trim() } : { ...c, target: t === '' ? undefined : Number(t), label: undefined };
+      if (c.kind === 'check') return { ...c, target: undefined, currency: undefined, label: c.label?.trim() };
+      const t = targets[c.id] ?? '';
+      const target = c.kind === 'count' ? num(t) ?? (t.trim() ? NaN : undefined) : parseAmount(t, c.kind === 'balance') ?? (t.trim() ? NaN : undefined);
+      return { ...c, target, label: undefined, currency: isMoney(c.kind) ? conditionCurrency(c) : undefined };
     });
-    const next = { ...g, title: g.title.trim(), benefit: g.benefit?.trim() || undefined, conditions };
+    const base = { ...g, title: g.title.trim(), benefit: g.benefit?.trim() || undefined, conditions };
+    let next: Goal;
+    if (g.schedule === 'window') {
+      next = { ...base, start, end: windowEnd, month: isDay(start) ? start.slice(0, 7) : g.month, endMonth: undefined, months: undefined, required: undefined };
+    } else if (g.schedule === 'once') {
+      next = { ...base, start: undefined, end: undefined, endMonth: undefined, months: undefined, required: undefined };
+    } else {
+      const m = fixed ? num(months) ?? NaN : undefined;
+      const r = fixed && required.trim() ? num(required) ?? NaN : undefined;
+      next = { ...base, start: undefined, end: undefined, months: m, required: r === m ? undefined : r, endMonth: fixed ? undefined : g.endMonth };
+    }
+    if (!isMonth(next.month)) return setError('Pick the month.');
     const err = goalError(next);
     if (err) return setError(err);
     update((x) => {
@@ -68,7 +114,8 @@ export default function GoalEdit({ id, month }: { id: number | null; month: stri
     update((x) => ({ ...x, goals: x.goals.filter((y) => y.id !== g.id), entries: x.entries.filter((e) => !ids.has(e.conditionId)) }));
     go('/goals');
   };
-  const stopped = existing?.recurring && existing.endMonth != null;
+  const openEnded = existing?.schedule === 'monthly' && !existing.months;
+  const stopped = openEnded && existing.endMonth != null;
   const stop = () => {
     update((x) => ({ ...x, goals: x.goals.map((y) => (y.id === g.id ? { ...y, endMonth: stopped ? undefined : addMonths(now, 1) } : y)) }));
     leave('/goals');
@@ -87,54 +134,123 @@ export default function GoalEdit({ id, month }: { id: number | null; month: stri
         <span className="field-label">What it gets you (optional)</span>
         <input className="input" value={g.benefit ?? ''} placeholder="e.g. Account fee waived, 1 % cashback" onChange={(e) => setG({ ...g, benefit: e.target.value })} />
       </label>
+
       <div className="field">
-        <span className="field-label">Repeats</span>
+        <span className="field-label">When</span>
         <div className="segmented">
-          <button aria-pressed={g.recurring} onClick={() => setG({ ...g, recurring: true })}>Every month</button>
-          <button aria-pressed={!g.recurring} onClick={() => setG({ ...g, recurring: false, endMonth: undefined })}>Only {monthLabel(g.month)}</button>
+          {SCHEDULES.map((s) => <button key={s.id} aria-pressed={g.schedule === s.id} onClick={() => setG({ ...g, schedule: s.id })}>{s.label}</button>)}
         </div>
       </div>
-
-      <h2 className="section-label">Conditions {g.conditions.length > 1 && '· all must be met'}</h2>
-      {g.conditions.map((c, i) => (
-        <div className="panel cond-edit" key={c.id}>
-          <div className="cond-edit-head">
-            <strong>Condition {i + 1}</strong>
-            {g.conditions.length > 1 && (
-              <button className="icon-btn small" aria-label={`Remove condition ${i + 1}`} onClick={() => setG({ ...g, conditions: g.conditions.filter((x) => x.id !== c.id) })}><Icon name="close" size={18} /></button>
-            )}
+      {g.schedule !== 'window' && (
+        <label className="field">
+          <span className="field-label">{g.schedule === 'once' ? 'Month' : 'Starts in'}</span>
+          <input className="input" type="month" value={g.month} onChange={(e) => setG({ ...g, month: e.target.value })} />
+        </label>
+      )}
+      {g.schedule === 'monthly' && (
+        <>
+          <div className="segmented">
+            <button aria-pressed={!fixed} onClick={() => setFixed(false)}>Until stopped</button>
+            <button aria-pressed={fixed} onClick={() => setFixed(true)}>For a number of months</button>
           </div>
-          <div className="pills" role="group" aria-label="Type">
-            {KINDS.map((k) => <button key={k.id} aria-pressed={c.kind === k.id} title={k.hint} onClick={() => setKind(c, k.id)}>{k.label}</button>)}
-          </div>
-          {needsAccount(c.kind) && (
-            <label className="field">
-              <span className="field-label">{c.kind === 'deposit' ? 'Account' : 'Card'}</span>
-              <select className="input" value={c.accountId ?? ''} onChange={(e) => setCond(c.id, { accountId: e.target.value ? Number(e.target.value) : undefined })}>
-                <option value="">Choose…</option>
-                {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}{a.bank ? ` (${a.bank})` : ''}</option>)}
-              </select>
-            </label>
+          {fixed && (
+            <div className="row two">
+              <label className="field">
+                <span className="field-label">Months</span>
+                <input className="input" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} />
+              </label>
+              <label className="field">
+                <span className="field-label">Must be met (optional)</span>
+                <input className="input" inputMode="numeric" value={required} placeholder={`all ${num(months) ?? ''}`.trim()} onChange={(e) => setRequired(e.target.value)} />
+              </label>
+            </div>
           )}
-          {c.kind === 'check' ? (
+          {fixed && num(months) != null && num(months)! > 0 && isMonth(g.month) && (
+            <p className="hint">{monthLabel(g.month)} – {monthLabel(addMonths(g.month, num(months)! - 1))}{required.trim() && num(required) !== num(months) ? `; the reward needs ${required} of ${months} months met.` : '; every month must be met.'}</p>
+          )}
+        </>
+      )}
+      {g.schedule === 'window' && (
+        <>
+          <label className="field">
+            <span className="field-label">Starts on (e.g. the day you signed up)</span>
+            <input className="input" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+          </label>
+          <div className="segmented">
+            <button aria-pressed={byDays} onClick={() => { setByDays(true); if (isDay(start) && end) setDays(String(daysBetween(start, end))); }}>Within days</button>
+            <button aria-pressed={!byDays} onClick={() => { setByDays(false); if (windowEnd) setEnd(windowEnd); }}>Until a date</button>
+          </div>
+          {byDays ? (
             <label className="field">
-              <span className="field-label">What to do</span>
-              <input className="input" value={c.label ?? ''} placeholder="e.g. Pay the statement in full" onChange={(e) => setCond(c.id, { label: e.target.value })} />
+              <span className="field-label">Days from the start</span>
+              <input className="input" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
             </label>
           ) : (
             <label className="field">
-              <span className="field-label">{c.kind === 'count' ? 'Number of payments' : c.kind === 'spend' ? 'Spend at least (Kč)' : 'Receive at least (Kč)'}</span>
-              <input className="input" inputMode={c.kind === 'count' ? 'numeric' : 'decimal'} value={targets[c.id] ?? ''} onChange={(e) => setTargets({ ...targets, [c.id]: e.target.value })} />
+              <span className="field-label">Ends on (included)</span>
+              <input className="input" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
             </label>
           )}
-        </div>
-      ))}
+          {isDay(start) && windowEnd && isDay(windowEnd) && windowEnd >= start && (
+            <p className="hint">{dayLabel(start, true)} – {dayLabel(windowEnd, true)}. Everything logged in this period counts together.</p>
+          )}
+        </>
+      )}
+
+      <h2 className="section-label">Conditions {g.conditions.length > 1 && '· all must be met'}</h2>
+      {g.conditions.map((c, i) => {
+        const curs = accountCurrencies(accountOf(c));
+        const sym = currencySymbol(conditionCurrency(c));
+        return (
+          <div className="panel cond-edit" key={c.id}>
+            <div className="cond-edit-head">
+              <strong>Condition {i + 1}</strong>
+              {g.conditions.length > 1 && (
+                <button className="icon-btn small" aria-label={`Remove condition ${i + 1}`} onClick={() => setG({ ...g, conditions: g.conditions.filter((x) => x.id !== c.id) })}><Icon name="close" size={18} /></button>
+              )}
+            </div>
+            <div className="pills" role="group" aria-label="Type">
+              {KINDS.map((k) => <button key={k.id} aria-pressed={c.kind === k.id} title={k.hint} onClick={() => setKind(c, k.id)}>{k.label}</button>)}
+            </div>
+            {needsAccount(c.kind) && (
+              <label className="field">
+                <span className="field-label">{c.kind === 'count' || c.kind === 'spend' ? 'Card' : 'Account'}</span>
+                <select className="input" value={c.accountId ?? ''} onChange={(e) => setAccount(c, e.target.value ? Number(e.target.value) : undefined)}>
+                  <option value="">Choose…</option>
+                  {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}{a.bank ? ` (${a.bank})` : ''}</option>)}
+                </select>
+              </label>
+            )}
+            {isMoney(c.kind) && curs.length > 1 && (
+              <div className="pills" role="group" aria-label="Currency">
+                {curs.map((x) => <button key={x} aria-pressed={conditionCurrency(c) === x} onClick={() => x !== conditionCurrency(c) && renew(c, { currency: x })}>{x}</button>)}
+              </div>
+            )}
+            {c.kind === 'check' ? (
+              <label className="field">
+                <span className="field-label">What to do</span>
+                <input className="input" value={c.label ?? ''} placeholder="e.g. Pay the statement in full" onChange={(e) => setCond(c.id, { label: e.target.value })} />
+              </label>
+            ) : (
+              <label className="field">
+                <span className="field-label">{
+                  c.kind === 'count' ? 'Number of payments'
+                    : c.kind === 'spend' ? `Spend at least (${sym})`
+                      : c.kind === 'deposit' ? `Receive at least (${sym})`
+                        : `Balance at least (${sym}) at the ${g.schedule === 'window' ? 'end of the period' : 'end of the month'}`
+                }</span>
+                <input className="input" inputMode={c.kind === 'count' ? 'numeric' : 'decimal'} value={targets[c.id] ?? ''} onChange={(e) => setTargets({ ...targets, [c.id]: e.target.value })} />
+              </label>
+            )}
+          </div>
+        );
+      })}
       <button className="secondary" onClick={addCond}><Icon name="plus" />Add condition</button>
       {error && <p className="field-error" role="alert">{error}</p>}
 
       {existing && (
         <div className="panel">
-          {existing.recurring && (
+          {openEnded && (
             <>
               <p>{stopped ? `Stopped after ${monthLabel(addMonths(existing.endMonth!, -1))}.` : 'Stop repeating: it stays in this month and in history, and won’t appear from next month.'}</p>
               <button className="secondary" onClick={stop}>{stopped ? 'Repeat again' : 'Stop after this month'}</button>

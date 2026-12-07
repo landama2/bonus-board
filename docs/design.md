@@ -118,3 +118,27 @@ whether a combined goal is met, the end-of-month "behind" rule, and month arithm
 - A recurring goal can be stopped after the current month (`endMonth` = next month) and resumed later; stopped and past one-off goals are listed under "Finished".
 - History shows at most 12 months, never earlier than the first goal's start month.
 - All `landama2.github.io` sites share one origin, and so one `localStorage`; this app's keys are prefixed `goals.`, so they don't collide with the Card Wallet's.
+
+## Version 2 (2026-12-07): currencies, balance, schedules
+Data `version: 2`. Stored data and backups of version 1 are upgraded when read (`migrate` in `src/logic.ts`):
+`recurring: true/false` becomes `schedule: 'monthly'/'once'`; anything without a currency is CZK.
+
+- **Currencies.** `Account.currencies` lists the ISO codes an account holds (missing = `['CZK']`; one account can hold
+  several, e.g. Revolut). Spend, deposit and balance conditions carry their own `currency`, one of the account's.
+  Amounts are logged and shown in that currency; there is no conversion. A payment in another currency is logged
+  as the amount the bank charged in the condition's currency. The picker offers CZK, EUR and USD first, then every
+  currency the browser knows. A currency used by a goal can't be removed from its account.
+  Changing a condition's currency gives it a new id, like changing its kind.
+- **Balance condition** (`kind: 'balance'`): the balance at the end of the month (or of the date range). The user logs
+  the balance whenever they check it; the one logged last counts. Negative balances can be logged; the target is 0 or more.
+  Average and minimum balance are not supported (possible later: they need daily readings).
+- **Schedules** (`Goal.schedule`):
+  - `monthly`: from `month`, until stopped (`endMonth`), or for `months` months. A fixed run may need only `required`
+    of its months met ("10 of 12"); the Month card shows "Month 3 of 12 · needs 10 of 12 · 2 met so far", and says
+    when the reward can no longer be reached.
+  - `once`: only `month`.
+  - `window`: from `start` to `end` (dates, both included), entered as a start date plus a number of days or an end
+    date. Active in every month it touches; conditions add up over the whole range (the balance is the last logged).
+    Behind = in its last 5 days and not met. In history the verdict shows in its last month; earlier months show "…".
+    Entries logged into it are dated inside the range.
+- Recurring cycles that don't follow calendar months (e.g. billing cycles) are not supported yet.

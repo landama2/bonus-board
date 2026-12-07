@@ -1,16 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { type Data, type Goal, activeGoals, addMonths, behind, daysInMonth, daysLeft, formatKc, goalError, goalMet, isActive, isMonth, mark, monthOf, parseAmount, parseBackup, progress, conditionText } from './logic';
+import {
+  type Data, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
+  goalError, goalMet, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus,
+} from './logic';
 
-const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [], recurring: true, month: '2026-01', order: 0, ...o });
+const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [], schedule: 'monthly', month: '2026-01', order: 0, ...o });
+const ns = (s: string) => s.replace(/\s/g, ' '); // Intl uses no-break spaces
 
 const data: Data = {
-  version: 1,
+  version: 2,
   accounts: [{ id: 1, name: 'ČSOB Visa' }, { id: 2, name: 'ČSOB account' }],
   goals: [
     goal({ id: 1, title: 'ČSOB free', conditions: [{ id: 1, kind: 'count', accountId: 1, target: 3 }, { id: 2, kind: 'deposit', accountId: 2, target: 15000 }] }),
     goal({ id: 2, title: 'Pay bill', order: 1, conditions: [{ id: 3, kind: 'check', label: 'Pay statement' }] }),
-    goal({ id: 3, title: 'One-off', recurring: false, month: '2026-11', order: 2, conditions: [{ id: 4, kind: 'check', label: 'Cancel card' }] }),
+    goal({ id: 3, title: 'One-off', schedule: 'once', month: '2026-11', order: 2, conditions: [{ id: 4, kind: 'check', label: 'Cancel card' }] }),
     goal({ id: 4, title: 'Stopped', month: '2026-01', endMonth: '2026-11', order: 3, conditions: [{ id: 5, kind: 'check', label: 'x' }] }),
   ],
   entries: [
@@ -40,7 +44,32 @@ test('amounts', () => {
   assert.equal(parseAmount('300 Kč'), 300);
   assert.equal(parseAmount('0'), null);
   assert.equal(parseAmount('abc'), null);
-  assert.equal(formatKc(15000).replace(/\s/g, ' '), '15 000 Kč');
+  assert.equal(ns(formatKc(15000)), '15 000 Kč');
+  assert.equal(parseAmount('€ 200'), 200);
+  assert.equal(parseAmount('12.5 USD'), 12.5);
+  assert.equal(parseAmount('-150,50'), null);
+  assert.equal(parseAmount('-150,50', true), -150.5);
+  assert.equal(parseAmount('0', true), 0);
+  assert.equal(parseAmount('x', true), null);
+});
+
+test('currencies', () => {
+  assert.equal(ns(formatMoney(200, 'EUR')), '200 €');
+  assert.equal(ns(formatMoney(12.5, 'USD')), '12,50 $');
+  assert.equal(ns(formatMoney(1500, 'CZK')), '1 500 Kč');
+  assert.deepEqual(allCurrencies().slice(0, 3), ['CZK', 'EUR', 'USD']);
+  assert.ok(allCurrencies().includes('PLN'));
+  assert.equal(new Set(allCurrencies()).size, allCurrencies().length);
+  assert.equal(ns(conditionText({ id: 1, kind: 'spend', accountId: 1, target: 50, currency: 'EUR' }, data.accounts)), 'Spend 50 € with ČSOB Visa');
+});
+
+test('dates', () => {
+  assert.equal(addDays('2026-12-07', 30), '2027-01-06');
+  assert.equal(addDays('2027-03-27', 2), '2027-03-29'); // across the daylight-saving change
+  assert.equal(daysBetween('2026-12-07', '2027-01-06'), 30);
+  assert.equal(monthsBetween('2026-11', '2027-01'), 2);
+  assert.ok(isDay('2028-02-29'));
+  assert.ok(!isDay('2027-02-29'));
 });
 
 test('active goals: recurring, one-off and stopped', () => {
@@ -52,11 +81,11 @@ test('active goals: recurring, one-off and stopped', () => {
 
 test('progress per condition kind', () => {
   const [g1, g2] = data.goals;
-  assert.deepEqual(progress(data, g1!.conditions[0]!, '2026-11'), { done: 3, target: 3, met: true });
-  assert.deepEqual(progress(data, g1!.conditions[1]!, '2026-11'), { done: 15000.5, target: 15000, met: true });
-  assert.deepEqual(progress(data, g1!.conditions[0]!, '2026-10'), { done: 1, target: 3, met: false });
-  assert.deepEqual(progress(data, g2!.conditions[0]!, '2026-11'), { done: 0, target: 1, met: false });
-  assert.deepEqual(progress(data, g2!.conditions[0]!, '2026-10'), { done: 1, target: 1, met: true });
+  assert.deepEqual(progress(data, g1!, g1!.conditions[0]!, '2026-11'), { done: 3, target: 3, met: true, logged: true });
+  assert.deepEqual(progress(data, g1!, g1!.conditions[1]!, '2026-11'), { done: 15000.5, target: 15000, met: true, logged: true });
+  assert.deepEqual(progress(data, g1!, g1!.conditions[0]!, '2026-10'), { done: 1, target: 3, met: false, logged: true });
+  assert.deepEqual(progress(data, g2!, g2!.conditions[0]!, '2026-11'), { done: 0, target: 1, met: false, logged: false });
+  assert.deepEqual(progress(data, g2!, g2!.conditions[0]!, '2026-10'), { done: 1, target: 1, met: true, logged: true });
 });
 
 test('combined goal is met only when all conditions are', () => {
@@ -78,6 +107,62 @@ test('history marks', () => {
   assert.equal(mark(data, data.goals[2]!, '2026-10', now), 'none');
 });
 
+test('balance: the latest logged balance counts, negative allowed', () => {
+  const g = goal({ id: 9, conditions: [{ id: 90, kind: 'balance', accountId: 2, target: 10000 }] });
+  const c = g.conditions[0]!;
+  const d: Data = { ...data, goals: [g], entries: [] };
+  assert.deepEqual(progress(d, g, c, '2026-11'), { done: 0, target: 10000, met: false, logged: false });
+  d.entries = [
+    { id: 2, month: '2026-11', conditionId: 90, value: 12000, date: '2026-11-28' },
+    { id: 1, month: '2026-11', conditionId: 90, value: -500, date: '2026-11-10' },
+  ];
+  assert.ok(progress(d, g, c, '2026-11').met);
+  d.entries.push({ id: 3, month: '2026-11', conditionId: 90, value: 9000, date: '2026-11-28' }); // same day, logged later
+  assert.equal(progress(d, g, c, '2026-11').done, 9000);
+  assert.ok(!goalMet(d, g, '2026-11'));
+  // A zero target means "not below zero", and needs something logged.
+  const z = goal({ id: 8, conditions: [{ id: 80, kind: 'balance', accountId: 2, target: 0 }] });
+  assert.ok(!goalMet({ ...d, goals: [z] }, z, '2026-11'));
+});
+
+test('date range: active months, adds up across months, behind near its end', () => {
+  const g = goal({ id: 7, schedule: 'window', month: '2026-11', start: '2026-11-20', end: '2026-12-20', conditions: [{ id: 70, kind: 'spend', accountId: 1, target: 1000, currency: 'EUR' }] });
+  const d: Data = { ...data, goals: [g], entries: [
+    { id: 1, month: '2026-11', conditionId: 70, value: 600, date: '2026-11-25' },
+    { id: 2, month: '2026-12', conditionId: 70, value: 300, date: '2026-12-03' },
+  ] };
+  assert.ok(isActive(g, '2026-11') && isActive(g, '2026-12') && !isActive(g, '2027-01') && !isActive(g, '2026-10'));
+  assert.equal(progress(d, g, g.conditions[0]!, '2026-11').done, 900);
+  assert.equal(progress(d, g, g.conditions[0]!, '2026-12').done, 900);
+  assert.deepEqual(behind(d, '2026-12', new Date(2026, 11, 15)), []);
+  assert.deepEqual(behind(d, '2026-12', new Date(2026, 11, 16)).map((x) => x.id), [7]); // 5 days left, today included
+  assert.deepEqual(behind(d, '2026-12', new Date(2026, 11, 21)), []); // over
+  assert.equal(mark(d, g, '2026-11', new Date(2026, 11, 21)), 'span');
+  assert.equal(mark(d, g, '2026-12', new Date(2026, 11, 21)), 'missed');
+  assert.equal(mark(d, g, '2026-12', new Date(2026, 11, 10)), 'open');
+  assert.ok(!isFinished(g, new Date(2026, 11, 20)) && isFinished(g, new Date(2026, 11, 21)));
+  // A window that ends early in the next month makes the current month's last days "behind".
+  const g2 = { ...g, start: '2026-12-01', end: '2027-01-02', month: '2026-12' };
+  assert.deepEqual(behind({ ...d, goals: [g2] }, '2026-12', new Date(2026, 11, 29)).map((x) => x.id), [7]);
+});
+
+test('fixed run of months, with "N of M must be met"', () => {
+  const g = goal({ id: 6, month: '2026-09', months: 4, required: 3, conditions: [{ id: 60, kind: 'check', label: 'x' }] });
+  const e = (id: number, month: string) => ({ id, month, conditionId: 60, value: 1, date: `${month}-05` });
+  const d: Data = { ...data, goals: [g], entries: [e(1, '2026-09'), e(2, '2026-10')] };
+  assert.ok(isActive(g, '2026-12') && !isActive(g, '2027-01'));
+  const now = new Date(2026, 10, 10); // November: Sep, Oct met; Nov, Dec still open
+  assert.deepEqual(runStatus(d, g, '2026-11', now), { index: 3, months: 4, required: 3, met: 2, reachable: true, earned: false });
+  const dec = new Date(2026, 11, 10); // November missed: 2 met + only December left = 3, still reachable
+  assert.equal(runStatus(d, g, '2026-12', dec)!.reachable, true);
+  const d2 = { ...d, entries: [e(1, '2026-09')] }; // only Sep met, Oct and Nov missed
+  assert.equal(runStatus(d2, g, '2026-12', dec)!.reachable, false);
+  const all = { ...d, entries: [e(1, '2026-09'), e(2, '2026-10'), e(3, '2026-11')] };
+  assert.equal(runStatus(all, g, '2026-11', now)!.earned, true);
+  assert.ok(isFinished(g, new Date(2027, 0, 1)) && !isFinished(g, dec));
+  assert.equal(runStatus(data, data.goals[0]!, '2026-11', now), null); // open-ended
+});
+
 test('goal validation', () => {
   assert.equal(goalError({ title: ' ', conditions: [] }), 'Give the goal a name.');
   assert.equal(goalError({ title: 'A', conditions: [] }), 'Add at least one condition.');
@@ -86,14 +171,31 @@ test('goal validation', () => {
   assert.equal(goalError({ title: 'A', conditions: [{ id: 1, kind: 'spend', accountId: 1, target: 0 }] }), 'Each condition needs a target above 0.');
   assert.equal(goalError({ title: 'A', conditions: [{ id: 1, kind: 'check', label: '' }] }), 'Describe each checkbox.');
   assert.equal(goalError({ title: 'A', conditions: [{ id: 1, kind: 'check', label: 'x' }] }), null);
+  const ok = [{ id: 1, kind: 'check' as const, label: 'x' }];
+  assert.equal(goalError({ title: 'A', conditions: [{ id: 1, kind: 'balance', accountId: 1, target: 0 }] }), null);
+  assert.equal(goalError({ title: 'A', conditions: [{ id: 1, kind: 'balance', accountId: 1, target: -1 }] }), 'Each balance needs a target of 0 or more.');
+  assert.equal(goalError({ title: 'A', conditions: ok, schedule: 'monthly', months: 3, required: 4 }), 'Months that must be met: a whole number from 1 to 3.');
+  assert.equal(goalError({ title: 'A', conditions: ok, schedule: 'monthly', months: 0 }), 'The number of months must be a whole number, 1 or more.');
+  assert.equal(goalError({ title: 'A', conditions: ok, schedule: 'window', start: '2026-12-01' }), 'Pick the end date, or the number of days.');
+  assert.equal(goalError({ title: 'A', conditions: ok, schedule: 'window', start: '2026-12-01', end: '2026-11-30' }), 'The end date must not be before the start.');
+  assert.equal(goalError({ title: 'A', conditions: ok, schedule: 'window', start: '2026-12-01', end: '2026-12-31' }), null);
 });
 
 test('condition text', () => {
   assert.equal(conditionText({ id: 1, kind: 'count', accountId: 1, target: 5 }, data.accounts), '5 payments with ČSOB Visa');
 });
 
-test('backup round trip and rejection', () => {
+test('backup round trip, version 1 upgrade, and rejection', () => {
   assert.deepEqual(parseBackup(JSON.stringify(data)), data);
+  const v1 = { version: 1, accounts: [{ id: 1, name: 'A' }], entries: [], goals: [
+    { id: 1, title: 'R', conditions: [], recurring: true, month: '2026-01', order: 0 },
+    { id: 2, title: 'O', conditions: [], recurring: false, month: '2026-02', order: 1 },
+  ] };
+  const up = parseBackup(JSON.stringify(v1));
+  assert.equal(up.version, 2);
+  assert.deepEqual(up.goals.map((g) => g.schedule), ['monthly', 'once']);
+  assert.ok(up.goals.every((g) => !('recurring' in g)));
   assert.throws(() => parseBackup('{"version":2}'), /isn't a goals backup/);
+  assert.throws(() => parseBackup('{"version":3,"accounts":[],"goals":[],"entries":[]}'), /isn't a goals backup/);
   assert.throws(() => parseBackup('nope'), /isn't a goals backup/);
 });

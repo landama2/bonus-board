@@ -1,44 +1,62 @@
 import { useState } from 'react';
 import Icon from '../Icon';
 import { askNumber, notify, toast } from '../Dialog';
-import { type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, conditionText, daysInMonth, daysLeft, formatKc, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText } from '../logic';
+import {
+  type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
+  dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft,
+} from '../logic';
 import { go } from '../route';
 import { accountColor, TabScreen } from '../Shell';
 import { update, useData } from '../store';
 
-// Local date; logged into a past or future month, it is dated on that month's last day.
-const entryDate = (m: string) => {
+// Today; logged into a past or future month, it is dated on that month's last day. A window goal's entry stays inside the window.
+const entryDate = (m: string, g: Goal) => {
   const now = new Date();
-  return m === monthOf(now) ? `${m}-${String(now.getDate()).padStart(2, '0')}` : `${m}-${daysInMonth(m)}`;
+  let day = m === monthOf(now) ? dayOf(now) : `${m}-${daysInMonth(m)}`;
+  if (g.schedule === 'window' && g.start && g.end) day = day < g.start ? g.start : day > g.end ? g.end : day;
+  return day;
 };
 
-function addEntry(m: string, c: Condition, value: number) {
+function addEntry(m: string, g: Goal, c: Condition, value: number) {
   let id = 0;
-  update((d) => { id = nextId(d.entries); return { ...d, entries: [...d.entries, { id, month: m, conditionId: c.id, value, date: entryDate(m) }] }; });
+  const date = entryDate(m, g);
+  update((d) => { id = nextId(d.entries); return { ...d, entries: [...d.entries, { id, month: date.slice(0, 7), conditionId: c.id, value, date }] }; });
   return id;
 }
 const removeEntries = (pred: (e: Data['entries'][number]) => boolean) => update((d) => ({ ...d, entries: d.entries.filter((e) => !pred(e)) }));
 
-function ConditionRow({ d, c, m }: { d: Data; c: Condition; m: string }) {
+function ConditionRow({ d, g, c, m }: { d: Data; g: Goal; c: Condition; m: string }) {
   const [open, setOpen] = useState(false);
-  const p = progress(d, c, m);
+  const p = progress(d, g, c, m);
   const acc = d.accounts.find((a) => a.id === c.accountId);
-  const entries = d.entries.filter((e) => e.conditionId === c.id && e.month === m);
-  const pct = Math.min(100, p.target ? (p.done / p.target) * 100 : 0);
+  const entries = entriesFor(d, g, c, m).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+  const pct = c.kind === 'balance' ? (p.met ? 100 : p.logged && p.target ? Math.max(0, Math.min(100, (p.done / p.target) * 100)) : 0)
+    : Math.min(100, p.target ? (p.done / p.target) * 100 : 0);
+  const cur = conditionCurrency(c);
+  const sym = currencySymbol(cur);
+  const scope = g.schedule === 'window' ? 'in this period' : 'this month';
 
   const plusOne = () => {
-    const id = addEntry(m, c, 1);
+    const id = addEntry(m, g, c, 1);
     toast(`Payment ${p.done + 1} of ${p.target} logged`, 'Undo', () => removeEntries((e) => e.id === id));
   };
   const addAmount = async () => {
-    const s = await askNumber(c.kind === 'spend' ? `Amount spent with ${acc?.name ?? 'card'} (Kč)` : `Amount received to ${acc?.name ?? 'account'} (Kč)`);
+    const s = await askNumber(c.kind === 'spend' ? `Amount spent with ${acc?.name ?? 'card'} (${cur})` : `Amount received to ${acc?.name ?? 'account'} (${cur})`);
     if (s == null) return;
     const n = parseAmount(s);
-    if (n == null) return notify('Enter an amount in Kč, e.g. 1 250 or 99,90.');
-    const id = addEntry(m, c, n);
-    toast(`${formatKc(n)} added`, 'Undo', () => removeEntries((e) => e.id === id));
+    if (n == null) return notify(`Enter an amount in ${cur}, e.g. 1 250 or 99,90.`);
+    const id = addEntry(m, g, c, n);
+    toast(`${formatMoney(n, cur)} added`, 'Undo', () => removeEntries((e) => e.id === id));
   };
-  const toggle = () => (p.done ? removeEntries((e) => e.conditionId === c.id && e.month === m) : addEntry(m, c, 1));
+  const setBalance = async () => {
+    const s = await askNumber(`Current balance of ${acc?.name ?? 'account'} (${cur})`, 'Save');
+    if (s == null) return;
+    const n = parseAmount(s, true);
+    if (n == null) return notify(`Enter the balance in ${cur}, e.g. 25 000 or -150,50.`);
+    const id = addEntry(m, g, c, n);
+    toast(`Balance ${formatMoney(n, cur)} saved`, 'Undo', () => removeEntries((e) => e.id === id));
+  };
+  const toggle = () => (p.done ? removeEntries((e) => entries.some((x) => x.id === e.id)) : addEntry(m, g, c, 1));
 
   return (
     <div className={'cond' + (p.met ? ' met' : '')}>
@@ -57,16 +75,18 @@ function ConditionRow({ d, c, m }: { d: Data; c: Condition; m: string }) {
           {c.kind !== 'check' && <span className="cond-progress">{progressText(c, p)}{p.met ? ' ✓' : ''}</span>}
         </button>
         {c.kind === 'count' && <button className="quick" onClick={plusOne} aria-label={`Log a payment with ${acc?.name}`}>+1</button>}
-        {(c.kind === 'spend' || c.kind === 'deposit') && <button className="quick" onClick={addAmount} aria-label={`Add an amount for ${acc?.name}`}>+ Kč</button>}
+        {(c.kind === 'spend' || c.kind === 'deposit') && <button className="quick" onClick={addAmount} aria-label={`Add an amount for ${acc?.name}`}>+ {sym}</button>}
+        {c.kind === 'balance' && <button className="quick" onClick={setBalance} aria-label={`Log the balance of ${acc?.name}`}>= {sym}</button>}
       </div>
       {c.kind !== 'check' && <div className="bar" aria-hidden><span style={{ width: `${pct}%` }} /></div>}
       {open && (
         <ul className="entries">
-          {entries.length === 0 && <li className="muted">Nothing logged this month.</li>}
+          {entries.length === 0 && <li className="muted">Nothing logged {scope}.</li>}
+          {c.kind === 'balance' && entries.length > 0 && <li className="muted">The balance logged last counts. Log it again near the end.</li>}
           {entries.map((e) => (
             <li key={e.id}>
-              <span>{Number(e.date.slice(8))} {monthLabel(e.month, true)}</span>
-              <span>{c.kind === 'count' ? '1 payment' : formatKc(e.value)}</span>
+              <span>{dayLabel(e.date)}</span>
+              <span>{c.kind === 'count' ? '1 payment' : formatMoney(e.value, cur)}</span>
               <button className="icon-btn small" aria-label="Delete entry" onClick={() => removeEntries((x) => x.id === e.id)}><Icon name="trash" size={18} /></button>
             </li>
           ))}
@@ -76,9 +96,29 @@ function ConditionRow({ d, c, m }: { d: Data; c: Condition; m: string }) {
   );
 }
 
-function GoalCard({ d, g, m, late }: { d: Data; g: Goal; m: string; late: boolean }) {
+/** The line under a goal: which month of a fixed run, or the window's dates and days left. */
+function scheduleTag(d: Data, g: Goal, m: string, now: Date): string | null {
+  if (g.schedule === 'once') return 'Only this month';
+  if (g.schedule === 'window') {
+    if (!g.start || !g.end) return null;
+    const range = `${dayLabel(g.start)} – ${dayLabel(g.end, true)}`;
+    const today = dayOf(now);
+    if (today < g.start) return `${range} · starts in ${daysBetween(today, g.start)} ${daysBetween(today, g.start) === 1 ? 'day' : 'days'}`;
+    if (today > g.end) return `${range} · ended`;
+    const left = windowDaysLeft(g, now);
+    return `${range} · ${left === 1 ? 'last day' : `${left} days left`}`;
+  }
+  const r = runStatus(d, g, m, now);
+  if (!r) return null;
+  const need = r.required < r.months ? `${r.required} of ${r.months}` : `all ${r.months}`;
+  const state = r.earned ? 'reward earned' : r.reachable ? `${r.met} met so far` : `${r.met} met, can’t reach ${r.required} any more`;
+  return `Month ${r.index} of ${r.months} · needs ${need} · ${state}`;
+}
+
+function GoalCard({ d, g, m, late, now }: { d: Data; g: Goal; m: string; late: boolean; now: Date }) {
   const met = goalMet(d, g, m);
-  const n = g.conditions.filter((c) => progress(d, c, m).met).length;
+  const n = g.conditions.filter((c) => progress(d, g, c, m).met).length;
+  const tag = scheduleTag(d, g, m, now);
   return (
     <article className={'goal' + (met ? ' met' : late ? ' late' : '')}>
       <header>
@@ -90,8 +130,8 @@ function GoalCard({ d, g, m, late }: { d: Data; g: Goal; m: string; late: boolea
           {met ? 'Met' : g.conditions.length > 1 ? `${n} of ${g.conditions.length}` : late ? 'Behind' : 'Open'}
         </span>
       </header>
-      {g.conditions.map((c) => <ConditionRow key={c.id} d={d} c={c} m={m} />)}
-      {!g.recurring && <p className="tag">Only this month</p>}
+      {g.conditions.map((c) => <ConditionRow key={c.id} d={d} g={g} c={c} m={m} />)}
+      {tag && <p className="tag">{tag}</p>}
     </article>
   );
 }
@@ -137,7 +177,7 @@ export default function Month({ month }: { month: string }) {
         <div className="panel intro">
           <h2>Start here</h2>
           <p>1. Add the bank cards and accounts your goals are about.</p>
-          <p>2. Add goals, e.g. “5 payments with ČSOB Visa” or “Receive 15 000 Kč to the Air Bank account”.</p>
+          <p>2. Add goals, e.g. “5 payments with ČSOB Visa”, “Receive 15 000 Kč to the Air Bank account”, or “Spend 200 € within 30 days of signing up”.</p>
           <p>3. Log each payment here with +1. In the last {BEHIND_DAYS} days of the month, goals that are behind are flagged.</p>
           <button className="primary" onClick={() => go('/account/new')}>Add a card or account</button>
         </div>
@@ -149,7 +189,7 @@ export default function Month({ month }: { month: string }) {
         </div>
       )}
 
-      {sorted.map((g) => <GoalCard key={g.id} d={d} g={g} m={month} late={lateIds.has(g.id)} />)}
+      {sorted.map((g) => <GoalCard key={g.id} d={d} g={g} m={month} late={lateIds.has(g.id)} now={now} />)}
 
       {goals.length > 0 && (
         <button className="secondary add-more" onClick={() => go(`/goal/new?m=${month}`)}><Icon name="plus" />Add a goal</button>

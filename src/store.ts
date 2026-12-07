@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { type Data, EMPTY, behind, monthOf } from './logic';
+import { type Data, EMPTY, behind, migrate, monthOf } from './logic';
 
 // The whole data set is one JSON document in localStorage; small enough to rewrite on every change.
 const KEY = 'goals.data';
@@ -12,7 +12,7 @@ export function load(): Data {
   if (cache) return cache;
   try {
     const raw = localStorage.getItem(KEY);
-    cache = raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY;
+    cache = raw ? migrate({ ...EMPTY, ...JSON.parse(raw) }) : EMPTY; // older versions are upgraded on read
   } catch { cache = EMPTY; }
   return cache!;
 }
