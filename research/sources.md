@@ -22,10 +22,31 @@ The paths above are starting points: banks move pages. When one is gone, search 
 
 Also seen and worth covering: VÚB banka, CREDITAS, Trinity Bank, Raiffeisen stavební spořitelna, Buřinka, Modrá pyramida, ČSOB Stavební spořitelna.
 
+## Brokers, robo-advisors and fintechs
+Mostly referral codes and welcome promotions that run in waves (XTB's free shares cap at a number of participants). The brokers' own
+sites mostly refuse automated access, so expect aggregator-only entries; their terms PDFs, where search finds them, are better.
+
+| Provider | Start here | Terms of promotions |
+|---|---|---|
+| XTB | https://www.xtb.com/cz/help-center/promo-akce-15/akcie-zdarma-s-referencnim-kodem | PDFs on akcie.xtb.com (robots-blocked; finex.cz quotes them) |
+| Trading 212 | https://www.trading212.com/cs | https://www.trading212.com/en/Invite-a-Friend-Terms |
+| eToro | https://www.etoro.com/cs-cz/ | eToro promotion terms (search "eToro bonus podmínky") |
+| Patria | https://finance.patria.cz | PDFs on https://cdn.patria.cz (search "cdn.patria.cz pravidla") |
+| Portu | https://www.portu.cz | https://www.portu.cz/documents/ |
+| Fondee | https://www.fondee.cz | Fondee referral terms |
+| Saxo Bank | https://www.home.saxo/cs-cz/accounts/referrals | PDF linked from that page |
+| Anycoin | https://www.anycoin.cz | – |
+| Coinbase | https://help.coinbase.com/en/coinbase/getting-started/getting-started-with-coinbase/new-customer-incentive | – |
+| Wise | https://wise.com/cz/ | https://wise.com/help/articles/2487043/how-does-the-free-transfer-invite-program-work |
+| Revolut (beyond referrals) | https://www.revolut.com/cs-CZ/legal/ | promotion terms on cdn.revolut.com (search only) |
+
+Leads: https://www.finhacker.cz, https://finex.cz (both carry affiliate codes: record the offer, not their codes), https://zpravy.kurzy.cz.
+
 ## Access notes (2026-12-07)
 - unicreditbank.cz, moneta.cz, partnersbanka.cz, penize.cz: refuse plain fetches (403). Use web search, or their terms PDFs where those load.
 - rb.cz, csas.cz, airbank.cz: pages render with JavaScript. Use a headless browser (Playwright is installed) or the terms PDFs.
 - csob.cz, kb.cz, mbank.cz: render fine in a headless browser.
+- xtb.com, trading212.com, portu.cz, fondee.cz, anycoin.cz: unreachable from the run's environment; xtb.com help pages and Revolut help pages also fail through web fetch.
 - Hosts outside the environment's allowlist (e.g. banky.cz, arecenze.cz, burinka.cz, cdn.revolut.com) can only be reached through web search.
 
 ## Aggregators and news (leads only)
@@ -42,4 +63,4 @@ Also seen and worth covering: VÚB banka, CREDITAS, Trinity Bank, Raiffeisen sta
 ## Categories
 current accounts (welcome bonuses, fee waivers), savings accounts and term deposits (bonus rates and their conditions),
 credit cards (welcome bonuses, cashback), referral bonuses ("doporuč přítele"), building savings (state support plus bank bonuses),
-investment platforms of the banks above (bonuses for opening or investing).
+investment platforms of the banks above and of the brokers and fintechs (bonuses for opening or investing, free shares, fee-free periods).

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { type Promo, DATA, bankBadge, byValue, changesByDate, endingSoon, goalFromOffer, headline, untilText } from './offers';
+import { type Promo, DATA, bankBadge, byValue, changesByDate, endingSoon, goalFromOffer, headline, isReferral, untilText } from './offers';
 import { goalError } from './logic';
 
 const promo = (o: Partial<Promo>): Promo => ({
@@ -58,4 +58,11 @@ test('offer to goal: schedules map onto the app, accounts still to pick', () => 
     const withAccounts = { ...g, conditions: g.conditions.map((c) => ({ ...c, accountId: 1 })) };
     assert.equal(goalError(withAccounts), null, p.id);
   }
+});
+
+test('referral bonuses are told apart from the banks’ own promotions', () => {
+  const refs = DATA.promos.filter(isReferral);
+  assert.ok(refs.length > 0);
+  assert.ok(refs.every((p) => p.category === 'referral'));
+  assert.ok(DATA.promos.some((p) => !isReferral(p)));
 });

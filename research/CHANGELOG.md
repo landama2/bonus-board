@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-07 · brokers and fintechs
+12 promotions added: 10 active, 2 unclear. 4 confirmed on the provider's own page or terms PDF.
+
+**New:** XTB Nike share for a 500 Kč deposit and one trade (until 15 Dec or 3 000 participants) and 5 % on uninvested cash for 90 days
+(sign up by 31 Dec); Trading 212 free fractional share (8–100 €); Fondee 500 Kč referral; Portu 3 months without fees;
+Patria free recurring ETFs for active ČSOB clients and for under-30s (confirmed, until 31 Dec) and 50 % off DIP purchase fees (confirmed);
+referrals: Anycoin 300 Kč, Saxo fee credits (confirmed), Wise free transfer (unclear for Czechia); eToro up to 500 USD in shares (unclear, advert only).
+
+**Changed:** No changes.
+
+**Ended:** None. Patria's "Přiveďte nového investora" referral ran until 31 Dec 2025 and no 2026 version was found.
+
+**Couldn't check:** xtb.com, trading212.com, portu.cz, fondee.cz and anycoin.cz refuse automated access; XTB's terms PDF is robots-blocked.
+Revolut: no Czech promotion beyond referrals found (the RevPoints advent calendar page didn't load). Coinbase: no current offer for Czechia found.
+
 ## 2026-12-07 · first full survey
 30 promotions recorded: 21 active, 5 unclear, 4 ended. 7 confirmed on a bank's own page or terms PDF, the rest from aggregators.
 
