@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-07 · remaining banks
+8 promotions added (50 in all), CREDITAS savings terms read.
+
+**New:** ČSOB Stavební spořitelna state support matched 6 × up to 1 000 Kč + 2 000 Kč for 50 000 Kč (confirmed, until 31 Dec) and 360 Kč a year activity reward (confirmed, sign by 31 Dec);
+Modrá pyramida 3,5 % for 6 years up to 1 000 000 Kč (confirmed) and Spoření 2+ 3 % for 2 years without state support (confirmed);
+Fio konto 4,02 % up to 200 000 Kč (confirmed); Partners Rezerva 4,43 % up to 250 000 Kč and its referral (+1 p.b., confirmed);
+CREDITAS One EUR +1,5 % (rules confirmed, whether it still runs unclear).
+
+**Changed:** CREDITAS Spořicí účet TOP: 4,60 % up to 500 000 Kč needs 10 card payments and 20 000 Kč income a month.
+
+**Ended:** none.
+
+**Couldn't check:** creditas.cz, jtbank.cz, oberbank.cz, partnersbanka.cz pages (proxy refuses; used aggregators and PDFs). No promotions found at J&T Banka or Oberbank;
+Max banka merged into CREDITAS in 2024 and has no separate offers.
+
 ## 2026-12-07 · brokers and fintechs
 12 promotions added: 10 active, 2 unclear. 4 confirmed on the provider's own page or terms PDF.
 

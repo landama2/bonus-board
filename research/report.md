@@ -2,10 +2,19 @@
 
 Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't edit by hand.
 
-34 active, 0 upcoming, 5 unclear, 3 ended.
+41 active, 0 upcoming, 6 unclear, 3 ended.
 
 ## Changes on 2026-12-07
 
+- **new** · ČSOB Stavební spořitelna: Stavební spoření (Fokus, Spořicí variant): Added in the survey of the remaining Czech banks.
+- **new** · ČSOB Stavební spořitelna: Odměna za aktivitu na stavebko: Added in the survey of the remaining Czech banks.
+- **new** · Modrá pyramida: Stavební spoření, Moudré spoření (code 501): Added in the survey of the remaining Czech banks.
+- **new** · Modrá pyramida: Stavební spoření, Spoření 2+ (code 601): Added in the survey of the remaining Czech banks.
+- **new** · Fio banka: Fio konto: Added in the survey of the remaining Czech banks.
+- **new** · Partners Banka: Spořicí účet Rezerva: Added in the survey of the remaining Czech banks.
+- **new** · Partners Banka: Doporuč a získej: Added in the survey of the remaining Czech banks.
+- **new** · CREDITAS: Běžný účet One v EUR: Added in the survey of the remaining Czech banks.
+- **changed** · CREDITAS: Spořicí účet TOP: Terms read: 10 card payments and 20 000 Kč income a month, up to 500 000 Kč.
 - **new** · XTB: Free share for new clients: Added in the broker and fintech survey.
 - **new** · XTB: Welcome interest on uninvested cash: Added in the broker and fintech survey.
 - **new** · Trading 212: Free fractional share: Added in the broker and fintech survey.
@@ -35,7 +44,7 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 - **new** · Česká spořitelna: Spořicí účet (Level Up): Added in the first full survey.
 - **new** · MONETA Money Bank: Spořicí účet: Added in the first full survey.
 - **new** · VÚB banka: Spoření bez limitů: Added in the first full survey.
-- **new** · CREDITAS: Výplatní účet + spoření: Added in the first full survey.
+- **new** · CREDITAS: Spořicí účet TOP: Added in the first full survey.
 - **new** · Komerční banka: Children’s savings account: Added in the first full survey.
 - **new** · Česká spořitelna: Doporučte George: Added in the first full survey.
 - **new** · mBank: Doporučte mBank: Added in the first full survey.
@@ -53,12 +62,14 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 
 | Bank | Product | Reward | Max value | Sign up by | Checked |
 |---|---|---|---|---|---|
+| ČSOB Stavební spořitelna | Stavební spoření (Fokus, Spořicí variant) | 6 × up to 1 000 Kč + 2 000 Kč | 8 000 Kč | 2026-12-31 | ✓ |
 | Raiffeisenbank | Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ) | 6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč | 6 000 Kč | 2026-12-31 | aggregator |
 | XTB | Welcome interest on uninvested cash | 5 % p.a. up to 605 000 Kč for 90 days | 5 370 Kč | 2026-12-31 | aggregator |
 | mBank | mKonto + mKonto Business (code BONUS) | 3 000 Kč + 2 × 1 000 Kč | 5 000 Kč | 2026-12-31 | aggregator |
 | UniCredit Bank | Účet START, OPEN or TOP | 10 × 400 Kč | 4 000 Kč | 2026-12-31 | aggregator |
 | ČSOB | Plus Konto | up to 1 500 Kč + up to 1 500 Kč cashback | 3 000 Kč | 2026-12-31 | ✓ |
 | Buřinka (Česká spořitelna) | Stavební spoření | 2 500 Kč | 2 500 Kč | 2026-12-31 | ✓ |
+| ČSOB Stavební spořitelna | Odměna za aktivitu na stavebko | up to 360 Kč a year for 6 years | 2 160 Kč | 2026-12-31 | ✓ |
 | UniCredit Bank | Children’s account | 500 Kč | 500 Kč | 2026-12-31 | aggregator |
 | Patria | Free recurring ETF purchases for ČSOB clients | 100 % off the purchase fee on recurring ETF investments | – | 2026-12-31 | ✓ |
 | Patria | Free recurring ETFs for under-30s | 100 % off recurring ETF purchase fees, 50 % off currency conversion | – | 2026-12-31 | ✓ |
@@ -68,6 +79,7 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 
 | Bank | Product | Reward | Max value | Sign up by | Checked |
 |---|---|---|---|---|---|
+| ČSOB Stavební spořitelna | Stavební spoření (Fokus, Spořicí variant) | 6 × up to 1 000 Kč + 2 000 Kč | 8 000 Kč | 2026-12-31 | ✓ |
 | Raiffeisen stavební spořitelna | Stavební spoření | up to 6 000 Kč | 6 000 Kč | open | aggregator |
 | Raiffeisenbank | Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ) | 6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč | 6 000 Kč | 2026-12-31 | aggregator |
 | XTB | Welcome interest on uninvested cash | 5 % p.a. up to 605 000 Kč for 90 days | 5 370 Kč | 2026-12-31 | aggregator |
@@ -80,6 +92,7 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | ČSOB | Plus Konto or Poštovní účet (65+) | 1 000 Kč + 3 × 500 Kč | 2 500 Kč | open | aggregator |
 | Trading 212 | Free fractional share | Fractional share worth 8–100 € | 2 500 Kč | open | aggregator |
 | UniCredit Bank | Studentský účet OPEN Young | 500 Kč + 500 Kč + cashback up to 6 × 200 Kč | 2 200 Kč | 2027-08-31 | ✓ |
+| ČSOB Stavební spořitelna | Odměna za aktivitu na stavebko | up to 360 Kč a year for 6 years | 2 160 Kč | 2026-12-31 | ✓ |
 | Trinity Bank | Doporučení | up to 1 500 Kč each | 1 500 Kč | open | aggregator |
 | Raiffeisenbank | Business account | 1 000 Kč | 1 000 Kč | open | aggregator |
 | Raiffeisenbank | Odměna za doporučení | 1 000 Kč (2 000 Kč for some products) | 1 000 Kč | open | aggregator |
@@ -89,11 +102,16 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | UniCredit Bank | Children’s account | 500 Kč | 500 Kč | 2026-12-31 | aggregator |
 | Air Bank | Účet pro dítě | 300 Kč | 300 Kč | open | aggregator |
 | Anycoin | Referral bonus | 300 Kč for the new user, 500 Kč for the friend who invited them | 300 Kč | open | aggregator |
-| CREDITAS | Výplatní účet + spoření | 4,60 % p.a. | – | open | aggregator |
+| CREDITAS | Spořicí účet TOP | 4,60 % p.a. up to 500 000 Kč | – | open | aggregator |
 | Česká spořitelna | Spořicí účet (Level Up) | up to 5,20 % p.a. | – | open | aggregator |
+| Fio banka | Fio konto | 4,02 % p.a. up to 200 000 Kč | – | open | ✓ |
 | Komerční banka | Spořicí účet | up to 4,2 % p.a. up to 1 000 000 Kč | – | open | ✓ |
 | mBank | mSpořicí účet Plus | 4,41 % p.a. up to 250 000 Kč | – | open | ✓ |
+| Modrá pyramida | Stavební spoření, Moudré spoření (code 501) | 3,5 % p.a. (0,5 % + 3 % bonus) up to 1 000 000 Kč | – | open | ✓ |
+| Modrá pyramida | Stavební spoření, Spoření 2+ (code 601) | +2,5 % p.a. for 24 months up to 500 000 Kč (3 % in total) | – | open | ✓ |
 | MONETA Money Bank | Spořicí účet | 4,5 % p.a. | – | open | aggregator |
+| Partners Banka | Spořicí účet Rezerva | 4,43 % p.a. up to 250 000 Kč | – | open | aggregator |
+| Partners Banka | Doporuč a získej | +1 p.b. on savings up to 500 000 Kč (friend 3 months, you 1 month per friend) | – | open | ✓ |
 | Patria | Free recurring ETF purchases for ČSOB clients | 100 % off the purchase fee on recurring ETF investments | – | 2026-12-31 | ✓ |
 | Patria | Free recurring ETFs for under-30s | 100 % off recurring ETF purchase fees, 50 % off currency conversion | – | 2026-12-31 | ✓ |
 | Patria | DIP (long-term investment product) | 50 % off securities purchase fees in a DIP | – | open | ✓ |
@@ -280,17 +298,34 @@ Note: End date not stated.
 
 Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
 
-### CREDITAS: Výplatní účet + spoření
+### CREDITAS: Spořicí účet TOP
 
-**4,60 % p.a. with card payments and income, 3,25 % without conditions.** Reward: 4,60 % p.a..
+**4,60 % p.a. up to 500 000 Kč with 10 card payments and 20 000 Kč income a month.** Reward: 4,60 % p.a. up to 500 000 Kč.
 
-- The higher rate needs card payments and regular income to the CREDITAS payroll account.
+Who: clients with a CREDITAS current account.
+
+- Each month: at least 10 card payments and at least 20 000 Kč received on your CREDITAS current account; money sent from another CREDITAS account doesn’t count.
+- The bonus rate applies up to 500 000 Kč; without the conditions the rate is 3,25 %, and above 500 000 Kč 3,30 %.
 
 Sign up from 2026-11-14.
 
-Note: Outside the core list of banks. Exact thresholds not yet read.
+Note: Rate from 14 Nov 2026 per arecenze.cz; described as a promotion that may end. Earlier (from 7 Aug 2026) CREDITAS also offered +1 p.b. to 4,25 % for clients investing 3 000 Kč a month or holding 300 000 Kč in investments. Max banka merged into CREDITAS on 1 Oct 2024; its old Max spořicí účet is no longer offered. creditas.cz could not be read here, so the terms are unconfirmed.
 
-Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### CREDITAS: Běžný účet One v EUR (unclear)
+
+**+1,5 % p.a. on top of the standard rate on One current accounts in EUR.** Reward: +1,5 % p.a. on EUR balances.
+
+Who: individuals 18+, not self-employed, with a One EUR current account; automatic.
+
+- Hold a One current account in EUR; the bonus is added automatically, with no balance cap.
+
+Sign up from 2026-05-16.
+
+Note: The rules ran to 31 May 2026 and renew by a month at a time unless the bank announces otherwise 5 days ahead. Whether it is still running in December 2026 could not be confirmed. The PDF is hosted on maxbanka.eu, the former Max banka now part of CREDITAS.
+
+Sources: [terms](https://www.maxbanka.eu/files/goff-s2601-260516-one-bonus-sazba-bu-eur.pdf) (2026-12-07)
 
 ### Česká spořitelna: Spořicí účet (Level Up)
 
@@ -305,6 +340,21 @@ Sign up from 2026-10-01.
 Note: Most clients get far less than the headline rate.
 
 Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [aggregator](https://www.finance.cz/aktuality/ceska-sporitelna-od-1-rijna-2026-nabizi-sporici-ucet-s-urokovou-sazbou-az-5-20-co-pro-ni-musite-udelat/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Fio banka: Fio konto
+
+**4,02 % p.a. up to 200 000 Kč with no conditions.** Reward: 4,02 % p.a. up to 200 000 Kč.
+
+Who: one Fio konto per person (the oldest one if you have several).
+
+- No activity conditions; the rate applies to balances up to 200 000 Kč, and above that only 0,10 % p.a.
+- No notice period.
+
+Sign up from 2026-11-16.
+
+Note: Not a time-limited promotion but Fio’s standard rate, raised from 3,50 % on 16 Nov 2026 (date from mesec.cz). Fio runs no cash promotions.
+
+Sources: [bank](https://www.fio.cz/bank-services/savings/fio-konto?lng=2) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07)
 
 ### Komerční banka: Spořicí účet
 
@@ -340,6 +390,22 @@ Sign up from 2026-09-16.
 Note: Balance cap and other conditions not yet read.
 
 Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Partners Banka: Spořicí účet Rezerva
+
+**4,43 % p.a. up to 250 000 Kč with 5 card payments a month, no conditions for the first 3 months.** Reward: 4,43 % p.a. up to 250 000 Kč.
+
+Who: every adult client, one Rezerva account each.
+
+- At least 5 card payments a month.
+- Keep the "Hlídání minimálního zůstatku" service (current-account minimum-balance guard) on for the whole month.
+- The first 3 months need no conditions. Without them the rate falls to 2,03 % p.a.; above 250 000 Kč it is 3,20 % p.a.
+
+Sign up from 2026-11-23.
+
+Note: Opened in the Partners app from version 2.43 (rolled out from 23 Nov 2026). partnersbanka.cz refuses automated access, so not yet read on the bank’s site. Unclear whether the 3-month grace period applies to existing clients.
+
+Sources: [aggregator](https://www.banky.cz/clanky/partners-banka-sporici-ucet-rezerva-443-do-250-000-kc/) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
 
 ### Raiffeisenbank: Bonusový spořicí účet
 
@@ -447,6 +513,22 @@ Note: From finex.cz (updated 24 Nov 2026); it does not state the new user’s co
 
 Sources: [aggregator](https://finex.cz/recenze/anycoin/) (2026-12-07) · not yet confirmed on the bank’s own site
 
+### Partners Banka: Doporuč a získej
+
+**Both sides get +1 percentage point on savings up to 500 000 Kč when a friend opens a Partners account.** Reward: +1 p.b. on savings up to 500 000 Kč (friend 3 months, you 1 month per friend).
+
+Who: referrer: client with a main current account; friend: adult with no Partners main account in the last 12 months.
+
+- Share the code from the Partners app; the friend opens a main current account with it.
+- The friend gets the bank’s base savings rate + 1 percentage point for 3 calendar months from opening; you get 1 month for each friend.
+- Applies to the oldest savings account linked to the main account, up to 500 000 Kč; children’s accounts don’t count.
+
+Sign up from 2025-09-10.
+
+Note: Runs until withdrawn (terms amended 1 Dec 2025 and 1 Apr 2026). The terms also quote 4,06 % p.a., which may be out of date. The bonus replaces, not adds to, the base rate on that account.
+
+Sources: [terms](https://www.partnersbanka.cz/userfiles/podminky-doporuc-a-ziskej-72a9a36c.pdf) (2026-12-07)
+
 ### Saxo Bank: Invite a friend
 
 **Trading fee credits for a new Saxo client invited by a friend.** Reward: Fee credits (amount shown in the invite).
@@ -474,6 +556,23 @@ Sources: [bank](https://wise.com/uk/help/articles/77zvWSO4tKdGobXrgHIJAA/how-doe
 
 ## Building savings (stavební spoření)
 
+### ČSOB Stavební spořitelna: Stavební spoření (Fokus, Spořicí variant)
+
+**Up to 8 000 Kč from ČSOB on a new building savings contract: state support matched 6 × up to 1 000 Kč, plus 2 000 Kč for a 50 000 Kč deposit.** Reward: 6 × up to 1 000 Kč + 2 000 Kč.
+
+Who: anyone signing a new contract in the Fokus tariff, Spořicí variant; one contract per client.
+
+- Sign a new contract in the Fokus tariff (Spořicí variant) between 20 Oct and 31 Dec 2026; changes to existing contracts don’t count.
+- 2 000 Kč: deposit at least 50 000 Kč, at once or in parts, by the end of the 4th calendar month after the contract month.
+- Bonus: each year to 2031, ČSOB SS adds the same amount as the state support credited (up to 1 000 Kč a year); apply for state support and keep the contract 6 years.
+- Everything is paid out only when the contract ends; ending early or taking a building loan within 6 years forfeits it.
+
+Sign up from 2026-10-20 until 2026-12-31.
+
+Note: The bank advertises "up to 16 520 Kč": that adds 6 000 Kč of state support and the separate activity reward. Not combinable with other ČSOB SS promotions; clients with contracts under earlier versions are excluded. The goal’s 120 days approximate "end of the 4th calendar month after the contract month". Annual account fee 360 Kč.
+
+Sources: [terms](https://www.csob.cz/documents/d/csobss/pravidla-akce-6x-az-1000-a-2000-za-vklad) (2026-12-07), [bank](https://www.csob.cz/lide/sporeni/stavebni-sporeni) (2026-12-07)
+
 ### Raiffeisen stavební spořitelna: Stavební spoření
 
 **Up to 6 000 Kč for a new building savings contract.** Reward: up to 6 000 Kč.
@@ -499,6 +598,53 @@ Sign up from 2026-02-06 until 2026-12-31.
 Note: A December report says Buřinka’s bonus ends with the year. The terms PDF was found in search but could not be opened here (host not allowed), so the exact end date is unconfirmed.
 
 Sources: [terms](https://gql.burinka.cz/media/2026/02/20260206-podminky-marketingove-akce-stavebko-v01.pdf) (2026-12-07)
+
+### ČSOB Stavební spořitelna: Odměna za aktivitu na stavebko
+
+**360 Kč a year for 6 years on a building savings contract while you use a ČSOB current account actively.** Reward: up to 360 Kč a year for 6 years.
+
+Who: building savings signed 1 Jan 2024 – 31 Dec 2026, with a ČSOB or Poštovní spořitelna CZK current account and card.
+
+- Have (or open by 31 Dec 2026) a ČSOB or Poštovní spořitelna CZK current account with a card, and sign the building savings contract by 31 Dec 2026.
+- Active month: at least 5 card payments (shops or online); from age 27 also at least 15 000 Kč received on ČSOB accounts (own transfers don’t count).
+- Signing year: 360 Kč (180 Kč if signed in July–December) for one active month that year. Each later year: 360 Kč if December of the previous year was active.
+- Up to 6 consecutive calendar years; cancelling the contract or applying for a loan forfeits unpaid rewards.
+
+Sign up from 2024-05-06 until 2026-12-31.
+
+Note: The bank’s page says "up to 2 520 Kč over 6 years"; the rules give at most 6 × 360 = 2 160 Kč, so rewardCzk uses the rules. Children’s contracts qualify through the parent’s activity.
+
+Sources: [terms](https://www.csob.cz/documents/d/csobss/pravidla-akce-aktivni-klient-stavebko) (2026-12-07), [bank](https://www.csob.cz/lide/sporeni/stavebko-na-rozjezd) (2026-12-07)
+
+### Modrá pyramida: Stavební spoření, Moudré spoření (code 501)
+
+**3,5 % p.a. guaranteed for 6 years on building savings up to 1 000 000 Kč.** Reward: 3,5 % p.a. (0,5 % + 3 % bonus) up to 1 000 000 Kč.
+
+Who: new and existing clients, new building savings contracts only (Alfa tariff).
+
+- Sign a new building savings contract with promotion code 501.
+- The whole balance earns 0,5 % p.a.; balances up to 1 000 000 Kč earn a further 3 % p.a., credited when the 6-year participation ends.
+- The bonus is lost if you switch tariff, withdraw before the end, cancel the contract, or take a bridge or regular building loan.
+- State support (up to 1 000 Kč a year for 20 000 Kč deposited a year) comes on top.
+
+Note: Launched in April 2026 and extended on 30 Jun 2026 "until further notice"; no end date. The bonus interest is paid only at the end, so it is an all-or-nothing 6-year commitment. No contract fee.
+
+Sources: [terms](https://www.kb.cz/getmedia/a258e0e1-a8f2-4952-8aec-863f099ca0e1/Podminky-marketingove-akce-Moudre-sporeni-kod-501.pdf) (2026-12-07), [bank](https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni) (2026-12-07), [bank](https://www.kb.cz/cs/o-bance/tiskove-zpravy/modra-pyramida-prodluzuje-akcni-nabidku-stavebniho-sporeni-se-sazbou-3-5-rocne) (2026-12-07)
+
+### Modrá pyramida: Stavební spoření, Spoření 2+ (code 601)
+
+**3 % p.a. for 2 years on building savings up to 500 000 Kč, without state support.** Reward: +2,5 % p.a. for 24 months up to 500 000 Kč (3 % in total).
+
+Who: new and existing clients, new contracts without state support; at most 2 contracts per person.
+
+- Sign a new contract with promotion code 601, without applying for state support; target amount at least 100 000 Kč.
+- For 24 months, balances up to 500 000 Kč earn 2,5 % p.a. on top of the 0,5 % base rate; the bonus is credited when the 24 months end.
+- Withdrawing early, switching from the Alfa tariff or taking a building loan forfeits the bonus.
+- No contract fee or annual account fee while in the promotion; no 1 % early-termination fee after it ends.
+
+Note: Terms version 04/2026, no end date for sign-ups; the bank may end it at any time. Ending the contract within the binding period costs 1 % of the balance.
+
+Sources: [terms](https://www.kb.cz/getmedia/3f1c4048-9434-4b7c-b6a5-973825bad6ab/Podminky-marketingove-akce-Sporeni-2-kod-601.pdf) (2026-12-07), [bank](https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni) (2026-12-07)
 
 ## Investment platforms
 

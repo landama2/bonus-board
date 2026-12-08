@@ -690,12 +690,13 @@
     {
       "id": "creditas-vyplatni-ucet-4-6",
       "bank": "CREDITAS",
-      "product": "Výplatní účet + spoření",
+      "product": "Spořicí účet TOP",
       "category": "savings",
-      "title": "4,60 % p.a. with card payments and income, 3,25 % without conditions",
-      "reward": "4,60 % p.a.",
+      "title": "4,60 % p.a. up to 500 000 Kč with 10 card payments and 20 000 Kč income a month",
+      "reward": "4,60 % p.a. up to 500 000 Kč",
       "conditions": [
-        "The higher rate needs card payments and regular income to the CREDITAS payroll account."
+        "Each month: at least 10 card payments and at least 20 000 Kč received on your CREDITAS current account; money sent from another CREDITAS account doesn’t count.",
+        "The bonus rate applies up to 500 000 Kč; without the conditions the rate is 3,25 %, and above 500 000 Kč 3,30 %."
       ],
       "validFrom": "2026-11-14",
       "status": "active",
@@ -705,12 +706,32 @@
           "url": "https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/",
           "kind": "aggregator",
           "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
         }
       ],
       "firstSeen": "2026-12-07",
       "lastSeen": "2026-12-07",
       "lastChanged": "2026-12-07",
-      "notes": "Outside the core list of banks. Exact thresholds not yet read."
+      "notes": "Rate from 14 Nov 2026 per arecenze.cz; described as a promotion that may end. Earlier (from 7 Aug 2026) CREDITAS also offered +1 p.b. to 4,25 % for clients investing 3 000 Kč a month or holding 300 000 Kč in investments. Max banka merged into CREDITAS on 1 Oct 2024; its old Max spořicí účet is no longer offered. creditas.cz could not be read here, so the terms are unconfirmed.",
+      "audience": "clients with a CREDITAS current account",
+      "goal": {
+        "schedule": "monthly",
+        "conditions": [
+          {
+            "kind": "count",
+            "target": 10
+          },
+          {
+            "kind": "deposit",
+            "target": 20000,
+            "currency": "CZK"
+          }
+        ]
+      }
     },
     {
       "id": "kb-detsky-sporici-500",
@@ -1422,9 +1443,349 @@
         }
       ],
       "notes": "Wise says the programme is assigned by region and does not list which one applies to Czechia, nor the fee-free amount. Worth little unless you send a large international transfer."
+    },
+    {
+      "id": "csobss-bonus-6x1000-2000-2026",
+      "bank": "ČSOB Stavební spořitelna",
+      "product": "Stavební spoření (Fokus, Spořicí variant)",
+      "category": "building-savings",
+      "title": "Up to 8 000 Kč from ČSOB on a new building savings contract: state support matched 6 × up to 1 000 Kč, plus 2 000 Kč for a 50 000 Kč deposit",
+      "reward": "6 × up to 1 000 Kč + 2 000 Kč",
+      "rewardCzk": 8000,
+      "audience": "anyone signing a new contract in the Fokus tariff, Spořicí variant; one contract per client",
+      "conditions": [
+        "Sign a new contract in the Fokus tariff (Spořicí variant) between 20 Oct and 31 Dec 2026; changes to existing contracts don’t count.",
+        "2 000 Kč: deposit at least 50 000 Kč, at once or in parts, by the end of the 4th calendar month after the contract month.",
+        "Bonus: each year to 2031, ČSOB SS adds the same amount as the state support credited (up to 1 000 Kč a year); apply for state support and keep the contract 6 years.",
+        "Everything is paid out only when the contract ends; ending early or taking a building loan within 6 years forfeits it."
+      ],
+      "goal": {
+        "schedule": "window",
+        "days": 120,
+        "conditions": [
+          {
+            "kind": "deposit",
+            "target": 50000,
+            "currency": "CZK"
+          }
+        ]
+      },
+      "validFrom": "2026-10-20",
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.csob.cz/documents/d/csobss/pravidla-akce-6x-az-1000-a-2000-za-vklad",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.csob.cz/lide/sporeni/stavebni-sporeni",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "The bank advertises \"up to 16 520 Kč\": that adds 6 000 Kč of state support and the separate activity reward. Not combinable with other ČSOB SS promotions; clients with contracts under earlier versions are excluded. The goal’s 120 days approximate \"end of the 4th calendar month after the contract month\". Annual account fee 360 Kč."
+    },
+    {
+      "id": "csobss-odmena-za-aktivitu-stavebko",
+      "bank": "ČSOB Stavební spořitelna",
+      "product": "Odměna za aktivitu na stavebko",
+      "category": "building-savings",
+      "title": "360 Kč a year for 6 years on a building savings contract while you use a ČSOB current account actively",
+      "reward": "up to 360 Kč a year for 6 years",
+      "rewardCzk": 2160,
+      "audience": "building savings signed 1 Jan 2024 – 31 Dec 2026, with a ČSOB or Poštovní spořitelna CZK current account and card",
+      "conditions": [
+        "Have (or open by 31 Dec 2026) a ČSOB or Poštovní spořitelna CZK current account with a card, and sign the building savings contract by 31 Dec 2026.",
+        "Active month: at least 5 card payments (shops or online); from age 27 also at least 15 000 Kč received on ČSOB accounts (own transfers don’t count).",
+        "Signing year: 360 Kč (180 Kč if signed in July–December) for one active month that year. Each later year: 360 Kč if December of the previous year was active.",
+        "Up to 6 consecutive calendar years; cancelling the contract or applying for a loan forfeits unpaid rewards."
+      ],
+      "validFrom": "2024-05-06",
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.csob.cz/documents/d/csobss/pravidla-akce-aktivni-klient-stavebko",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.csob.cz/lide/sporeni/stavebko-na-rozjezd",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "The bank’s page says \"up to 2 520 Kč over 6 years\"; the rules give at most 6 × 360 = 2 160 Kč, so rewardCzk uses the rules. Children’s contracts qualify through the parent’s activity."
+    },
+    {
+      "id": "mpss-moudre-sporeni-3-5",
+      "bank": "Modrá pyramida",
+      "product": "Stavební spoření, Moudré spoření (code 501)",
+      "category": "building-savings",
+      "title": "3,5 % p.a. guaranteed for 6 years on building savings up to 1 000 000 Kč",
+      "reward": "3,5 % p.a. (0,5 % + 3 % bonus) up to 1 000 000 Kč",
+      "audience": "new and existing clients, new building savings contracts only (Alfa tariff)",
+      "conditions": [
+        "Sign a new building savings contract with promotion code 501.",
+        "The whole balance earns 0,5 % p.a.; balances up to 1 000 000 Kč earn a further 3 % p.a., credited when the 6-year participation ends.",
+        "The bonus is lost if you switch tariff, withdraw before the end, cancel the contract, or take a bridge or regular building loan.",
+        "State support (up to 1 000 Kč a year for 20 000 Kč deposited a year) comes on top."
+      ],
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.kb.cz/getmedia/a258e0e1-a8f2-4952-8aec-863f099ca0e1/Podminky-marketingove-akce-Moudre-sporeni-kod-501.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.kb.cz/cs/o-bance/tiskove-zpravy/modra-pyramida-prodluzuje-akcni-nabidku-stavebniho-sporeni-se-sazbou-3-5-rocne",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Launched in April 2026 and extended on 30 Jun 2026 \"until further notice\"; no end date. The bonus interest is paid only at the end, so it is an all-or-nothing 6-year commitment. No contract fee."
+    },
+    {
+      "id": "mpss-sporeni-2plus-3",
+      "bank": "Modrá pyramida",
+      "product": "Stavební spoření, Spoření 2+ (code 601)",
+      "category": "building-savings",
+      "title": "3 % p.a. for 2 years on building savings up to 500 000 Kč, without state support",
+      "reward": "+2,5 % p.a. for 24 months up to 500 000 Kč (3 % in total)",
+      "audience": "new and existing clients, new contracts without state support; at most 2 contracts per person",
+      "conditions": [
+        "Sign a new contract with promotion code 601, without applying for state support; target amount at least 100 000 Kč.",
+        "For 24 months, balances up to 500 000 Kč earn 2,5 % p.a. on top of the 0,5 % base rate; the bonus is credited when the 24 months end.",
+        "Withdrawing early, switching from the Alfa tariff or taking a building loan forfeits the bonus.",
+        "No contract fee or annual account fee while in the promotion; no 1 % early-termination fee after it ends."
+      ],
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.kb.cz/getmedia/3f1c4048-9434-4b7c-b6a5-973825bad6ab/Podminky-marketingove-akce-Sporeni-2-kod-601.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Terms version 04/2026, no end date for sign-ups; the bank may end it at any time. Ending the contract within the binding period costs 1 % of the balance."
+    },
+    {
+      "id": "fio-konto-4-02",
+      "bank": "Fio banka",
+      "product": "Fio konto",
+      "category": "savings",
+      "title": "4,02 % p.a. up to 200 000 Kč with no conditions",
+      "reward": "4,02 % p.a. up to 200 000 Kč",
+      "audience": "one Fio konto per person (the oldest one if you have several)",
+      "conditions": [
+        "No activity conditions; the rate applies to balances up to 200 000 Kč, and above that only 0,10 % p.a.",
+        "No notice period."
+      ],
+      "validFrom": "2026-11-16",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.fio.cz/bank-services/savings/fio-konto?lng=2",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Not a time-limited promotion but Fio’s standard rate, raised from 3,50 % on 16 Nov 2026 (date from mesec.cz). Fio runs no cash promotions."
+    },
+    {
+      "id": "partners-rezerva-4-43",
+      "bank": "Partners Banka",
+      "product": "Spořicí účet Rezerva",
+      "category": "savings",
+      "title": "4,43 % p.a. up to 250 000 Kč with 5 card payments a month, no conditions for the first 3 months",
+      "reward": "4,43 % p.a. up to 250 000 Kč",
+      "audience": "every adult client, one Rezerva account each",
+      "conditions": [
+        "At least 5 card payments a month.",
+        "Keep the \"Hlídání minimálního zůstatku\" service (current-account minimum-balance guard) on for the whole month.",
+        "The first 3 months need no conditions. Without them the rate falls to 2,03 % p.a.; above 250 000 Kč it is 3,20 % p.a."
+      ],
+      "goal": {
+        "schedule": "monthly",
+        "conditions": [
+          {
+            "kind": "count",
+            "target": 5
+          },
+          {
+            "kind": "check",
+            "label": "Keep the minimum-balance guard on"
+          }
+        ]
+      },
+      "validFrom": "2026-11-23",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.banky.cz/clanky/partners-banka-sporici-ucet-rezerva-443-do-250-000-kc/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Opened in the Partners app from version 2.43 (rolled out from 23 Nov 2026). partnersbanka.cz refuses automated access, so not yet read on the bank’s site. Unclear whether the 3-month grace period applies to existing clients."
+    },
+    {
+      "id": "partners-doporuc-a-ziskej",
+      "bank": "Partners Banka",
+      "product": "Doporuč a získej",
+      "category": "referral",
+      "title": "Both sides get +1 percentage point on savings up to 500 000 Kč when a friend opens a Partners account",
+      "reward": "+1 p.b. on savings up to 500 000 Kč (friend 3 months, you 1 month per friend)",
+      "audience": "referrer: client with a main current account; friend: adult with no Partners main account in the last 12 months",
+      "conditions": [
+        "Share the code from the Partners app; the friend opens a main current account with it.",
+        "The friend gets the bank’s base savings rate + 1 percentage point for 3 calendar months from opening; you get 1 month for each friend.",
+        "Applies to the oldest savings account linked to the main account, up to 500 000 Kč; children’s accounts don’t count."
+      ],
+      "validFrom": "2025-09-10",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.partnersbanka.cz/userfiles/podminky-doporuc-a-ziskej-72a9a36c.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "Runs until withdrawn (terms amended 1 Dec 2025 and 1 Apr 2026). The terms also quote 4,06 % p.a., which may be out of date. The bonus replaces, not adds to, the base rate on that account."
+    },
+    {
+      "id": "creditas-one-eur-bonus-1-5",
+      "bank": "CREDITAS",
+      "product": "Běžný účet One v EUR",
+      "category": "savings",
+      "title": "+1,5 % p.a. on top of the standard rate on One current accounts in EUR",
+      "reward": "+1,5 % p.a. on EUR balances",
+      "audience": "individuals 18+, not self-employed, with a One EUR current account; automatic",
+      "conditions": [
+        "Hold a One current account in EUR; the bonus is added automatically, with no balance cap."
+      ],
+      "validFrom": "2026-05-16",
+      "status": "unclear",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.maxbanka.eu/files/goff-s2601-260516-one-bonus-sazba-bu-eur.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ],
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "notes": "The rules ran to 31 May 2026 and renew by a month at a time unless the bank announces otherwise 5 days ahead. Whether it is still running in December 2026 could not be confirmed. The PDF is hosted on maxbanka.eu, the former Max banka now part of CREDITAS."
     }
   ],
   "changes": [
+    {
+      "date": "2026-12-07",
+      "id": "csobss-bonus-6x1000-2000-2026",
+      "kind": "new",
+      "text": "Added in the survey of the remaining Czech banks."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "csobss-odmena-za-aktivitu-stavebko",
+      "kind": "new",
+      "text": "Added in the survey of the remaining Czech banks."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "mpss-moudre-sporeni-3-5",
+      "kind": "new",
+      "text": "Added in the survey of the remaining Czech banks."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "mpss-sporeni-2plus-3",
+      "kind": "new",
+      "text": "Added in the survey of the remaining Czech banks."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "fio-konto-4-02",
+      "kind": "new",
+      "text": "Added in the survey of the remaining Czech banks."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "partners-rezerva-4-43",
+      "kind": "new",
+      "text": "Added in the survey of the remaining Czech banks."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "partners-doporuc-a-ziskej",
+      "kind": "new",
+      "text": "Added in the survey of the remaining Czech banks."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "creditas-one-eur-bonus-1-5",
+      "kind": "new",
+      "text": "Added in the survey of the remaining Czech banks."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "creditas-vyplatni-ucet-4-6",
+      "kind": "changed",
+      "text": "Terms read: 10 card payments and 20 000 Kč income a month, up to 500 000 Kč."
+    },
     {
       "date": "2026-12-07",
       "id": "xtb-akcie-nike-2026",
