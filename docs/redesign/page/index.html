@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonus Board redesign options</title>
+<meta name="claude:search" content="A design review comparing three redesign directions for a mobile app that tracks bank bonus conditions: Money-first, Wallet and Agenda. It shows a scorecard across ten criteria, the high-fidelity mockups of each direction, what the UX, visual and competitor reviews found, and a recommended hybrid with a phased build plan. Reads like a design critique or decision memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design-crit decision memo, finding first
+   IDEA the pin-up wall of a design crit: three boards side by side, a jury score under each
+   PICTURE the scorecard: ten criteria as rows, three options as columns of filled pips, totals at the foot
+   COLOUR black and white plus one mint field holding the verdict; mint marks the recommended option
+   TYPE Space Grotesk 700 for titles and figures, Inter for text
+   LAYOUT verdict field left, scorecard right on a laptop; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f0e);--ink:light-dark(#0d0f0e,#eef2ef);--mute:light-dark(#4c5450,#a7b0ab);--line:light-dark(#dfe3e1,#2a2f2c);--mint:#b8f5d0;--mintink:light-dark(#0d0f0e,#b8f5d0);--panel:light-dark(#f4f6f5,#161a18);--pipoff:light-dark(#e3e7e5,#2a302d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 18px;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h3{font-size:21px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;border-bottom:1px solid var(--line)}
+.verdict{background:var(--mint);color:#0d0f0e;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.verdict .lede{font-size:18px}
+.verdict ul{margin:16px 0 0;padding-left:20px}
+.verdict li{margin-bottom:6px}
+.kicker{font-size:14px;color:#26302b;margin-bottom:22px}
+.score{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.score table{width:100%;border-collapse:collapse;font-size:15px}
+.score th,.score td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.score thead th{font-weight:600;font-size:14px}
+.score td.o,.score th.o{text-align:center;white-space:nowrap}
+.pips{display:inline-flex;gap:3px}
+.pips i{width:10px;height:10px;border-radius:50%;background:var(--pipoff)}
+.pips i.on{background:var(--ink)}
+.rec .pips i.on{background:#0f8a5a}
+th.rec,td.rec{background:color-mix(in srgb,var(--mint) 35%,transparent)}
+tfoot td{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:700;border-bottom:0}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}
+.step{border-top:3px solid var(--ink);padding-top:10px}
+.step b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.step span{font-size:15px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:18px}
+.card{background:var(--panel);border-radius:12px;padding:20px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin-bottom:8px;font-size:15px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 18px}
+.p0{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:6px}
+.opt{border-top:1px solid var(--line)}
+.opt-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:16px}
+.tot{font-family:"Space Grotesk",sans-serif;font-size:clamp(36px,5vw,56px);font-weight:700;line-height:1;white-space:nowrap}
+.tot small{font-size:18px;color:var(--mute)}
+.badge{display:inline-block;background:var(--mint);color:#0d0f0e;font-size:14px;font-weight:600;border-radius:999px;padding:3px 12px;margin-left:8px;vertical-align:middle}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 18px}
+.facts div{font-size:15px}
+.facts b{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.shot{background:var(--panel);border-radius:12px;overflow:auto;max-height:78vh;border:1px solid var(--line)}
+.shot img{display:block;width:100%;height:auto}
+.shot.zoom img{width:1600px;max-width:none}
+.zoombtn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:10px}
+.zoombtn:focus-visible{outline:3px solid #0f8a5a;outline-offset:2px}
+.before{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.before figure{margin:0}
+.before .frame{height:420px;overflow:hidden;border:1px solid var(--line);border-radius:10px}
+.before img{width:100%;display:block}
+.before figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.phase{padding:20px;border-right:1px solid var(--line)}
+.phase:last-child{border-right:0}
+.phase:first-child{background:color-mix(in srgb,var(--mint) 40%,transparent)}
+.phase .fig-n{font-size:28px;font-weight:700;white-space:nowrap}
+.phase ul{padding-left:18px;margin:8px 0 0}
+.phase li{font-size:15px;margin-bottom:6px}
+.ask{background:var(--ink);color:var(--bg)}
+.ask ol{padding-left:22px;max-width:70ch}
+.ask li{margin-bottom:10px}
+.ask .mint{color:var(--mint)}
+:root[data-theme=dark] .ask .mint{color:#0d0f0e}
+.files{font-size:14px;color:var(--mute)}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:900px){.top{grid-template-columns:1fr}.grid3,.phases{grid-template-columns:1fr}.phase{border-right:0;border-bottom:1px solid var(--line)}.flow,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.before{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.two{grid-template-columns:1fr}.score table{font-size:13px}.score th,.score td{padding:6px 3px}.pips i{width:7px;height:7px}.pips{gap:2px}.opt-head{grid-template-columns:1fr}.before .frame{height:300px}}
+</style>
+</head>
+<body>
+
+<section class="top">
+  <div class="verdict">
+    <div class="kicker">Bonus Board · redesign review · 8 December 2026 · no app code changed</div>
+    <h1>Build on Money-first, borrow the best of Agenda and Wallet</h1>
+    <p class="lede">Three reviewers looked at the current app and its competitors. Three designers then proposed different directions, and a principal reviewer scored them independently. Money-first scored highest, mostly because it fixes the real problems without rewriting the data model.</p>
+    <ul>
+      <li>All three options agree on a common base: show pace, put money first, log one payment for every matching goal, and use three or four tabs.</li>
+      <li>Six bugs in the current app should be fixed whatever you choose.</li>
+      <li>Estimated cost of the recommended hybrid for one developer: about 6 weeks, in 3 shippable phases.</li>
+    </ul>
+  </div>
+  <div class="score">
+    <h2>Scorecard</h2>
+    <table>
+      <thead><tr><th>Criterion</th><th class="o rec">A Money-first</th><th class="o">B Wallet</th><th class="o">C Agenda</th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr><td>Total / 50</td><td class="o rec">40</td><td class="o">33</td><td class="o">35</td></tr></tfoot>
+    </table>
+    <p class="note">1 to 5 per criterion, from the principal reviewer's critique. Cost and data risk score 5 for cheapest and safest.</p>
+  </div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2>How the review ran</h2>
+  <p>Every agent worked on its own, from the same code and screenshots. The designers received all three reviews, and the critic saw only the finished work.</p>
+  <div class="flow">
+    <div class="step"><b>UX audit</b><span>Walked through 5 everyday tasks in the running app; found 6 P0 problems</span></div>
+    <div class="step"><b>Competitor research</b><span>Bonus trackers in the US, Czech bank apps, habit trackers, Czech comparison sites</span></div>
+    <div class="step"><b>Visual and accessibility</b><span>axe-core, dark mode, 320 px to 1280 px, 200% text zoom, keyboard only</span></div>
+    <div class="step"><b>3 designers, 1 critic</b><span>A Money-first, B Wallet, C Agenda; 27 high-fidelity frames, then scoring</span></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>The current app is clean but reads like a to-do list</h2>
+  <p>Money is the smallest grey text on each card. A goal on day 8 looks the same as on day 26. History shows months that were never logged as failures.</p>
+  <div class="before">
+    <figure><div class="frame"><img src="img/now-month.webp" alt="Current Month screen: goal cards with progress bars and grey Open chips"></div><figcaption>Month: no sign of pace until the last 5 days</figcaption></figure>
+    <figure><div class="frame"><img src="img/now-goals.webp" alt="Current Goals screen listing the same goals as Month"></div><figcaption>Goals lists the same items as Month</figcaption></figure>
+    <figure><div class="frame"><img src="img/now-history.webp" alt="Current History grid, mostly red crosses"></div><figcaption>History: months not logged show as missed</figcaption></figure>
+    <figure><div class="frame"><img src="img/now-offers.webp" alt="Current Offers screen with changelog at the top"></div><figcaption>Offers: the first offer is about 1 000 px down</figcaption></figure>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Fix whatever you choose</h3><ul>
+      <li><span class="p0">P0</span>"Add as a goal" dead-ends when you have no accounts yet</li>
+      <li><span class="p0">P0</span>Editing a condition silently deletes its logged entries</li>
+      <li><span class="p0">P0</span>History cannot tell "not logged" from "missed"</li>
+      <li><span class="p0">P0</span>The amount dialog's input has no label for screen readers</li>
+      <li><span class="p0">P0</span>Keyboard focus is hidden under the tab bar</li>
+      <li><span class="p0">P0</span>Saving a goal from an offer gives no confirmation, which invites duplicates</li>
+    </ul></div>
+    <div class="card"><h3>Structural problems</h3><ul>
+      <li>One payment has to be logged separately for each condition it counts for</li>
+      <li>Rewards are free text, so the app can't add up what's at stake or what you've earned</li>
+      <li>5 tabs grew over time; Accounts is only used during setup</li>
+      <li>Fonts load from Google, although the README says nothing is sent anywhere</li>
+    </ul></div>
+    <div class="card"><h3>What the competition shows</h3><ul>
+      <li>No product found combines a Czech offer list with tracking your progress, so the niche is open</li>
+      <li>Czech bank apps don't seem to show "3 of 5 payments" at all</li>
+      <li>Patterns worth borrowing: Monzo's "where you should be today" tick, "3 more · 24 days left", dots for small counts, a "Kč at stake" header</li>
+      <li>Avoid: guilt-driven streaks, paywalls, rankings driven by affiliate fees</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<div id="opts"></div>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>Recommendation: A as the base, with five ideas from C and B</h2>
+  <p>Keep A's home screen, pace and money hero, and the current entries model (only optional fields are added). From <b>C</b>, take merged rows for conditions two goals share, its offer cards with effort and value per action, and payout and keep-open dates. Use C's "Upcoming" list with calendar (.ics) export instead of a whole Calendar tab. From <b>B</b>, take the Log preview with a payment-count stepper, the "My banks / New to me" split in Offers, the "applies from this month" edit banner and the first-run bank picker. Drop B's wallet home and its rewrite of the data around transactions.</p>
+  <div class="phases">
+    <div class="phase"><div class="fig-n">Phase 1 · ~1.5 wk</div><ul>
+      <li>All six P0 fixes</li><li>Design tokens, accessibility, self-hosted fonts</li><li>Pace tick and status chips on today's Month screen</li></ul></div>
+    <div class="phase"><div class="fig-n">Phase 2 · ~2.5 wk</div><ul>
+      <li>Additive data migration: reward value, offer link, payouts</li><li>Now · Offers · Rewards tabs, with goal detail</li><li>Log sheet, merged rows, offer-to-goal sheet</li></ul></div>
+    <div class="phase"><div class="fig-n">Phase 3 · ~2 wk</div><ul>
+      <li>Rewards ledger with "Did it arrive?"</li><li>Eligibility and effort in Offers</li><li>Upcoming list, .ics export, first run</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band ask"><div class="wrap">
+  <h2>Decisions needed from you</h2>
+  <ol>
+    <li><b class="mint">Direction.</b> The recommended hybrid, plain A, or one of B and C if their bolder idea matters more to you than cost.</li>
+    <li><b class="mint">Phase 1 now?</b> The P0 fixes and accessibility work apply to every direction and could start right away.</li>
+    <li><b class="mint">Currencies.</b> A converts euros to Kč with "≈" for one total, while B and C show "914 Kč + 50 €". Which do you prefer?</li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="wrap files">
+  <p>The mockups are static HTML drawn with sample Czech data, not working app screens; some contain small inconsistencies, listed under each option. The full reports (UX audit, competitors, visual, three rationales and the critique) are kept with this session's working files.</p>
+</div></section>
+
+<script>
+{
+const crit=[["Speed of daily logging",4,3,5],["“Am I on track” clarity",5,3,4],["Setting up a new promo",4,4,5],["Finding offers",4,4,5],["Rewards and history",4,4,3],["Accessibility",4,4,3],["Visual polish",4,5,4],["Data model risk (5 = safe)",4,2,1],["Cost for one developer (5 = cheap)",3,2,1],["Scales to 10+ goals, 2 banks, to-dos",4,2,4]];
+const pips=n=>'<span class="pips" aria-label="'+n+' of 5">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</span>';
+document.getElementById('rows').innerHTML=crit.map(r=>'<tr><td>'+r[0]+'</td><td class="o rec">'+pips(r[1])+'</td><td class="o">'+pips(r[2])+'</td><td class="o">'+pips(r[3])+'</td></tr>').join('');
+const opts=[
+ {id:'a',name:'A · Money-first',tot:40,rec:true,img:'dir-a.webp',
+  idea:'Keeps the goals-and-conditions model and rebuilds every screen around two questions: how much money is on the line, and am I on pace to get it.',
+  tabs:'Now · Offers · Rewards, settings behind a gear',effort:'L · 3 to 4 weeks, in 3 slices',data:'Adds optional fields only: reward, offerId, txId, payouts',
+  best:'The Now screen opens with “2 059 Kč at stake · 99 Kč secured”, then groups goals by state, each with a pace tick and “3 to go · ≈ 1 a week”. It also adds a “Not logged” state, so the app doesn’t nag about or misreport balances nobody has checked.',
+  weak:'Conditions shared by two goals stay separate rows, so an inline +1 still logs only one of them, and there is no single view of deadlines.',
+  bugs:'Revolut is marked “Needs attention” although its own grace-band rule says on track; November’s 500 Kč is “earned” in goal detail but “waiting” in Rewards.'},
+ {id:'b',name:'B · Wallet',tot:33,img:'dir-b.webp',
+  idea:'Home is a wallet of card tiles, one per bank, each saying what that card still needs this month. One Log button records a real transaction that counts towards every matching condition.',
+  tabs:'Wallet · Offers · Log · Rewards · Settings',effort:'L+ · 3 to 4 weeks, matching engine rewrite',data:'Replaces entries with transactions linked to accounts and cards',
+  best:'The most distinctive look of the three. Log step 2 previews every perk a payment will count for and has a payment-count stepper. Offers split into “My banks” and “New to me”, because most welcome bonuses exclude existing clients.',
+  weak:'Logging always takes the two-step sheet, because tiles have no +1. Grouping by bank hides how each goal is doing, and goals spanning two banks are duplicated on both tiles.',
+  bugs:'A spinner-like icon in the status bar, an empty bank badge on perk detail, one promo given three different lengths, and a red “missed” cell its own rationale says should be grey.'},
+ {id:'c',name:'C · Agenda',tot:35,img:'dir-c.webp',
+  idea:'A coach rather than a dashboard: one list of next actions across all goals, sorted by urgency and value, plus a calendar of every deadline and each promo’s life from sign-up to “you can close the account”.',
+  tabs:'Agenda · Calendar · Offers · Rewards',effort:'L++ · the largest scope',data:'Transactions, lifecycle stages, verdicts, saved offers and back-matching',
+  best:'Goals become sentences: “Make 3 more payments with ČSOB Visa · by 31 Dec · ≈ 1 a week · protects 99 Kč + 500 Kč”. Shared conditions merge into one task. Offers show effort, value per action and lock-in openly.',
+  weak:'The highest cost and data risk, for a Calendar tab whose month grid is mostly empty. Rewards loses the per-goal month grid. It also has the most text under 12 px.',
+  bugs:'ČSOB is badged “ČS”, which means Česká spořitelna; the dark frame says “Needs attention 2” but shows one card; the toast covers the next task.'}];
+document.getElementById('opts').innerHTML=opts.map(o=>`<section class="band opt" id="option-${o.id}"><div class="wrap">
+ <div class="opt-head"><div><h2>${o.name}${o.rec?'<span class="badge">Recommended base</span>':''}</h2><p>${o.idea}</p></div><div class="tot">${o.tot}<small> / 50</small></div></div>
+ <div class="facts"><div><b>Tabs</b>${o.tabs}</div><div><b>Effort (designer’s estimate)</b>${o.effort}</div><div><b>Data model</b>${o.data}</div><div><b>Bugs in the mockup</b>${o.bugs}</div></div>
+ <div class="grid3 two"><div class="card"><h3>Strongest idea</h3><p>${o.best}</p></div><div class="card"><h3>Biggest weakness</h3><p>${o.weak}</p></div></div>
+ <div class="shot" id="shot-${o.id}"><img src="img/${o.img}" alt="All mockup frames for ${o.name}, with the designer's captions" loading="lazy"></div>
+ <button class="zoombtn" type="button" data-shot="shot-${o.id}" aria-pressed="false">Zoom to full size</button>
+</div></section>`).join('');
+document.querySelectorAll('.zoombtn').forEach(b=>b.addEventListener('click',()=>{const s=document.getElementById(b.dataset.shot);const z=s.classList.toggle('zoom');b.setAttribute('aria-pressed',z);b.textContent=z?'Fit to width':'Zoom to full size';}));
+}
+</script>
+</body>
+</html>

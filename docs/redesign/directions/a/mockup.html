@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bonus Board · Direction A · Money-first evolution</title>
+<style>
+/* ============ Design tokens (light) ============ */
+:root, .phone {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#f8f9fb; --sunken:#eceef2;
+  --ink:#111318; --ink-2:#3b414c; --muted:#5b616e; --line:#e3e5ea; --control:#8a909c; --track:#e3e6ec;
+  --brand:#1d4ed8; --on-brand:#ffffff; --brand-soft:#eef3ff; --brand-ink:#1a3f9e; --brand-border:#c7d5fb;
+  --ok-fg:#1e6b47; --ok-bg:#e7f5ee; --ok-fill:#1f9d63;
+  --warn-fg:#8a3c00; --warn-bg:#fff1e0; --warn-fill:#c2620a;
+  --risk-fg:#b42318; --risk-bg:#fdecea; --risk-fill:#d92d20;
+  --info-fg:#1a3f9e; --info-bg:#eef3ff; --info-fill:#1d4ed8;
+  --neu-fg:#3b414c; --neu-bg:#eceef2;
+  --hero-bg:linear-gradient(140deg,#132a6b 0%,#16367f 55%,#1d4ed8 140%); --hero-ink:#ffffff; --hero-muted:#c7d3f5; --hero-ok:#86efac; --hero-warn:#fcd34d;
+  --e1:0 1px 2px rgba(17,19,24,.06),0 1px 1px rgba(17,19,24,.04);
+  --e2:0 6px 18px rgba(17,19,24,.16),0 2px 4px rgba(17,19,24,.08);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px;
+  --acct-csob:#0e7490; --acct-air:#4d7c0f; --acct-rev:#9333ea; --acct-rb:#475467; --acct-uc:#be185d; --acct-new:#4f46e5;
+}
+.phone.dark {
+  --bg:#0f1115; --surface:#181b21; --surface-2:#1f232b; --sunken:#232832;
+  --ink:#f2f3f5; --ink-2:#c9cdd4; --muted:#9aa1ad; --line:#2a2f38; --control:#7a8291; --track:#2c323c;
+  --brand:#93b4ff; --on-brand:#0f1115; --brand-soft:#1c2744; --brand-ink:#b9c8ff; --brand-border:#33467a;
+  --ok-fg:#6fd4a0; --ok-bg:#12291e; --ok-fill:#34b37a;
+  --warn-fg:#ffb366; --warn-bg:#2e1f0e; --warn-fill:#f59e0b;
+  --risk-fg:#ff8a80; --risk-bg:#34161a; --risk-fill:#f0544a;
+  --info-fg:#b9c8ff; --info-bg:#1c2744; --info-fill:#93b4ff;
+  --neu-fg:#c9cdd4; --neu-bg:#262b34;
+  --hero-bg:linear-gradient(140deg,#16203d 0%,#1c2744 100%); --hero-muted:#a9b6d9;
+  --e1:none; --e2:0 8px 24px rgba(0,0,0,.5);
+}
+
+/* ============ Presentation page ============ */
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--font); background:#e6e8ee; color:#111318; padding:56px 64px 72px; width:1920px; -webkit-font-smoothing:antialiased; }
+.deck-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:44px; }
+.deck-head h1 { font-size:34px; font-weight:800; letter-spacing:-.02em; }
+.deck-head h1 span { color:#1d4ed8; }
+.deck-head p { color:#3b414c; font-size:16px; max-width:900px; margin-top:8px; line-height:1.5; }
+.deck-meta { text-align:right; font-size:13px; color:#5b616e; line-height:1.6; }
+.deck-meta b { color:#111318; }
+.row { display:flex; gap:56px; align-items:flex-start; margin-bottom:64px; }
+.frame { width:390px; flex:none; }
+.cap { margin-top:26px; font-size:14px; line-height:1.5; color:#3b414c; }
+.cap > b:first-child { display:block; color:#111318; font-size:16px; margin-bottom:4px; }
+.cap .num { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#111318; color:#fff; font-size:12px; font-weight:700; margin-right:8px; vertical-align:2px; }
+.cap ul { margin:6px 0 0 18px; }
+.cap li { margin:2px 0; }
+.legend { display:flex; gap:28px; flex-wrap:wrap; padding:22px 26px; background:#fff; border-radius:18px; font-size:13px; color:#3b414c; align-items:center; }
+.legend .sw { display:inline-flex; align-items:center; gap:8px; }
+.legend .sw i { width:22px; height:22px; border-radius:6px; display:inline-block; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+.legend h3 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:#5b616e; width:100%; margin-bottom:-6px; }
+
+/* ============ Phone chrome ============ */
+.phone { font-family:var(--font); width:390px; height:844px; border-radius:46px; background:var(--bg); color:var(--ink);
+  position:relative; overflow:hidden; box-shadow:0 0 0 9px #16181d, 0 0 0 10px #2a2d35, 0 40px 80px -20px rgba(17,19,24,.45); }
+.phone.tall { height:1480px; }
+.status { height:50px; display:flex; align-items:center; justify-content:space-between; padding:6px 30px 0 34px; font-size:15px; font-weight:600; color:var(--ink); position:relative; z-index:3; }
+.status .ic { display:flex; gap:6px; align-items:center; }
+.island { position:absolute; left:50%; top:11px; width:122px; height:34px; margin-left:-61px; background:#000; border-radius:20px; z-index:4; }
+.scr { position:absolute; inset:50px 0 0 0; padding:4px 16px 0; overflow:hidden; }
+.homebar { position:absolute; left:50%; bottom:8px; width:134px; height:5px; margin-left:-67px; border-radius:3px; background:var(--ink); opacity:.85; z-index:6; }
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:86px; background:var(--surface); border-top:1px solid var(--line);
+  display:grid; grid-template-columns:repeat(3,1fr); padding:8px 28px 26px; z-index:5; }
+.tab { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:12px; font-weight:600; color:var(--muted); }
+.tab .pill { width:60px; height:32px; border-radius:16px; display:grid; place-items:center; }
+.tab.on { color:var(--brand-ink); }
+.tab.on .pill { background:var(--brand-soft); }
+.tab.on .i { stroke:var(--brand); }
+
+/* ============ Icons ============ */
+.i { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.i.s { width:16px; height:16px; }
+.i.xs { width:14px; height:14px; stroke-width:2.4; }
+.i.l { width:24px; height:24px; }
+
+/* ============ Type ============ */
+.t-display { font-size:34px; line-height:1.1; font-weight:800; letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
+.t-title1 { font-size:28px; line-height:1.15; font-weight:800; letter-spacing:-.02em; }
+.t-title2 { font-size:18px; line-height:1.3; font-weight:700; letter-spacing:-.01em; }
+.t-body { font-size:16px; line-height:1.45; }
+.t-label { font-size:14px; line-height:1.35; font-weight:500; }
+.t-cap { font-size:13px; line-height:1.35; font-weight:500; color:var(--muted); }
+.num { font-variant-numeric:tabular-nums; }
+.muted { color:var(--muted); }
+
+/* ============ Components ============ */
+.top { display:flex; align-items:center; justify-content:space-between; min-height:52px; margin-bottom:8px; }
+.top .sub { font-size:14px; color:var(--muted); font-weight:500; margin-top:2px; }
+.iconbtn { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:var(--ink-2); background:var(--surface); box-shadow:var(--e1); border:1px solid var(--line); }
+.iconbtn.ghost { background:transparent; box-shadow:none; border:none; }
+.monthsw { display:inline-flex; align-items:center; gap:2px; height:44px; padding:0 6px; border-radius:22px; background:var(--surface); border:1px solid var(--line); color:var(--ink-2); font-size:14px; font-weight:600; }
+.monthsw .i { color:var(--muted); }
+
+.hero { background:var(--hero-bg); color:var(--hero-ink); border-radius:22px; padding:18px 18px 16px; position:relative; overflow:hidden; }
+.hero:after { content:""; position:absolute; right:-60px; top:-70px; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.12), transparent 70%); }
+.hero .lbl { font-size:13px; font-weight:600; color:var(--hero-muted); }
+.hero .row2 { display:flex; justify-content:space-between; align-items:flex-end; margin-top:2px; }
+.hero .sec-val { text-align:right; }
+.hero .sec-val .v { font-size:22px; font-weight:800; color:var(--hero-ok); letter-spacing:-.01em; }
+.stack { display:flex; height:10px; border-radius:6px; overflow:hidden; gap:2px; margin:16px 0 10px; background:rgba(255,255,255,.12); }
+.stack i { display:block; height:100%; }
+.hero .keys { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12.5px; font-weight:500; color:var(--hero-muted); }
+.hero .keys span { display:inline-flex; align-items:center; gap:6px; }
+.hero .keys b { color:var(--hero-ink); font-weight:700; }
+.dotk { width:8px; height:8px; border-radius:50%; display:inline-block; }
+
+.sec { display:flex; justify-content:space-between; align-items:baseline; font-size:14px; font-weight:700; color:var(--ink-2); margin:20px 4px 8px; }
+.sec span { font-weight:500; color:var(--muted); font-size:13px; }
+
+.card { background:var(--surface); border-radius:var(--r-lg); box-shadow:var(--e1); border:1px solid var(--line); }
+.goal { padding:14px 16px 14px; margin-bottom:12px; }
+.goal.attn { border-color:color-mix(in srgb, var(--warn-fill) 45%, var(--line)); }
+.goal.risk { border-color:color-mix(in srgb, var(--risk-fill) 50%, var(--line)); }
+.gh { display:flex; gap:12px; align-items:flex-start; }
+.goal .gh { display:grid; grid-template-columns:36px 1fr auto; column-gap:12px; align-items:center; }
+.goal .gh .mid { display:contents; }
+.goal .gh .badge { grid-row:1 / 3; align-self:start; }
+.goal .gh .reward { grid-column:2; grid-row:1; }
+.goal .gh .chip { grid-column:3; grid-row:1; }
+.goal .gh .gtitle { grid-column:2 / 4; grid-row:2; margin-top:-2px; }
+.badge { width:36px; height:36px; border-radius:10px; color:#fff; font-size:13px; font-weight:700; display:grid; place-items:center; flex:none; letter-spacing:-.01em; }
+.badge.sm { width:24px; height:24px; border-radius:7px; font-size:10.5px; }
+.badge.lg { width:48px; height:48px; border-radius:14px; font-size:16px; }
+.gh .mid { flex:1; min-width:0; }
+.reward { font-size:22px; font-weight:800; letter-spacing:-.02em; line-height:1.15; font-variant-numeric:tabular-nums; }
+.reward small { font-size:13px; font-weight:500; color:var(--muted); letter-spacing:0; margin-left:4px; }
+.gtitle { font-size:14px; color:var(--ink-2); font-weight:500; margin-top:1px; }
+.chip { display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 10px 0 7px; border-radius:999px; font-size:12.5px; font-weight:600; white-space:nowrap; flex:none; }
+.chip.ok { background:var(--ok-bg); color:var(--ok-fg); }
+.chip.track { background:var(--info-bg); color:var(--info-fg); }
+.chip.attn { background:var(--warn-bg); color:var(--warn-fg); }
+.chip.risk { background:var(--risk-bg); color:var(--risk-fg); }
+.chip.neu { background:var(--neu-bg); color:var(--neu-fg); }
+.chip.plain { padding:0 10px; }
+
+.cond { display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.cond .lr { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px; font-weight:500; }
+.cond .lr .k { display:inline-flex; align-items:center; gap:6px; color:var(--ink); }
+.cond .lr .k .i { color:var(--muted); }
+.cond .lr .v { font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink-2); white-space:nowrap; }
+.cond .hint { font-size:13px; color:var(--muted); font-weight:500; display:flex; justify-content:space-between; }
+.cond .hint b { color:var(--ink-2); font-weight:600; }
+.cond .hint.attn b { color:var(--warn-fg); }
+.cond .hint.risk b { color:var(--risk-fg); }
+.cond.met { grid-template-columns:1fr; }
+.cond.met .lr .k { color:var(--muted); }
+.cond.met .lr .v { color:var(--ok-fg); }
+
+.bar { position:relative; height:8px; border-radius:99px; background:var(--track); margin:9px 0 7px; }
+.bar > i { position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:var(--info-fill); }
+.bar.attn > i { background:var(--warn-fill); }
+.bar.risk > i { background:var(--risk-fill); }
+.bar.ok > i { background:var(--ok-fill); }
+.bar.empty { background:transparent; border:1.5px dashed var(--control); height:10px; }
+.pace { position:absolute; top:-5px; width:3px; height:18px; border-radius:2px; background:var(--ink); box-shadow:0 0 0 2px var(--surface); }
+.bar .pace { margin-left:-1.5px; }
+
+.dots { position:relative; display:flex; gap:6px; margin:9px 0 7px; height:18px; }
+.dots b { width:18px; height:18px; border-radius:50%; border:2px solid var(--control); flex:none; }
+.dots b.f { background:var(--info-fill); border-color:var(--info-fill); }
+.dots.risk b.f { background:var(--risk-fill); border-color:var(--risk-fill); }
+.dots.ok b.f { background:var(--ok-fill); border-color:var(--ok-fill); }
+.dots .pace { top:-3px; height:24px; }
+
+.quick { min-width:60px; height:44px; padding:0 12px; border-radius:var(--r-md); background:var(--brand-soft); color:var(--brand-ink); border:1px solid var(--brand-border);
+  font-size:15px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; }
+.quick.wide { font-size:12.5px; line-height:1.1; text-align:center; height:44px; }
+
+.donebar { display:flex; align-items:center; gap:12px; padding:12px 16px; }
+.okdot { width:32px; height:32px; border-radius:50%; background:var(--ok-bg); color:var(--ok-fg); display:grid; place-items:center; flex:none; }
+.donebar .t { flex:1; font-size:15px; font-weight:600; }
+.donebar .t small { display:block; font-size:13px; color:var(--muted); font-weight:500; }
+.donebar .amt { color:var(--ok-fg); font-weight:700; font-size:15px; }
+
+.fab { position:absolute; right:16px; bottom:102px; height:56px; padding:0 22px 0 18px; border-radius:18px; background:var(--brand); color:var(--on-brand);
+  display:flex; align-items:center; gap:8px; font-size:16px; font-weight:700; box-shadow:var(--e2); z-index:4; }
+
+.btn { height:52px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; gap:8px; font-size:16px; font-weight:700; width:100%; }
+.btn.primary { background:var(--brand); color:var(--on-brand); }
+.btn.secondary { background:var(--surface); color:var(--ink); border:1.5px solid var(--control); }
+.btn.tonal { background:var(--brand-soft); color:var(--brand-ink); }
+.btn.sm { height:44px; font-size:15px; width:auto; padding:0 16px; }
+
+.scrim { position:absolute; inset:0; background:rgba(9,12,20,.52); z-index:7; }
+.sheet { position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:26px 26px 0 0; padding:8px 20px 40px; z-index:8; box-shadow:0 -10px 30px rgba(0,0,0,.18); }
+.grab { width:40px; height:5px; border-radius:3px; background:var(--control); opacity:.6; margin:0 auto 12px; }
+.sheet .sh { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.flabel { font-size:14px; font-weight:600; color:var(--ink-2); margin:16px 0 8px; display:flex; justify-content:space-between; }
+.flabel span { font-weight:500; color:var(--muted); }
+.picks { display:flex; gap:8px; flex-wrap:wrap; }
+.pick { height:44px; border-radius:var(--r-md); border:1.5px solid var(--control); padding:0 14px 0 8px; display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--ink-2); background:var(--surface); white-space:nowrap; }
+.pick.txt { padding:0 14px; }
+.pick.on { background:var(--brand-soft); border-color:var(--brand); color:var(--brand-ink); }
+.pick.on .i { color:var(--brand); }
+.field { height:60px; border-radius:var(--r-md); border:2px solid var(--brand); display:flex; align-items:center; padding:0 16px; gap:8px; background:var(--surface); box-shadow:0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+.field .val { font-size:28px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; flex:1; }
+.field .val .caret { display:inline-block; width:2px; height:28px; background:var(--brand); vertical-align:-5px; margin-left:2px; }
+.field .cur { font-size:17px; font-weight:700; color:var(--muted); padding-left:12px; border-left:1px solid var(--line); }
+.fhint { font-size:13px; color:var(--muted); margin-top:6px; font-weight:500; }
+.qamts { display:flex; gap:6px; margin-top:10px; }
+.qamts span { height:32px; padding:0 12px; border-radius:16px; background:var(--sunken); font-size:13px; font-weight:600; color:var(--ink-2); display:inline-flex; align-items:center; }
+
+.cb { width:24px; height:24px; border-radius:7px; border:2px solid var(--control); display:grid; place-items:center; flex:none; color:var(--on-brand); }
+.cb.on { background:var(--brand); border-color:var(--brand); }
+.radio { width:24px; height:24px; border-radius:50%; border:2px solid var(--control); flex:none; display:grid; place-items:center; }
+.radio.on { border-color:var(--brand); }
+.radio.on:after { content:""; width:12px; height:12px; border-radius:50%; background:var(--brand); }
+.list { border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden; }
+.li { display:flex; align-items:center; gap:12px; padding:12px 14px; min-height:56px; font-size:14px; }
+.li + .li { border-top:1px solid var(--line); }
+.li .tx { flex:1; min-width:0; }
+.li .tx b { display:block; font-weight:600; font-size:14.5px; color:var(--ink); }
+.li .tx small { display:block; color:var(--muted); font-size:13px; font-weight:500; margin-top:1px; }
+.li .rt { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.li.on { background:var(--brand-soft); }
+
+.toast { position:absolute; left:16px; right:16px; bottom:100px; background:#1f2430; color:#fff; border-radius:14px; padding:12px 14px 12px 16px; display:flex; align-items:center; gap:10px; font-size:14px; font-weight:500; z-index:6; box-shadow:var(--e2); }
+.toast b { color:#b9c8ff; font-weight:700; margin-left:auto; }
+
+/* offers */
+.search { height:48px; border-radius:var(--r-md); background:var(--surface); border:1.5px solid var(--control); display:flex; align-items:center; gap:10px; padding:0 14px; color:var(--muted); font-size:15px; }
+.filters { display:flex; gap:8px; margin:12px -16px 0; padding:0 16px; overflow:hidden; }
+.filters .pick { height:36px; border-radius:18px; padding:0 14px; font-size:13.5px; border-width:1.5px; }
+.filters .pick.on { padding-left:10px; }
+.newrow { display:flex; align-items:center; gap:10px; margin-top:12px; padding:12px 14px; border-radius:var(--r-md); background:var(--brand-soft); color:var(--brand-ink); font-size:14px; font-weight:600; }
+.newrow .i:last-child { margin-left:auto; }
+.offer { padding:14px; margin-top:10px; }
+.offer .oh { display:flex; gap:12px; }
+.offer .bank { font-size:13px; color:var(--muted); font-weight:600; }
+.offer .val { font-size:24px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.15; }
+.offer .val small { font-size:13px; color:var(--muted); font-weight:500; letter-spacing:0; }
+.offer .ttl { font-size:14px; color:var(--ink-2); margin-top:2px; line-height:1.35; }
+.effort { display:flex; gap:10px; margin-top:10px; padding:9px 12px; border-radius:10px; background:var(--surface-2); font-size:13px; color:var(--ink-2); font-weight:500; align-items:center; border:1px solid var(--line); }
+.effort b { font-weight:700; }
+.offer .of { display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap; }
+.deadline { font-size:13px; font-weight:600; color:var(--warn-fg); display:inline-flex; gap:5px; align-items:center; }
+
+/* rewards */
+.yr { display:flex; gap:6px; }
+.ledger { padding:4px 0; }
+.lrow { display:grid; grid-template-columns:1fr repeat(6,26px) 60px; gap:4px; align-items:center; padding:9px 14px; font-size:13.5px; }
+.lrow + .lrow { border-top:1px solid var(--line); }
+.lrow.hd { font-size:11.5px; font-weight:700; color:var(--muted); padding-top:12px; padding-bottom:6px; text-align:center; }
+.lrow.hd :first-child { text-align:left; }
+.lrow .gname { font-weight:600; display:flex; gap:6px; align-items:center; min-width:0; }
+.lrow .gname span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lrow .amt { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+.cell { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; font-size:10.5px; font-weight:700; }
+.cell.met { background:var(--ok-bg); color:var(--ok-fg); }
+.cell.part { background:var(--warn-bg); color:var(--warn-fg); }
+.cell.miss { background:var(--neu-bg); color:var(--neu-fg); }
+.cell.unk { border:1.5px dashed var(--control); color:var(--muted); }
+.cell.now { border:2px solid var(--brand); color:var(--brand-ink); }
+.cell.na { color:var(--control); }
+.payout { padding:14px; }
+.payout .pr { display:flex; gap:12px; align-items:center; }
+.payout .acts { display:flex; gap:8px; margin-top:12px; }
+.payout .acts .btn { flex:1; height:44px; font-size:14.5px; }
+
+/* misc */
+.run { display:flex; gap:4px; margin:12px 0 6px; }
+.run div { flex:1; text-align:center; }
+.run i { display:block; height:8px; border-radius:4px; background:var(--track); }
+.run i.ok { background:var(--ok-fill); }
+.run i.now { background:linear-gradient(90deg, var(--info-fill) 40%, var(--track) 40%); }
+.run small { font-size:11px; font-weight:600; color:var(--muted); display:block; margin-top:5px; }
+.run small.cur { color:var(--brand-ink); }
+.kv { display:flex; justify-content:space-between; font-size:14px; padding:2px 0; }
+.kv b { font-variant-numeric:tabular-nums; }
+.banner { display:flex; gap:12px; padding:12px 14px; border-radius:var(--r-md); font-size:14px; line-height:1.4; align-items:flex-start; }
+.banner.warn { background:var(--warn-bg); color:var(--warn-fg); }
+.banner.info { background:var(--info-bg); color:var(--info-fg); }
+.banner b { display:block; }
+.phone.dark .sec { margin-top:14px; }
+</style>
+</head>
+<body>
+
+<!-- ============ Icon sprite ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="trend" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+    <symbol id="dashc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3.2 3.2"/></symbol>
+    <symbol id="okc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="now" viewBox="0 0 24 24"><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="m12 14 4-4"/></symbol>
+    <symbol id="gift" viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></symbol>
+    <symbol id="coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 17v4M17 19h4"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="incoming" viewBox="0 0 24 24"><path d="M12 4v13M6 11l6 6 6-6"/><path d="M5 21h14"/></symbol>
+    <symbol id="balance" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4h6v2"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="signal" viewBox="0 0 24 24"><path d="M3 20h2v-4H3zM8 20h2v-8H8zM13 20h2V8h-2zM18 20h2V4h-2z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header class="deck-head">
+  <div>
+    <h1>Bonus Board · <span>Direction A — Money-first evolution</span></h1>
+    <p>Same mental model (goals made of conditions, one month at a time), rebuilt around the two things users actually ask: <b>how much money is on the line</b> and <b>am I on pace to get it</b>. Three tabs — Now · Offers · Rewards — with cards & accounts and backup moved to Settings. Sample date: Tue 8 Dec 2026.</p>
+  </div>
+  <div class="deck-meta"><b>390 × 844</b> frames · iPhone 15 metrics<br>System font stack · no external assets<br>Light tokens + one dark frame</div>
+</header>
+
+<!-- ================= ROW 1 ================= -->
+<div class="row">
+
+<!-- ===== 1. NOW (full scroll) ===== -->
+<div class="frame">
+<div class="phone tall">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="ic"><svg class="i s"><use href="#signal"/></svg><svg class="i s"><use href="#wifi"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="5" rx=".8" fill="currentColor" opacity=".4"/></svg></span></div>
+  <div class="scr">
+    <div class="top">
+      <div><div class="t-title1">December</div><div class="sub">24 days left · 4 bonuses running</div></div>
+      <div style="display:flex;gap:8px"><span class="monthsw"><svg class="i s"><use href="#chev-l"/></svg><svg class="i s"><use href="#cal"/></svg><svg class="i s"><use href="#chev-r"/></svg></span><span class="iconbtn"><svg class="i"><use href="#gear"/></svg></span></div>
+    </div>
+
+    <div class="hero">
+      <div class="row2">
+        <div><div class="lbl">At stake this month</div><div class="t-display">2 059 Kč</div></div>
+        <div class="sec-val"><div class="lbl">Secured</div><div class="v num">99 Kč</div></div>
+      </div>
+      <div class="stack"><i style="width:4.6%;background:var(--hero-ok)"></i><i style="width:30%;background:#fff"></i><i style="width:57.5%;background:var(--hero-warn)"></i><i style="width:7.9%;background:rgba(255,255,255,.35)"></i></div>
+      <div class="keys">
+        <span><i class="dotk" style="background:#fff"></i>On track <b>649 Kč</b></span>
+        <span><i class="dotk" style="background:var(--hero-warn)"></i>Needs attention <b>1 240 Kč</b></span>
+        <span><i class="dotk" style="background:rgba(255,255,255,.45)"></i>To check <b>170 Kč</b></span>
+      </div>
+    </div>
+
+    <div class="sec">Needs attention <span>1</span></div>
+    <div class="card goal attn">
+      <div class="gh">
+        <span class="badge" style="background:var(--acct-rev)">R</span>
+        <div class="mid"><div class="reward">50 €<small>≈ 1 240 Kč</small></div><div class="gtitle">Revolut welcome bonus</div></div>
+        <span class="chip attn"><svg class="i xs"><use href="#clock"/></svg>Needs attention</span>
+      </div>
+      <div class="cond">
+        <div>
+          <div class="lr"><span class="k"><svg class="i s"><use href="#card"/></svg>Spend 200 €</span><span class="v">120 / 200 €</span></div>
+          <div class="bar attn"><i style="width:60%"></i><span class="pace" style="left:63%"></span></div>
+          <div class="hint attn"><span><b>80 € to go</b> · ≈ 7 € a day</span><span>ends 19 Dec</span></div>
+        </div>
+        <span class="quick">+ €</span>
+      </div>
+    </div>
+
+    <div class="sec">On track <span>2</span></div>
+    <div class="card goal">
+      <div class="gh">
+        <span class="badge" style="background:var(--acct-csob)">Č</span>
+        <div class="mid"><div class="reward">500 Kč<small>month 2 of 6</small></div><div class="gtitle">ČSOB Plus Konto bonus</div></div>
+        <span class="chip track"><svg class="i xs"><use href="#trend"/></svg>On track</span>
+      </div>
+      <div class="cond">
+        <div>
+          <div class="lr"><span class="k"><svg class="i s"><use href="#card"/></svg>5 card payments</span><span class="v">2 / 5</span></div>
+          <div class="dots"><b class="f"></b><b class="f"></b><b></b><b></b><b></b><span class="pace" style="left:19.5px"></span></div>
+          <div class="hint"><span><b>3 to go</b> · ≈ 1 a week</span></div>
+        </div>
+        <span class="quick">+1</span>
+      </div>
+      <div class="cond met">
+        <div class="lr"><span class="k"><svg class="i s"><use href="#incoming"/></svg>Receive 15 000 Kč</span><span class="v"><svg class="i xs" style="vertical-align:-2px"><use href="#check"/></svg> 15 000 Kč</span></div>
+      </div>
+    </div>
+
+    <div class="card goal">
+      <div class="gh">
+        <span class="badge" style="background:var(--acct-rb)">RB</span>
+        <div class="mid"><div class="reward">149 Kč<small>fee waived</small></div><div class="gtitle">Raiffeisenbank active account</div></div>
+        <span class="chip track"><svg class="i xs"><use href="#trend"/></svg>On track</span>
+      </div>
+      <div class="cond">
+        <div>
+          <div class="lr"><span class="k"><svg class="i s"><use href="#card"/></svg>10 card payments</span><span class="v">3 / 10</span></div>
+          <div class="dots"><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><span class="pace" style="left:67.5px"></span></div>
+          <div class="hint"><span><b>7 to go</b> · ≈ 2 a week</span></div>
+        </div>
+        <span class="quick">+1</span>
+      </div>
+    </div>
+
+    <div class="sec">To check <span>1</span></div>
+    <div class="card goal">
+      <div class="gh">
+        <span class="badge" style="background:var(--acct-air)">A</span>
+        <div class="mid"><div class="reward">≈ 170 Kč<small>interest</small></div><div class="gtitle">Air Bank savings rate</div></div>
+        <span class="chip neu"><svg class="i xs"><use href="#dashc"/></svg>Not logged</span>
+      </div>
+      <div class="cond">
+        <div>
+          <div class="lr"><span class="k"><svg class="i s"><use href="#balance"/></svg>Balance ≥ 50 000 Kč on 31 Dec</span></div>
+          <div class="bar empty"></div>
+          <div class="hint"><span><svg class="i xs" style="vertical-align:-2px"><use href="#bell"/></svg> We'll remind you on 28 Dec</span></div>
+        </div>
+        <span class="quick wide">Set<br>balance</span>
+      </div>
+    </div>
+
+    <div class="sec">Done <span>2</span></div>
+    <div class="card donebar">
+      <span class="okdot"><svg class="i s"><use href="#check"/></svg></span>
+      <div class="t">2 goals met<small>ČSOB fee waiver · Revolut card paid in full</small></div>
+      <span class="amt num">99 Kč</span><svg class="i muted"><use href="#chev-d"/></svg>
+    </div>
+  </div>
+  <div class="fab"><svg class="i"><use href="#plus"/></svg>Log payment</div>
+  <div class="tabbar"><div class="tab on"><span class="pill"><svg class="i l"><use href="#now"/></svg></span>Now</div><div class="tab"><span class="pill"><svg class="i l"><use href="#gift"/></svg></span>Offers</div><div class="tab"><span class="pill"><svg class="i l"><use href="#coins"/></svg></span>Rewards</div></div>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><span class="num">1</span>Now — home (full scroll)</b>
+Money hero answers "what's on the line": at stake vs secured, stacked by state. Cards lead with the reward, sorted by urgency into sections. Black pace tick = where you should be today (Monzo). Counts ≤ 10 use dot meters; amounts use bars. Remaining framing ("80 € to go · ≈ 7 € a day"). Met goals collapse into one "Done" row. "Log payment" FAB logs once for every matching condition.</div>
+</div>
+
+<!-- ===== 2. LOG PAYMENT SHEET ===== -->
+<div class="frame">
+<div class="phone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="ic"><svg class="i s"><use href="#signal"/></svg><svg class="i s"><use href="#wifi"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/></svg></span></div>
+  <div class="scr">
+    <div class="top"><div><div class="t-title1">December</div><div class="sub">24 days left · 4 bonuses running</div></div></div>
+    <div class="hero"><div class="lbl">At stake this month</div><div class="t-display">2 059 Kč</div></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet" style="top:132px">
+    <div class="grab"></div>
+    <div class="sh"><div class="t-title2">Log a payment</div><span class="iconbtn ghost"><svg class="i"><use href="#x"/></svg></span></div>
+
+    <div class="flabel" style="margin-top:0">Card</div>
+    <div class="picks">
+      <span class="pick on"><span class="badge sm" style="background:var(--acct-csob)">Č</span>ČSOB Visa<svg class="i s"><use href="#check"/></svg></span>
+      <span class="pick"><span class="badge sm" style="background:var(--acct-rb)">RB</span>Raiffeisen</span>
+      <span class="pick"><span class="badge sm" style="background:var(--acct-rev)">R</span>Revolut</span>
+    </div>
+
+    <div class="flabel">Amount <span>optional</span></div>
+    <div class="field"><span class="val">340<span class="caret"></span></span><span class="cur">Kč</span></div>
+    <div class="fhint">Leave empty to count the payment only.</div>
+
+    <div class="flabel">When</div>
+    <div class="picks"><span class="pick txt on">Today</span><span class="pick txt">Yesterday</span><span class="pick txt">Sun 6 Dec</span><span class="pick" style="padding:0 12px"><svg class="i s"><use href="#cal"/></svg></span></div>
+
+    <div class="flabel">Counts towards <span>2 goals</span></div>
+    <div class="list">
+      <div class="li"><span class="cb on"><svg class="i xs"><use href="#check"/></svg></span><div class="tx"><b>ČSOB Plus Konto bonus</b><small>Card payment 3 of 5</small></div><span class="rt" style="color:var(--info-fg)">500 Kč</span></div>
+      <div class="li"><span class="cb on"><svg class="i xs"><use href="#check"/></svg></span><div class="tx"><b>ČSOB fee waiver</b><small>Already met · logged for the record</small></div><span class="chip ok plain">Met</span></div>
+    </div>
+
+    <div class="btn primary" style="margin-top:18px">Log 340 Kč payment</div>
+  </div>
+  <div class="homebar" style="z-index:9"></div>
+</div>
+<div class="cap"><b><span class="num">2</span>Log a payment — one entry, every goal</b>
+Bottom sheet from the FAB (or a PWA home-screen shortcut). Card, optional amount with a visible currency suffix, date chips, then a live preview of what it counts towards. Fixes UX P0-5 (per-condition logging), P1 no date choice, visual P0-1 (labelled field, <code>role="dialog"</code>). Invalid input is flagged inline; the sheet never closes on error. Per-condition +1 stays as a fast path.</div>
+</div>
+
+<!-- ===== 3. GOAL DETAIL ===== -->
+<div class="frame">
+<div class="phone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="ic"><svg class="i s"><use href="#signal"/></svg><svg class="i s"><use href="#wifi"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/></svg></span></div>
+  <div class="scr">
+    <div class="top"><span class="iconbtn"><svg class="i"><use href="#back"/></svg></span><span class="btn tonal sm"><svg class="i s"><use href="#edit"/></svg>Edit</span></div>
+
+    <div class="gh" style="margin:4px 2px 0">
+      <span class="badge lg" style="background:var(--acct-csob)">Č</span>
+      <div class="mid"><div class="t-title2">ČSOB Plus Konto bonus</div><div class="t-cap">500 Kč for each month you qualify · 6 months</div></div>
+    </div>
+
+    <div class="card" style="padding:14px 16px;margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="t-cap">This month</div><div class="reward" style="font-size:26px">500 Kč</div></div><span class="chip track"><svg class="i xs"><use href="#trend"/></svg>On track</span></div>
+      <div class="run">
+        <div><i class="ok"></i><small>Nov ✓</small></div><div><i class="now"></i><small class="cur">Dec</small></div><div><i></i><small>Jan</small></div><div><i></i><small>Feb</small></div><div><i></i><small>Mar</small></div><div><i></i><small>Apr</small></div>
+      </div>
+      <div class="kv" style="margin-top:6px"><span class="muted">Earned so far</span><b style="color:var(--ok-fg)">500 Kč</b></div>
+      <div class="kv"><span class="muted">Still possible</span><b>2 500 Kč</b></div>
+    </div>
+
+    <div class="sec" style="margin-top:16px">Conditions · all must be met</div>
+    <div class="card goal" style="padding-top:2px">
+      <div class="cond" style="border-top:none">
+        <div>
+          <div class="lr"><span class="k"><svg class="i s"><use href="#card"/></svg>5 card payments · ČSOB Visa</span><span class="v">2 / 5</span></div>
+          <div class="dots"><b class="f"></b><b class="f"></b><b></b><b></b><b></b><span class="pace" style="left:19.5px"></span></div>
+        </div>
+        <span class="quick">+1</span>
+      </div>
+      <div class="cond met"><div class="lr"><span class="k"><svg class="i s"><use href="#incoming"/></svg>Receive 15 000 Kč · ČSOB</span><span class="v">✓ 15 000 Kč</span></div></div>
+    </div>
+
+    <div class="sec">Logged in December <span>3</span></div>
+    <div class="card list" style="border-radius:16px">
+      <div class="li"><div class="tx"><b>Card payment · 1 290 Kč</b><small>Mon 7 Dec</small></div><svg class="i muted"><use href="#trash"/></svg></div>
+      <div class="li"><div class="tx"><b>Card payment · 340 Kč</b><small>Thu 3 Dec</small></div><svg class="i muted"><use href="#trash"/></svg></div>
+      <div class="li"><div class="tx"><b>Incoming · 15 000 Kč</b><small>Tue 1 Dec · salary</small></div><svg class="i muted"><use href="#trash"/></svg></div>
+    </div>
+
+    <div class="card" style="padding:12px 14px;margin-top:12px;display:flex;gap:12px;align-items:center">
+      <svg class="i" style="color:var(--ok-fg)"><use href="#shield"/></svg>
+      <div style="flex:1"><div style="font-weight:600;font-size:14.5px">From offer · terms checked 7 Dec</div><div class="t-cap">Confirmed by the bank · payout by the 15th</div></div>
+      <svg class="i muted"><use href="#chev-r"/></svg>
+    </div>
+  </div>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><span class="num">3</span>Goal detail — tap any card</b>
+Fixes "can't open a goal from Month" (UX P1). Reward and run progress first ("Earned 500 Kč · still possible 2 500 Kč"), conditions with pace, this month's entries (with amounts, undoable), and a link back to the source offer's terms (UX P0-2). <b>Edit</b> opens the existing editor, reordered conditions-first; saving a change that would drop entries asks "Delete 7 logged payments?" and "Apply from December on / also past months" (UX P0-3, P1 history rewrite).</div>
+</div>
+
+<!-- ===== 7. DARK ===== -->
+<div class="frame">
+<div class="phone dark">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="ic"><svg class="i s"><use href="#signal"/></svg><svg class="i s"><use href="#wifi"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/></svg></span></div>
+  <div class="scr">
+    <div class="top">
+      <div><div class="t-title1">December</div><div class="sub">5 days left · 2 bonuses still open</div></div>
+      <div style="display:flex;gap:8px"><span class="monthsw"><svg class="i s"><use href="#chev-l"/></svg><svg class="i s"><use href="#cal"/></svg><svg class="i s"><use href="#chev-r"/></svg></span><span class="iconbtn"><svg class="i"><use href="#gear"/></svg></span></div>
+    </div>
+    <div class="hero">
+      <div class="row2">
+        <div><div class="lbl">At stake this month</div><div class="t-display">319 Kč</div></div>
+        <div class="sec-val"><div class="lbl">Secured</div><div class="v num">1 839 Kč</div></div>
+      </div>
+      <div class="stack"><i style="width:85%;background:var(--hero-ok)"></i><i style="width:7%;background:#ff8a80"></i><i style="width:8%;background:var(--hero-warn)"></i></div>
+      <div class="keys"><span><i class="dotk" style="background:#ff8a80"></i>At risk <b>149 Kč</b></span><span><i class="dotk" style="background:var(--hero-warn)"></i>Needs attention <b>170 Kč</b></span></div>
+    </div>
+
+    <div class="sec">At risk <span>1</span></div>
+    <div class="card goal risk">
+      <div class="gh">
+        <span class="badge" style="background:var(--acct-rb)">RB</span>
+        <div class="mid"><div class="reward">149 Kč<small>fee waived</small></div><div class="gtitle">Raiffeisenbank active account</div></div>
+        <span class="chip risk"><svg class="i xs"><use href="#alert"/></svg>At risk</span>
+      </div>
+      <div class="cond">
+        <div>
+          <div class="lr"><span class="k"><svg class="i s"><use href="#card"/></svg>10 card payments</span><span class="v">6 / 10</span></div>
+          <div class="dots risk"><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b class="f"></b><b></b><b></b><b></b><b></b><span class="pace" style="left:211.5px"></span></div>
+          <div class="hint risk"><span><b>4 payments in 5 days</b> · ends 31 Dec</span></div>
+        </div>
+        <span class="quick">+1</span>
+      </div>
+    </div>
+
+    <div class="sec">Needs attention <span>1</span></div>
+    <div class="card goal attn">
+      <div class="gh">
+        <span class="badge" style="background:var(--acct-air)">A</span>
+        <div class="mid"><div class="reward">≈ 170 Kč</div><div class="gtitle">Air Bank savings rate · interest</div></div>
+        <span class="chip attn"><svg class="i xs"><use href="#clock"/></svg>Needs attention</span>
+      </div>
+      <div class="cond">
+        <div>
+          <div class="lr"><span class="k"><svg class="i s"><use href="#balance"/></svg>Balance ≥ 50 000 Kč</span></div>
+          <div class="bar empty"></div>
+          <div class="hint attn"><span><b>Not checked</b> · log it before 31 Dec</span></div>
+        </div>
+        <span class="quick wide">Set<br>balance</span>
+      </div>
+    </div>
+
+    
+    <div class="card donebar" style="margin-top:4px">
+      <span class="okdot"><svg class="i s"><use href="#check"/></svg></span>
+      <div class="t">3 goals met<small>Revolut · ČSOB × 2</small></div>
+      <span class="amt num">1 839 Kč</span>
+    </div>
+  </div>
+  <div class="tabbar"><div class="tab on"><span class="pill"><svg class="i l"><use href="#now"/></svg></span>Now</div><div class="tab"><span class="pill"><svg class="i l"><use href="#gift"/></svg></span>Offers</div><div class="tab"><span class="pill"><svg class="i l"><use href="#coins"/></svg></span>Rewards</div></div>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><span class="num">7</span>Dark mode · 27 Dec, end-of-month</b>
+Same layout, dark token set (surface steps, no shadows, lighter brand with dark on-brand text). The old 5-day "behind" banner is gone: state is continuous. "At risk" = behind pace with ≤ 5 days left (or the run can no longer pay); "Needs attention" = behind pace with time to recover, or a balance not yet checked near the end. Done row now holds most of the money: the month reads as a win.</div>
+</div>
+</div>
+
+<!-- ================= ROW 2 ================= -->
+<div class="row">
+
+<!-- ===== 4. OFFERS ===== -->
+<div class="frame">
+<div class="phone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="ic"><svg class="i s"><use href="#signal"/></svg><svg class="i s"><use href="#wifi"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/></svg></span></div>
+  <div class="scr">
+    <div class="top"><div><div class="t-title1">Offers</div><div class="sub">37 current · updated 7 Dec · no affiliate links</div></div><span class="iconbtn"><svg class="i"><use href="#gear"/></svg></span></div>
+    <div class="search"><svg class="i"><use href="#search"/></svg>Search banks or offers</div>
+    <div class="filters">
+      <span class="pick on"><svg class="i s"><use href="#check"/></svg>Can get</span>
+      <span class="pick">Ending soon · 12</span>
+      <span class="pick">Accounts</span>
+      <span class="pick">Savings</span>
+      <span class="pick"><svg class="i s" style="margin-left:-4px"><use href="#sort"/></svg>Value</span>
+    </div>
+    <div class="newrow"><svg class="i s"><use href="#sparkle"/></svg>5 new · 2 changed since you last looked<svg class="i s"><use href="#chev-r"/></svg></div>
+
+    <div class="card offer">
+      <div class="oh"><span class="badge lg" style="background:var(--acct-uc)">UC</span>
+        <div style="flex:1"><div class="bank">UniCredit Bank · Current account</div><div class="val">4 000 Kč <small>up to</small></div><div class="ttl">400 Kč for every month with 10 card payments</div></div></div>
+      <div class="effort"><svg class="i s muted"><use href="#card"/></svg><span><b>10 payments a month</b> · 10 months · ≈ 40 Kč per payment</span></div>
+      <div class="of"><span class="deadline"><svg class="i xs"><use href="#clock"/></svg>Sign up by 31 Dec</span><span class="chip neu plain">From comparison sites</span></div>
+    </div>
+
+    <div class="card offer">
+      <div class="oh"><span class="badge lg" style="background:var(--acct-new)">MO</span>
+        <div style="flex:1"><div class="bank">MONETA Money Bank · Current account</div><div class="val">3 000 Kč <small>up to</small></div><div class="ttl">5 % back on card payments for 6 months</div></div></div>
+      <div class="effort"><svg class="i s muted"><use href="#card"/></svg><span><b>Spend 10 000 Kč a month</b> · 6 months · 500 Kč a month</span></div>
+      <div class="of"><span class="t-cap">No end date announced</span><span class="chip neu plain">From comparison sites</span></div>
+    </div>
+
+    <div class="card offer">
+      <div class="oh"><span class="badge lg" style="background:var(--acct-csob)">Č</span>
+        <div style="flex:1"><div class="bank">ČSOB · Plus Konto</div><div class="val">3 000 Kč <small>up to</small></div><div class="ttl">3 × 500 Kč, then 10 % cashback for 3 months</div></div></div>
+      <div class="of"><span class="chip ok"><svg class="i xs"><use href="#check"/></svg>Tracking · 500 Kč earned</span><span class="chip ok plain" style="background:transparent;padding:0"><svg class="i xs"><use href="#shield"/></svg>Confirmed by the bank</span></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="tab"><span class="pill"><svg class="i l"><use href="#now"/></svg></span>Now</div><div class="tab on"><span class="pill"><svg class="i l"><use href="#gift"/></svg></span>Offers</div><div class="tab"><span class="pill"><svg class="i l"><use href="#coins"/></svg></span>Rewards</div></div>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><span class="num">4</span>Offers — list first</b>
+First offer card now at ~300 px instead of ~1 030 px (UX P1). The changelog collapses to one "since you last looked" row; stat tiles become real filter chips. <b>Can get</b> hides new-client offers for banks you already hold (from your accounts). An <b>effort line</b> ("10 payments a month · ≈ 40 Kč per payment") makes unlike rewards comparable. Offers you track show <b>Tracking</b> instead of a second "Add" (UX P0-2).</div>
+</div>
+
+<!-- ===== 5. OFFER → GOAL ===== -->
+<div class="frame">
+<div class="phone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="ic"><svg class="i s"><use href="#signal"/></svg><svg class="i s"><use href="#wifi"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/></svg></span></div>
+  <div class="scr">
+    <div class="top"><span class="iconbtn"><svg class="i"><use href="#back"/></svg></span></div>
+    <div class="gh"><span class="badge lg" style="background:var(--acct-uc)">UC</span><div class="mid"><div class="t-cap">UniCredit Bank</div><div class="t-title2">Up to 4 000 Kč</div></div></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet" style="top:96px">
+    <div class="grab"></div>
+    <div class="sh"><div><div class="t-title2">Track this offer</div><div class="t-cap">UniCredit · up to 4 000 Kč</div></div><span class="iconbtn ghost"><svg class="i"><use href="#x"/></svg></span></div>
+
+    <div class="flabel" style="margin-top:0">Have you opened the account?</div>
+    <div class="list">
+      <div class="li"><span class="radio"></span><div class="tx"><b>Not yet</b><small>Add "Sign up by 31 Dec" as a to-do</small></div></div>
+      <div class="li on"><span class="radio on"></span><div class="tx"><b>Yes, on</b></div><span class="pick txt" style="height:36px;border-radius:10px"><svg class="i s"><use href="#cal"/></svg>&nbsp;2 Dec 2026</span></div>
+    </div>
+
+    <div class="flabel">Which card counts?</div>
+    <div class="list">
+      <div class="li on"><span class="radio on"></span><span class="badge sm" style="background:var(--acct-uc)">UC</span><div class="tx"><b>New: UniCredit debit card</b><small>Created for you · CZK · rename later</small></div></div>
+      <div class="li"><span class="radio"></span><span class="badge sm" style="background:var(--acct-csob)">Č</span><div class="tx"><b>ČSOB Visa</b></div></div>
+    </div>
+
+    <div class="flabel">What you'll track</div>
+    <div class="card" style="padding:12px 14px;background:var(--surface-2)">
+      <div class="kv"><span>Each month, Dec – Sep 2027</span><b>10 card payments</b></div>
+      <div class="kv"><span>Reward per month met</span><b>400 Kč</b></div>
+      <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span style="font-weight:600">Up to</span><b style="font-size:16px">4 000 Kč</b></div>
+    </div>
+
+    <div class="btn primary" style="margin-top:16px">Start tracking</div>
+    <div class="t-cap" style="text-align:center;margin-top:10px">Everything can be edited later in the goal.</div>
+  </div>
+  <div class="homebar" style="z-index:9"></div>
+</div>
+<div class="cap"><b><span class="num">5</span>Offer → goal — a 3-question sheet</b>
+Replaces "Add as a goal" → full editor. Fixes UX P0-1: no accounts is no longer a dead end — the sheet proposes a <b>new card prefilled with the offer's bank</b>. Asks the sign-up date instead of assuming today; "Not yet" tracks the sign-up deadline. Reward is stored as numbers (<code>400 Kč × 10</code>). On save: toast "Tracking UniCredit · Undo", land on the new goal; the offer shows <b>Tracking</b>.</div>
+</div>
+
+<!-- ===== 6. REWARDS ===== -->
+<div class="frame">
+<div class="phone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="ic"><svg class="i s"><use href="#signal"/></svg><svg class="i s"><use href="#wifi"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/></svg></span></div>
+  <div class="scr">
+    <div class="top"><div class="t-title1">Rewards</div><div style="display:flex;gap:8px"><span class="monthsw" style="padding:0 14px">2026<svg class="i s"><use href="#chev-d"/></svg></span><span class="iconbtn"><svg class="i"><use href="#gear"/></svg></span></div></div>
+
+    <div class="card" style="padding:16px">
+      <div class="t-cap">Earned in 2026</div>
+      <div class="t-display" style="color:var(--ok-fg)">4 287 Kč</div>
+      <div style="display:flex;gap:18px;margin-top:10px;font-size:13.5px">
+        <span><span class="muted">Waiting for payout</span><br><b class="num">599 Kč</b></span>
+        <span><span class="muted">Missed</span><br><b class="num">298 Kč</b></span>
+        <span><span class="muted">Months met</span><br><b class="num">19 of 23</b></span>
+      </div>
+    </div>
+
+    <div class="sec">Did it arrive?</div>
+    <div class="card payout">
+      <div class="pr"><span class="badge" style="background:var(--acct-csob)">Č</span><div style="flex:1"><div style="font-weight:600;font-size:15px">ČSOB Plus Konto · November</div><div class="t-cap">Expected by 15 Dec</div></div><span class="reward" style="font-size:18px">500 Kč</span></div>
+      <div class="acts"><span class="btn tonal"><svg class="i s"><use href="#check"/></svg>Arrived</span><span class="btn secondary">Not yet</span></div>
+    </div>
+
+    <div class="sec">By goal <span>Jul – Dec</span></div>
+    <div class="card ledger">
+      <div class="lrow hd"><span>Goal</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span><span style="text-align:right">Earned</span></div>
+      <div class="lrow"><span class="gname"><i class="dotk" style="background:var(--acct-csob)"></i><span>ČSOB fee</span></span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell part">4/5</span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="amt">495 Kč</span></div>
+      <div class="lrow"><span class="gname"><i class="dotk" style="background:var(--acct-air)"></i><span>Air Bank</span></span><span class="cell na">–</span><span class="cell na">–</span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell unk">?</span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell now">·</span><span class="amt">340 Kč</span></div>
+      <div class="lrow"><span class="gname"><i class="dotk" style="background:var(--acct-rb)"></i><span>RB fee</span></span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell miss"><svg class="i xs"><use href="#x"/></svg></span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell met"><svg class="i xs"><use href="#check"/></svg></span><span class="cell now">·</span><span class="amt">596 Kč</span></div>
+    </div>
+    <div class="t-cap" style="margin:8px 4px 0;display:flex;gap:12px;flex-wrap:wrap"><span>✓ met</span><span>4/5 near miss</span><span>? not logged — tap to fill in</span></div>
+  </div>
+  <div class="tabbar"><div class="tab"><span class="pill"><svg class="i l"><use href="#now"/></svg></span>Now</div><div class="tab"><span class="pill"><svg class="i l"><use href="#gift"/></svg></span>Offers</div><div class="tab on"><span class="pill"><svg class="i l"><use href="#coins"/></svg></span>Rewards</div></div>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><span class="num">6</span>Rewards — history with money</b>
+Replaces History. "Earned in 2026" is the retention hook (UX P1 no money view). Payout check closes the loop: met → expected → arrived. Grid separates <b>not logged (?)</b> from <b>missed (✕, neutral grey, not red)</b> — UX P0-4 — and shows near misses (4/5). Cells are 26 px with SVG icons and sr-only words (visual P1-2); the whole row is a 44 px target that opens the goal.</div>
+</div>
+
+<!-- ===== 8. EMPTY / FIRST RUN ===== -->
+<div class="frame">
+<div class="phone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="ic"><svg class="i s"><use href="#signal"/></svg><svg class="i s"><use href="#wifi"/></svg><svg width="26" height="13" viewBox="0 0 26 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/></svg></span></div>
+  <div class="scr">
+    <div class="top"><div class="t-title1">Bonus Board</div><span class="iconbtn"><svg class="i"><use href="#gear"/></svg></span></div>
+
+    <div class="hero" style="padding:18px 18px">
+      <div class="lbl">At stake this month</div>
+      <div class="t-display" style="opacity:.5">0 Kč</div>
+      <div style="font-size:15px;line-height:1.45;margin-top:10px;color:var(--hero-ink)">Track the conditions your bank sets — payments, salary, balance — and see the money they're worth.</div>
+    </div>
+
+    <div class="sec">Start with an offer <span style="color:var(--brand-ink);font-weight:600">See all 37 ›</span></div>
+    <div class="card" style="padding:4px 0">
+      <div class="li"><span class="badge" style="background:var(--acct-csob)">Č</span><div class="tx"><b>ČSOB Plus Konto</b><small>5 payments + 15 000 Kč in · 6 months</small></div><span class="rt">3 000 Kč</span></div>
+      <div class="li"><span class="badge" style="background:var(--acct-uc)">UC</span><div class="tx"><b>UniCredit account</b><small>10 payments a month · 10 months</small></div><span class="rt">4 000 Kč</span></div>
+    </div>
+
+    <div class="sec">…or a benefit you already have</div>
+    <div class="picks">
+      <span class="pick txt">N card payments a month</span>
+      <span class="pick txt">Salary ≥ X</span>
+      <span class="pick txt">Balance ≥ X</span>
+      <span class="pick txt"><svg class="i s"><use href="#plus"/></svg>&nbsp;From scratch</span>
+    </div>
+
+    <div class="banner info" style="margin-top:14px"><svg class="i" style="margin-top:1px"><use href="#lock"/></svg><span><b>Stays on this phone</b>No sign-in, no bank access. Back up from Settings any time.</span></div>
+  </div>
+  <div class="tabbar"><div class="tab on"><span class="pill"><svg class="i l"><use href="#now"/></svg></span>Now</div><div class="tab"><span class="pill"><svg class="i l"><use href="#gift"/></svg></span>Offers</div><div class="tab"><span class="pill"><svg class="i l"><use href="#coins"/></svg></span>Rewards</div></div>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><span class="num">8</span>First run — empty Now</b>
+The hero shows its shape at 0 Kč so the promise is legible. Offers become the primary entry point (UX §4) and can't dead-end any more (frame 5). Templates for standing benefits (P21) cover users who already have accounts. No "add an account first" step: cards are created inline when a goal needs one. Privacy and backup are stated up front (UX §4, data-loss risk).</div>
+</div>
+</div>
+
+<!-- ================= TOKENS STRIP ================= -->
+<div class="legend">
+  <h3>Core tokens (light / dark)</h3>
+  <span class="sw"><i style="background:#1d4ed8"></i>brand #1d4ed8 / #93b4ff</span>
+  <span class="sw"><i style="background:#111318"></i>ink #111318 / #f2f3f5</span>
+  <span class="sw"><i style="background:#5b616e"></i>muted #5b616e (6.2:1)</span>
+  <span class="sw"><i style="background:#8a909c"></i>control-border #8a909c (3.2:1)</span>
+  <span class="sw"><i style="background:#1f9d63"></i>ok — Met / earned</span>
+  <span class="sw"><i style="background:#1d4ed8;border-radius:50%"></i>info — On track</span>
+  <span class="sw"><i style="background:#c2620a"></i>warn — Needs attention</span>
+  <span class="sw"><i style="background:#d92d20"></i>risk — At risk</span>
+  <span class="sw"><i style="background:#eceef2"></i>neutral — Not logged / missed</span>
+  <span class="sw" style="margin-left:auto"><i style="background:#0e7490"></i><i style="background:#4d7c0f"></i><i style="background:#9333ea"></i><i style="background:#475467"></i><i style="background:#be185d"></i><i style="background:#4f46e5"></i>account palette — never a status hue</span>
+</div>
+
+</body>
+</html>

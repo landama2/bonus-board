@@ -1,0 +1,349 @@
+{
+ "light": {
+  "month": [],
+  "history": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "n": 3,
+    "ex": [
+     "td[title=\"October 2026: not active\"] > span[aria-label=\"not active\"] :: ",
+     "tr:nth-child(2) > .none[title=\"September 2026: not active\"] > span[aria-label=\"not active\"] :: ",
+     "tr:nth-child(3) > .none[title=\"September 2026: not active\"] > span[aria-label=\"not active\"] :: "
+    ]
+   }
+  ],
+  "goals": [],
+  "offers": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 9,
+    "ex": [
+     ".offer:nth-child(8) > .bank-badge[aria-hidden=\"true\"] :: Element has insufficient color contrast of 4.35 (foreground color: #ffffff, background color: #0f8a5f, font size: 11.3pt (15px), font weight: bold). Expected co",
+     ".offer:nth-child(14) > .bank-badge[aria-hidden=\"true\"] :: Element has insufficient color contrast of 4.35 (foreground color: #ffffff, background color: #0f8a5f, font size: 11.3pt (15px), font weight: bold). Expected co",
+     ".offer:nth-child(15) > .bank-badge[aria-hidden=\"true\"] :: Element has insufficient color contrast of 4.35 (foreground color: #ffffff, background color: #0f8a5f, font size: 11.3pt (15px), font weight: bold). Expected co",
+     ".offer:nth-child(21) > .bank-badge[aria-hidden=\"true\"] :: Element has insufficient color contrast of 4.35 (foreground color: #ffffff, background color: #0f8a5f, font size: 11.3pt (15px), font weight: bold). Expected co"
+    ]
+   }
+  ],
+  "accounts": [],
+  "settings": [],
+  "goal/10": [],
+  "account/1": [],
+  "offer/csob-plus-konto-3000-2026": [],
+  "goal/new": []
+ },
+ "dark": {
+  "month": [],
+  "history": [
+   {
+    "id": "aria-prohibited-attr",
+    "impact": "serious",
+    "n": 3,
+    "ex": [
+     "td[title=\"October 2026: not active\"] > span[aria-label=\"not active\"] :: ",
+     "tr:nth-child(2) > .none[title=\"September 2026: not active\"] > span[aria-label=\"not active\"] :: ",
+     "tr:nth-child(3) > .none[title=\"September 2026: not active\"] > span[aria-label=\"not active\"] :: "
+    ]
+   }
+  ],
+  "goals": [],
+  "offers": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 9,
+    "ex": [
+     ".offer:nth-child(8) > .bank-badge[aria-hidden=\"true\"] :: Element has insufficient color contrast of 4.35 (foreground color: #ffffff, background color: #0f8a5f, font size: 11.3pt (15px), font weight: bold). Expected co",
+     ".offer:nth-child(14) > .bank-badge[aria-hidden=\"true\"] :: Element has insufficient color contrast of 4.35 (foreground color: #ffffff, background color: #0f8a5f, font size: 11.3pt (15px), font weight: bold). Expected co",
+     ".offer:nth-child(15) > .bank-badge[aria-hidden=\"true\"] :: Element has insufficient color contrast of 4.35 (foreground color: #ffffff, background color: #0f8a5f, font size: 11.3pt (15px), font weight: bold). Expected co",
+     ".offer:nth-child(21) > .bank-badge[aria-hidden=\"true\"] :: Element has insufficient color contrast of 4.35 (foreground color: #ffffff, background color: #0f8a5f, font size: 11.3pt (15px), font weight: bold). Expected co"
+    ]
+   }
+  ],
+  "accounts": [],
+  "settings": [],
+  "goal/10": [],
+  "account/1": [],
+  "offer/csob-plus-konto-3000-2026": [],
+  "goal/new": []
+ },
+ "overflow320": 320,
+ "overflow768": 768,
+ "overflow1280": 1280,
+ "zoomOverflow": 195,
+ "tabOrder": [
+  "Previous month @y23 h36 w36",
+  "Next month @y23 h36 w36",
+  "Settings @y20 h44 w44",
+  "5 payments with ČSOB Visa2 / 5 @y181 h48 w254",
+  "Log a payment with ČSOB Visa @y182 h44 w64",
+  "Receive 15 000 Kč to ČSOB Visa15 000 Kč  @y257 h48 w254",
+  "Add an amount for ČSOB Visa @y259 h44 w64",
+  "Spend 200 € with Revolut120 € / 200 € @y419 h48 w254",
+  "Add an amount for Revolut @y421 h44 w64",
+  "Balance at least 50 000 Kč on Air Bank a @y606 h67 w254",
+  "Log the balance of Air Bank account @y617 h44 w64",
+  "Pay statement @y803 h28 w28",
+  "Pay statement @y803 h28 w274",
+  "Add a goal @y616 h48 w358",
+  "Month @y769 h55 w73",
+  "History @y769 h55 w73",
+  "Goals @y769 h55 w73",
+  "Offers @y769 h55 w73",
+  "Accounts @y769 h55 w73",
+  "December 20260 of 4 goals met · 24 days  @y-256 h1100 w390",
+  "Previous month @y23 h36 w36",
+  "Next month @y23 h36 w36"
+ ],
+ "small": {
+  "month": [
+   {
+    "t": "Previous month",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Next month",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Pay statement",
+    "w": 28,
+    "h": 28
+   },
+   {
+    "t": "Pay statement",
+    "w": 274,
+    "h": 28
+   }
+  ],
+  "history": [
+   {
+    "t": "Dec26",
+    "w": 23,
+    "h": 31
+   },
+   {
+    "t": "Nov",
+    "w": 23,
+    "h": 17
+   },
+   {
+    "t": "Oct",
+    "w": 20,
+    "h": 17
+   },
+   {
+    "t": "Sept",
+    "w": 27,
+    "h": 17
+   }
+  ],
+  "goals": [
+   {
+    "t": "Move ČSOB: free account fee up",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Move ČSOB: free account fee do",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Move Revolut welcome bonus up",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Move Revolut welcome bonus dow",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Move Air Bank savings rate up",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Move Air Bank savings rate dow",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Move Pay credit card in full u",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Move Pay credit card in full d",
+    "w": 36,
+    "h": 36
+   }
+  ],
+  "offers": [
+   {
+    "t": "All 37",
+    "w": 61,
+    "h": 40
+   },
+   {
+    "t": "Accounts",
+    "w": 85,
+    "h": 40
+   },
+   {
+    "t": "Savings",
+    "w": 75,
+    "h": 40
+   },
+   {
+    "t": "Building savings",
+    "w": 127,
+    "h": 40
+   },
+   {
+    "t": "Investing",
+    "w": 83,
+    "h": 40
+   },
+   {
+    "t": "Ended",
+    "w": 65,
+    "h": 40
+   }
+  ],
+  "accounts": [],
+  "settings": [
+   {
+    "t": "INPUT",
+    "w": 1,
+    "h": 1
+   }
+  ],
+  "goal/10": [
+   {
+    "t": "INPUT",
+    "w": 20,
+    "h": 20
+   },
+   {
+    "t": "Remove condition 1",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Payments",
+    "w": 88,
+    "h": 40
+   },
+   {
+    "t": "Spend",
+    "w": 66,
+    "h": 40
+   },
+   {
+    "t": "Deposit",
+    "w": 74,
+    "h": 40
+   },
+   {
+    "t": "Balance",
+    "w": 76,
+    "h": 40
+   },
+   {
+    "t": "Checkbox",
+    "w": 89,
+    "h": 40
+   },
+   {
+    "t": "Remove condition 2",
+    "w": 36,
+    "h": 36
+   },
+   {
+    "t": "Payments",
+    "w": 87,
+    "h": 40
+   },
+   {
+    "t": "Spend",
+    "w": 66,
+    "h": 40
+   },
+   {
+    "t": "Deposit",
+    "w": 74,
+    "h": 40
+   },
+   {
+    "t": "Balance",
+    "w": 76,
+    "h": 40
+   }
+  ],
+  "account/1": [
+   {
+    "t": "Remove Czech Koruna",
+    "w": 53,
+    "h": 40
+   }
+  ],
+  "offer/csob-plus-konto-3000-2026": [
+   {
+    "t": "csob.cz · the bank",
+    "w": 121,
+    "h": 20
+   },
+   {
+    "t": "top.cz · comparison site",
+    "w": 158,
+    "h": 20
+   },
+   {
+    "t": "banky.cz · comparison site",
+    "w": 177,
+    "h": 20
+   }
+  ],
+  "goal/new": [
+   {
+    "t": "INPUT",
+    "w": 20,
+    "h": 20
+   },
+   {
+    "t": "Payments",
+    "w": 88,
+    "h": 40
+   },
+   {
+    "t": "Spend",
+    "w": 66,
+    "h": 40
+   },
+   {
+    "t": "Deposit",
+    "w": 74,
+    "h": 40
+   },
+   {
+    "t": "Balance",
+    "w": 76,
+    "h": 40
+   },
+   {
+    "t": "Checkbox",
+    "w": 89,
+    "h": 40
+   }
+  ]
+ },
+ "css": [
+  ".bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.25s; }"
+ ]
+}

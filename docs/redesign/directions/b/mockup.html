@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bonus Board · Direction B · Wallet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ============ Tokens (light) ============ */
+:root{
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#f8f9fb; --sunken:#eceef2;
+  --ink:#111318; --ink-2:#3b414c; --muted:#5b616e;
+  --line:#e3e5ea; --control:#8a909c; --track:#dfe2e8;
+  --brand:#1d4ed8; --brand-ink:#ffffff; --brand-soft:#eef3ff; --brand-soft-ink:#1a3f9e;
+  --ok-fg:#1e5e40; --ok-bg:#e7f5ee; --ok-fill:#1f9d63;
+  --warn-fg:#8a3c00; --warn-bg:#fff1e0; --warn-fill:#c2650a;
+  --bad-fg:#b42318; --bad-bg:#fdecea; --bad-fill:#d92d20;
+  --info-fg:#1a3f9e; --info-bg:#e8eefc; --info-fill:#1d4ed8;
+  --neu-fg:#3b414c; --neu-bg:#eceef2;
+  --e1:0 1px 2px rgba(17,19,24,.06),0 2px 8px rgba(17,19,24,.06);
+  --e2:0 6px 20px rgba(17,19,24,.14);
+  --e3:0 -8px 32px rgba(17,19,24,.22);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+  /* account (bank) tones: identity only, never status */
+  --csob:#13315c; --air:#0b5d5b; --rev:#23262d; --rb:#3b3a33; --cs:#1b4a8f; --mon:#5b2a86; --mb:#8a1450; --uc:#7a2335; --fio:#0e5b8a; --kb:#2a2d34;
+}
+.dark{
+  --bg:#0f1115; --surface:#181b21; --surface-2:#1d2128; --sunken:#262a33;
+  --ink:#eef0f4; --ink-2:#c9ced8; --muted:#a3a9b5;
+  --line:#2a2f38; --control:#6f7683; --track:#2c313b;
+  --brand:#93b4ff; --brand-ink:#0f1115; --brand-soft:#1a2440; --brand-soft-ink:#a9c1ff;
+  --ok-fg:#7ddcaa; --ok-bg:#15291f; --ok-fill:#4cc48a;
+  --warn-fg:#ffb870; --warn-bg:#2e2010; --warn-fill:#f0973a;
+  --bad-fg:#ff9a8f; --bad-bg:#33181a; --bad-fill:#ff7a6e;
+  --info-fg:#a9c1ff; --info-bg:#1a2440; --info-fill:#93b4ff;
+  --neu-fg:#c9ced8; --neu-bg:#262a33;
+  --e1:none; --e2:0 6px 20px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--font);background:#dfe3ea;color:#111318;-webkit-font-smoothing:antialiased;padding:56px 64px 72px}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:16px;height:16px}
+svg.i.xs{width:14px;height:14px;stroke-width:2.4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============ Page chrome ============ */
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;max-width:2240px}
+.page-head h1{font-size:40px;letter-spacing:-.02em;font-weight:800}
+.page-head h1 span{color:#1d4ed8}
+.page-head p{font-size:18px;color:#3b414c;margin-top:8px;max-width:1100px;line-height:1.45}
+.page-head .meta{font-size:14px;color:#5b616e;text-align:right;line-height:1.6}
+.row{display:flex;gap:48px;margin-bottom:56px;align-items:flex-start}
+.frame{width:390px;flex:none}
+.cap{margin-top:18px}
+.cap>b{display:block;font-size:17px;font-weight:700;color:#111318}
+.cap>b em{font-style:normal;color:#1d4ed8;margin-right:6px}
+.cap p{font-size:14px;line-height:1.45;color:#3b414c;margin-top:6px}
+.cap .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cap .tags span{font-size:12px;font-weight:600;background:#fff;border:1px solid #c9ced8;color:#3b414c;border-radius:999px;padding:2px 8px}
+
+/* ============ Phone ============ */
+.phone{position:relative;width:390px;height:844px;border-radius:44px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 0 0 10px #15171c,0 30px 60px rgba(17,19,24,.28);font-size:1rem}
+.statusbar{height:47px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-size:15px;font-weight:600}
+.statusbar .sig{display:flex;gap:6px;align-items:center}
+.statusbar .bat{width:25px;height:12px;border:1.5px solid currentColor;border-radius:4px;position:relative;opacity:.9}
+.statusbar .bat:after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1.5px}
+.scr{position:absolute;top:47px;left:0;right:0;bottom:0;overflow:hidden}
+.pad{padding:0 16px}
+
+/* tab bar */
+.tabbar{position:absolute;z-index:5;left:0;right:0;bottom:0;height:88px;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 96px 1fr 1fr;align-items:start;padding-top:8px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted);height:48px;justify-content:center}
+.tab.on{color:var(--brand)}
+.tab.on svg{stroke-width:2.3}
+.logbtn{justify-self:center;margin-top:-22px;width:76px;height:60px;border-radius:20px;background:var(--brand);color:var(--brand-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700;box-shadow:0 6px 16px rgba(29,78,216,.35),0 0 0 5px var(--surface)}
+.dark .logbtn{box-shadow:0 0 0 5px var(--surface)}
+.logbtn svg{width:24px;height:24px;stroke-width:2.5}
+.homebar{position:absolute;z-index:6;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.85}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 10px}
+.top h1{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.top .sub{font-size:.875rem;color:var(--muted);font-weight:500;margin-top:2px}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--e1);color:var(--ink-2)}
+.dark .iconbtn{border:1px solid var(--line)}
+.back{display:flex;align-items:center;gap:2px;color:var(--brand);font-weight:600;font-size:1rem;height:44px}
+
+/* overline + section */
+.ov{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+.sec a{font-size:.875rem;font-weight:600;color:var(--brand);text-decoration:none}
+
+/* hero */
+.hero{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--e1);padding:14px 16px 14px;margin:0 16px 12px}
+.dark .hero{border:1px solid var(--line)}
+.hero .amt{font-size:2rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.hero .amt small{font-size:1rem;font-weight:600;color:var(--muted);letter-spacing:0}
+.meter{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--track);margin:12px 0 10px;gap:2px}
+.meter i{display:block;height:100%}
+.legend{display:flex;gap:6px;flex-wrap:wrap}
+
+/* status chip: always icon + word */
+.st{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px 0 7px;border-radius:999px;font-size:.8125rem;font-weight:650;white-space:nowrap;line-height:1}
+.st svg{width:14px;height:14px;stroke-width:2.4}
+.st.done{background:var(--ok-bg);color:var(--ok-fg)}
+.st.track{background:var(--info-bg);color:var(--info-fg)}
+.st.pace{background:var(--warn-bg);color:var(--warn-fg)}
+.st.risk,.st.miss{background:var(--bad-bg);color:var(--bad-fg)}
+.st.neu{background:var(--neu-bg);color:var(--neu-fg)}
+.st.unlog{background:transparent;color:var(--neu-fg);box-shadow:inset 0 0 0 1.5px var(--control)}
+.st.onface{background:#fff}
+.st.onface.done{color:#1e5e40}.st.onface.track{color:#1a3f9e}.st.onface.pace{color:#8a3c00}.st.onface.neu{color:#3b414c}
+.st.sm{height:22px;font-size:.75rem;padding:0 7px 0 5px}
+.st.sm svg{width:12px;height:12px}
+
+/* wallet tile */
+.tile{background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--e1);overflow:hidden;margin:0 16px 12px}
+.dark .tile{border:1px solid var(--line)}
+.face{position:relative;color:#fff;padding:12px 14px 12px;display:flex;align-items:center;gap:12px;min-height:66px;overflow:hidden}
+.face:before{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06)}
+.face:after{content:"";position:absolute;right:40px;bottom:-90px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.05)}
+.face>*{position:relative;z-index:1}
+.dark .face{box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
+.badge{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:800;font-size:.8125rem;letter-spacing:.01em;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.face .nm{font-size:1.0625rem;font-weight:700;line-height:1.2}
+.face .ds{font-size:.8125rem;color:rgba(255,255,255,.86);margin-top:2px}
+.face .grow{flex:1;min-width:0}
+.face.rb{border-left:6px solid #f2cf3a}
+.chip-ic{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#e8d9a8,#b99c4f);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.body{padding:4px 14px 6px}
+.need{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.need:last-child{border-bottom:0}
+.need .ic{width:28px;height:28px;border-radius:8px;background:var(--sunken);display:grid;place-items:center;color:var(--ink-2)}
+.need .t{font-size:.9375rem;font-weight:600;line-height:1.25}
+.need .s{font-size:.8125rem;color:var(--muted);margin-top:2px;line-height:1.3}
+.tfoot{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:var(--surface-2);border-top:1px solid var(--line);font-size:.8125rem;color:var(--ink-2);font-weight:500}
+.tfoot b{color:var(--ink);font-weight:700}
+.mini{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--e1);margin:0 16px 8px}
+.dark .mini{border:1px solid var(--line)}
+.mini .sw{width:40px;height:28px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:.6875rem;font-weight:800;flex:none}
+.mini .nm{font-weight:650;font-size:.9375rem}
+.mini .ds{font-size:.8125rem;color:var(--muted)}
+
+/* dots for counts */
+.dots{display:flex;gap:5px;margin-top:6px}
+.dots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--control)}
+.dots i.f{background:var(--brand);box-shadow:none}
+.dots i.ok{background:var(--ok-fill);box-shadow:none}
+.dots i.new{background:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+/* progress bar with pace tick */
+.bar{position:relative;height:8px;border-radius:4px;background:var(--track);margin-top:7px}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--brand)}
+.bar>i.w{background:var(--warn-fill)}
+.bar>i.ok{background:var(--ok-fill)}
+.bar>b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
+.bar>b:after{content:attr(data-l);position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:.6875rem;font-weight:600;color:var(--muted);white-space:nowrap}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:var(--r-md);font-weight:700;font-size:1rem;width:100%}
+.btn.pri{background:var(--brand);color:var(--brand-ink)}
+.btn.out{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--control)}
+.btn.ton{background:var(--brand-soft);color:var(--brand-soft-ink)}
+.btn.md{height:44px;font-size:.9375rem}
+
+/* segmented */
+.seg{display:flex;background:var(--sunken);border-radius:var(--r-md);padding:3px;gap:3px}
+.seg span{flex:1;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;font-size:.875rem;font-weight:600;color:var(--ink-2)}
+.seg span.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(17,19,24,.14),inset 0 0 0 1.5px var(--brand)}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(10,12,18,.48)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;box-shadow:var(--e3);padding:8px 16px 34px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--control);margin:0 auto 10px;opacity:.6}
+.sheet h2{font-size:1.375rem;font-weight:800;letter-spacing:-.01em}
+.steps{display:flex;gap:6px;align-items:center;font-size:.8125rem;color:var(--muted);font-weight:600}
+.steps i{width:22px;height:4px;border-radius:2px;background:var(--track)}
+.steps i.on{background:var(--brand)}
+.lbl{font-size:.875rem;font-weight:650;color:var(--ink-2);margin:16px 0 8px;display:block}
+.opt{display:grid;grid-template-columns:52px 1fr 24px;gap:12px;align-items:center;padding:10px 12px;border-radius:var(--r-md);box-shadow:inset 0 0 0 1.5px var(--line);margin-bottom:8px;min-height:60px}
+.opt.on{box-shadow:inset 0 0 0 2px var(--brand);background:var(--brand-soft)}
+.opt .sw{width:52px;height:34px;border-radius:6px;color:#fff;font-size:.6875rem;font-weight:800;display:flex;align-items:flex-end;padding:0 0 4px 6px;position:relative}
+.opt .sw:after{content:"";position:absolute;right:6px;top:6px;width:12px;height:9px;border-radius:2px;background:linear-gradient(135deg,#e8d9a8,#b99c4f)}
+.opt .nm{font-weight:650;font-size:.9375rem}
+.opt .ds{font-size:.8125rem;color:var(--muted);margin-top:1px}
+.radio{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--control)}
+.radio.on{box-shadow:inset 0 0 0 7px var(--brand)}
+.field{display:flex;align-items:center;height:64px;border-radius:var(--r-md);box-shadow:inset 0 0 0 2px var(--brand);padding:0 16px;background:var(--surface);gap:8px}
+.field .v{font-size:2rem;font-weight:800;flex:1;letter-spacing:-.01em}
+.field .v:after{content:"";display:inline-block;width:2px;height:30px;background:var(--brand);vertical-align:-4px;margin-left:2px}
+.field .cur{font-size:1.125rem;font-weight:700;color:var(--muted);padding-left:12px;border-left:1.5px solid var(--line);height:32px;display:flex;align-items:center}
+.hint{font-size:.8125rem;color:var(--muted);margin-top:6px;line-height:1.35}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:.875rem;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--control);color:var(--ink-2);background:var(--surface)}
+.chip.on{background:var(--brand-soft);color:var(--brand-soft-ink);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.chip.sm{height:34px;padding:0 12px;font-size:.8125rem}
+.counts{border-radius:var(--r-md);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);padding:4px 12px}
+.counts .r{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.counts .r:last-child{border-bottom:0}
+.counts .ck{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ok-bg);color:var(--ok-fg)}
+.counts .ck.no{background:var(--neu-bg);color:var(--muted)}
+.counts .t{font-size:.9375rem;font-weight:600}
+.counts .s{font-size:.8125rem;color:var(--muted)}
+
+/* cards generic */
+.card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--e1);margin:0 16px 12px;overflow:hidden}
+.dark .card{border:1px solid var(--line)}
+.li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .t{font-size:.9375rem;font-weight:600;line-height:1.25}
+.li .s{font-size:.8125rem;color:var(--muted);margin-top:2px;line-height:1.3}
+.li .amt{font-weight:700;font-size:.9375rem;text-align:right}
+.li .amt small{display:block;font-size:.75rem;color:var(--muted);font-weight:500}
+.txic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sunken);color:var(--ink-2)}
+.txic.in{background:var(--ok-bg);color:var(--ok-fg)}
+
+/* big card face (detail) */
+.bigcard{margin:4px 16px 14px;border-radius:20px;color:#fff;padding:18px 18px 16px;height:196px;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(19,49,92,.35);display:flex;flex-direction:column}
+.bigcard:before{content:"";position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.07)}
+.bigcard:after{content:"";position:absolute;left:-60px;bottom:-140px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.05)}
+.bigcard>*{position:relative;z-index:1}
+
+/* offers */
+.search{display:flex;align-items:center;gap:8px;height:44px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--control);padding:0 12px;color:var(--muted);font-size:.9375rem;margin:0 16px 10px}
+.offer{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--e1);margin:0 16px 10px;padding:12px 14px}
+.offer .hd{display:flex;gap:12px;align-items:flex-start}
+.obadge{width:40px;height:40px;border-radius:10px;color:#fff;display:grid;place-items:center;font-weight:800;font-size:.75rem;flex:none}
+.offer .val{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.offer .ti{font-size:.875rem;color:var(--ink-2);margin-top:2px;line-height:1.3}
+.offer .eff{display:flex;gap:6px;align-items:center;font-size:.8125rem;color:var(--ink-2);margin-top:8px;padding-top:8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.trust{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:650;color:var(--ok-fg)}
+.trust.agg{color:var(--muted)}
+.fit{display:flex;gap:6px;align-items:center;font-size:.8125rem;font-weight:600;margin-top:8px;color:var(--info-fg);background:var(--info-bg);border-radius:8px;padding:6px 8px;line-height:1.3}
+.fit.ok{color:var(--ok-fg);background:var(--ok-bg)}
+
+/* rewards grid */
+.grid{width:100%;border-collapse:collapse;font-size:.8125rem}
+.grid th{font-weight:650;color:var(--muted);text-align:center;padding:6px 0;font-size:.75rem}
+.grid th:first-child{text-align:left;padding-left:14px}
+.grid td{text-align:center;padding:7px 0;border-top:1px solid var(--line)}
+.grid td:first-child{text-align:left;padding-left:14px;font-weight:600;font-size:.8125rem;color:var(--ink)}
+.grid td:first-child small{display:block;color:var(--muted);font-weight:500;font-size:.75rem}
+.cell{width:30px;height:30px;border-radius:8px;display:inline-grid;place-items:center}
+.cell.d{background:var(--ok-bg);color:var(--ok-fg)}
+.cell.m{background:var(--bad-bg);color:var(--bad-fg)}
+.cell.q{border:1.5px dashed var(--control);color:var(--neu-fg)}
+.cell.p{background:var(--info-bg);color:var(--info-fg)}
+.cell.n{color:var(--control)}
+
+/* banners */
+.banner{display:flex;gap:10px;padding:10px 12px;border-radius:var(--r-md);font-size:.8125rem;line-height:1.35;align-items:flex-start}
+.banner.info{background:var(--info-bg);color:var(--info-fg)}
+.banner.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.banner b{font-weight:700}
+
+/* form (edit) */
+.fgroup{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--e1);margin:0 16px 12px;padding:4px 14px}
+.frow{padding:10px 0;border-bottom:1px solid var(--line)}
+.frow:last-child{border-bottom:0}
+.frow label{font-size:.8125rem;font-weight:650;color:var(--muted);display:block;margin-bottom:4px}
+.input{height:44px;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--control);display:flex;align-items:center;padding:0 12px;font-size:1rem;gap:8px;background:var(--surface)}
+.input .u{margin-left:auto;color:var(--muted);font-weight:600}
+.cond{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cond .ic{width:32px;height:32px;border-radius:9px;background:var(--brand-soft);color:var(--brand-soft-ink);display:grid;place-items:center}
+.cond .t{font-weight:650;font-size:.9375rem}
+.cond .s{font-size:.8125rem;color:var(--muted);margin-top:1px;display:flex;align-items:center;gap:5px}
+.pill-acc{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--ink-2)}
+.pill-acc i{width:16px;height:11px;border-radius:2px;display:inline-block}
+.preset{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.preset:last-child{border-bottom:0}
+.preset .t{font-weight:650;font-size:.9375rem}
+.preset .s{font-size:.8125rem;color:var(--muted);margin-top:2px}
+.bottombar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 30px;background:var(--surface);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.bottombar .btn{height:52px}
+
+/* timeline */
+.tl{display:flex;gap:6px;padding:12px 14px 14px}
+.tl .m{flex:1;text-align:center}
+.tl .m .c{height:34px;border-radius:8px;display:grid;place-items:center;margin-bottom:5px}
+.tl .m .l{font-size:.75rem;font-weight:650;color:var(--ink-2)}
+.tl .m .w{font-size:.6875rem;color:var(--muted);line-height:1.2}
+
+/* status-system legend strip */
+.system{background:#fff;border-radius:20px;padding:28px 32px;max-width:2242px;display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:36px;box-shadow:0 2px 10px rgba(17,19,24,.08)}
+.system h3{font-size:15px;font-weight:750;margin-bottom:12px}
+.system p{font-size:13px;color:#3b414c;line-height:1.45}
+.sysrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.swatch{display:flex;align-items:center;gap:8px;font-size:12px;color:#3b414c;width:180px}
+.swatch i{width:44px;height:28px;border-radius:6px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:11px}
+.typespec div{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.typespec span{font-size:12px;color:#5b616e;width:150px;flex:none}
+</style>
+</head>
+<body>
+
+<!-- ======= Icon sprite ======= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-pace" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+  <symbol id="i-risk" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16.2v.1"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4 2.7c-.8.4-1.2 1-1.2 1.9"/><path d="M12 17.3v.1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h11.5v3"/><rect x="3.5" y="8" width="17" height="11" rx="2.5"/><path d="M16 13.5h1.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 20h7"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M17 7 7 17M7 9v8h8"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v5c0 1.4 2.5 2.5 5.5 2.5M3.5 12v5c0 1.4 2.5 2.5 5.5 2.5"/><ellipse cx="15" cy="13" rx="5.5" ry="2.5"/><path d="M9.5 13v5c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/></symbol>
+  <symbol id="i-pay" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></symbol>
+</svg>
+
+<header class="page-head">
+  <div>
+    <h1>Bonus Board · Direction <span>B · Wallet</span></h1>
+    <p>Home is the wallet you actually carry. Each card tile says what that card still needs this month across every perk, and one <b>Log</b> button records a real transaction that counts toward every matching condition. Card colour is identity only; status is always an icon plus a word.</p>
+  </div>
+  <div class="meta">Sample date: Tue 8 Dec 2026 · 24 days left<br>390 × 844 frames · light + dark · system font stack</div>
+</header>
+
+<!-- ================= ROW 1 ================= -->
+<div class="row">
+
+<!-- 1 · HOME -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top">
+      <div><h1>Wallet</h1><div class="sub num">December · 24 days left</div></div>
+      <div class="iconbtn" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></div>
+    </div>
+    <section class="hero" aria-label="This month">
+      <div class="ov">At stake this month</div>
+      <div class="amt num">914 Kč <small>+</small> 50 € <small>on 4 cards</small></div>
+      <div class="meter" role="img" aria-label="1 perk done, 2 on track, 2 behind pace">
+        <i style="width:16%;background:var(--ok-fill)"></i><i style="width:44%;background:var(--info-fill)"></i><i style="width:40%;background:var(--warn-fill)"></i>
+      </div>
+      <div class="legend">
+        <span class="st sm done"><svg class="i"><use href="#i-check"/></svg>99 Kč secured</span>
+        <span class="st sm track"><svg class="i"><use href="#i-clock"/></svg>2 on track</span>
+        <span class="st sm pace"><svg class="i"><use href="#i-pace"/></svg>2 behind pace</span>
+      </div>
+    </section>
+
+    <!-- Revolut -->
+    <article class="tile">
+      <div class="face" style="background:var(--rev)">
+        <div class="badge">R</div>
+        <div class="grow"><div class="nm">Revolut</div><div class="ds">Card · EUR, CZK</div></div>
+        <span class="st onface pace"><svg class="i"><use href="#i-pace"/></svg>Behind pace</span>
+      </div>
+      <div class="body">
+        <div class="need">
+          <div class="ic"><svg class="i s"><use href="#i-pay"/></svg></div>
+          <div><div class="t num">80 € more to spend</div><div class="s num">12 days left · about 7 € a day</div>
+            <div class="bar" aria-label="120 of 200 €, pace mark at 127 €"><i class="w" style="width:60%"></i><b style="left:63%"></b></div></div>
+          <div class="num" style="font-size:.8125rem;color:var(--muted);font-weight:600;align-self:start">120/200 €</div>
+        </div>
+      </div>
+      <div class="tfoot"><span>Welcome bonus · <b>50 €</b></span><svg class="i s"><use href="#i-chev"/></svg></div>
+    </article>
+
+    <!-- Air Bank -->
+    <article class="tile">
+      <div class="face" style="background:var(--air)">
+        <div class="badge">AB</div>
+        <div class="grow"><div class="nm">Air Bank</div><div class="ds">Account + Mastercard</div></div>
+        <span class="st onface pace"><svg class="i"><use href="#i-pace"/></svg>Behind pace</span>
+      </div>
+      <div class="body">
+        <div class="need">
+          <div class="ic"><svg class="i s"><use href="#i-pay"/></svg></div>
+          <div><div class="t">5 more card payments</div><div class="dots" aria-label="0 of 5"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="s num" style="font-size:.8125rem;color:var(--muted);text-align:right">about 1<br>every 5 days</div>
+        </div>
+        <div class="need">
+          <div class="ic"><svg class="i s"><use href="#i-scale"/></svg></div>
+          <div><div class="t num">50 000 Kč balance on 31 Dec</div><div class="s">Check it from 28 Dec</div></div>
+          <span class="st sm neu"><svg class="i"><use href="#i-eye"/></svg>Not checked</span>
+        </div>
+      </div>
+      <div class="tfoot"><span>2 perks · <b class="num">≈ 216 Kč</b> interest</span><svg class="i s"><use href="#i-chev"/></svg></div>
+    </article>
+
+    <!-- ČSOB (peeks under tab bar) -->
+    <article class="tile">
+      <div class="face" style="background:var(--csob)">
+        <div class="badge">ČSOB</div>
+        <div class="grow"><div class="nm">ČSOB</div><div class="ds">Plus Konto + Visa</div></div>
+        <span class="st onface track"><svg class="i"><use href="#i-clock"/></svg>On track</span>
+      </div>
+      <div class="body"><div class="need"><div class="ic"><svg class="i s"><use href="#i-pay"/></svg></div><div><div class="t">3 more card payments</div><div class="dots"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div><span></span></div></div>
+    </article>
+  </div>
+  <nav class="tabbar" aria-label="Main">
+    <div class="tab on" aria-current="page"><svg class="i"><use href="#i-wallet"/></svg>Wallet</div>
+    <div class="tab"><svg class="i"><use href="#i-tag"/></svg>Offers</div>
+    <div class="logbtn"><svg class="i"><use href="#i-plus"/></svg>Log</div>
+    <div class="tab"><svg class="i"><use href="#i-trophy"/></svg>Rewards</div>
+    <div class="tab"><svg class="i"><use href="#i-gear"/></svg>Settings</div>
+  </nav>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><em>1</em>Wallet (home)</b>
+<p>Money at stake leads. Card tiles are sorted by urgency, and each one lists only what is <i>left</i> ("80 € more to spend", "5 more card payments"). Pace shows from day 1: the tick on a bar marks where you should be today. Balance reads "Not checked", never as failing.</p>
+<div class="tags"><span>P0 pace signal</span><span>P1 money view</span><span>P1-8 chip = icon + word</span></div></div>
+</div>
+
+<!-- 2 · LOG STEP 1 -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top"><div><h1>Wallet</h1><div class="sub">December · 24 days left</div></div></div>
+    <div class="hero" style="height:120px"></div>
+    <div class="tile" style="height:200px;background:var(--rev)"></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="log1">
+    <div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="log1">Log a transaction</h2>
+      <div class="steps"><i class="on"></i><i></i>Step 1 of 2</div>
+    </div>
+    <span class="lbl">What happened?</span>
+    <div class="seg" role="radiogroup">
+      <span class="on" role="radio" aria-checked="true"><svg class="i s"><use href="#i-pay"/></svg>Payment</span>
+      <span role="radio"><svg class="i s"><use href="#i-in"/></svg>Money in</span>
+      <span role="radio"><svg class="i s"><use href="#i-scale"/></svg>Balance</span>
+    </div>
+    <span class="lbl">Which card?</span>
+    <div role="radiogroup" aria-label="Card">
+      <div class="opt on" role="radio" aria-checked="true">
+        <div class="sw" style="background:var(--csob)">ČSOB</div>
+        <div><div class="nm">ČSOB Visa</div><div class="ds">Needs 3 more payments · 2 perks</div></div>
+        <div class="radio on"></div>
+      </div>
+      <div class="opt">
+        <div class="sw" style="background:var(--air)">AB</div>
+        <div><div class="nm">Air Bank Mastercard</div><div class="ds">Needs 5 more payments · 1 perk</div></div>
+        <div class="radio"></div>
+      </div>
+      <div class="opt">
+        <div class="sw" style="background:var(--rev)">R</div>
+        <div><div class="nm">Revolut card</div><div class="ds num">80 € more to spend · 1 perk</div></div>
+        <div class="radio"></div>
+      </div>
+      <div class="opt">
+        <div class="sw" style="background:var(--rb);border-left:4px solid #f2cf3a">RB</div>
+        <div><div class="nm">Raiffeisenbank Visa</div><div class="ds">Done for December · still logged</div></div>
+        <div class="radio"></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px;font-size:.875rem;font-weight:600;color:var(--brand)">
+      <span style="display:flex;gap:4px;align-items:center"><svg class="i s"><use href="#i-plus"/></svg>Add a card</span>
+      <span style="display:flex;gap:4px;align-items:center"><svg class="i s"><use href="#i-todo"/></svg>Tick a to-do instead</span>
+    </div>
+    <div class="btn pri">Next</div>
+  </div>
+</div>
+<div class="cap"><b><em>2</em>Log · step 1: what and where</b>
+<p>One Log button (also a PWA shortcut) replaces per-condition +1 / + Kč / = Kč. Pick the kind of transaction and the card. Cards that still need something come first, each with a reminder of what it needs. The sheet is a labelled <code>role="dialog"</code>.</p>
+<div class="tags"><span>P0 transaction logging</span><span>P0-1 labelled dialog</span><span>P17 quick log</span></div></div>
+</div>
+
+<!-- 3 · LOG STEP 2 -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr"><div class="top"><div><h1>Wallet</h1></div></div></div>
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="log2">
+    <div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="back"><svg class="i"><use href="#i-back"/></svg>Back</div>
+      <div class="steps"><i class="on"></i><i class="on"></i>Step 2 of 2</div>
+    </div>
+    <h2 id="log2" style="display:flex;align-items:center;gap:10px;margin-top:2px"><span class="opt" style="all:unset"><span class="sw" style="display:inline-flex;width:40px;height:26px;border-radius:5px;background:var(--csob);color:#fff;font-size:10px;font-weight:800;align-items:flex-end;padding:0 0 3px 5px">ČSOB</span></span>Payment with ČSOB Visa</h2>
+    <label class="lbl" for="amt">Amount <span style="font-weight:500;color:var(--muted)">(optional for payment counts)</span></label>
+    <div class="field"><span class="v num" id="amt">340</span><span class="cur">Kč</span></div>
+    <label class="lbl">When?</label>
+    <div class="chips">
+      <span class="chip sm on"><svg class="i xs"><use href="#i-check"/></svg>Today, 8 Dec</span>
+      <span class="chip sm">Yesterday</span>
+      <span class="chip sm"><svg class="i s"><use href="#i-cal"/></svg>Other date</span>
+    </div>
+    <label class="lbl">How many payments?</label>
+    <div style="display:flex;align-items:center;gap:0;width:max-content;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--control)">
+      <span style="width:52px;height:44px;display:grid;place-items:center;color:var(--ink-2)"><svg class="i"><use href="#i-minus"/></svg></span>
+      <span class="num" style="width:96px;text-align:center;font-weight:700">1 payment</span>
+      <span style="width:52px;height:44px;display:grid;place-items:center;color:var(--ink-2)"><svg class="i"><use href="#i-plus"/></svg></span>
+    </div>
+    <label class="lbl">This counts toward</label>
+    <div class="counts" aria-live="polite">
+      <div class="r"><span class="ck"><svg class="i xs"><use href="#i-check"/></svg></span>
+        <div><div class="t">Plus Konto welcome bonus</div><div class="s">Card payments: 3 of 5</div></div>
+        <span class="st sm track"><svg class="i"><use href="#i-clock"/></svg>On track</span></div>
+      <div class="r"><span class="ck"><svg class="i xs"><use href="#i-check"/></svg></span>
+        <div><div class="t">Account fee waiver</div><div class="s">Card payments: 3 of 3</div></div>
+        <span class="st sm done"><svg class="i"><use href="#i-check"/></svg>Done</span></div>
+      <div class="r"><span class="ck no"><svg class="i xs"><use href="#i-minus"/></svg></span>
+        <div><div class="s">No spend targets on this card. The amount is kept for your records.</div></div><span></span></div>
+    </div>
+    <div class="btn pri" style="margin-top:16px">Log payment · <span class="num">340 Kč</span></div>
+  </div>
+</div>
+<div class="cap"><b><em>3</em>Log · step 2: amount, date, preview</b>
+<p>The amount field has a visible label and a currency suffix, and it validates inline without clearing what you typed. You can back-date with "Yesterday" or a date. The live preview shows every condition this payment feeds, before you commit. Then: "Logged · counted for 2 perks · Undo" (10 s, pauses while focused).</p>
+<div class="tags"><span>P0 log once, count everywhere</span><span>P1 date choice</span><span>P1 inline validation</span></div></div>
+</div>
+
+<!-- 4 · CARD DETAIL -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top" style="padding-bottom:4px">
+      <div class="back"><svg class="i"><use href="#i-back"/></svg>Wallet</div>
+      <div class="iconbtn" aria-label="Edit card"><svg class="i"><use href="#i-edit"/></svg></div>
+    </div>
+    <div class="bigcard" style="background:linear-gradient(135deg,#1a3f73,var(--csob))">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="badge" style="width:48px;height:48px;font-size:.875rem">ČSOB</div>
+        <span class="st onface track"><svg class="i"><use href="#i-clock"/></svg>On track</span>
+      </div>
+      <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end">
+        <div><div style="font-size:1.375rem;font-weight:800">ČSOB Plus Konto</div>
+          <div class="num" style="font-size:.875rem;color:rgba(255,255,255,.86);margin-top:3px">Visa debit •• 4821 · CZK</div></div>
+        <div class="chip-ic"></div>
+      </div>
+    </div>
+    <div class="pad"><div class="sec" style="margin-top:4px"><span class="ov">Still needed in December</span></div></div>
+    <div class="card">
+      <div class="li"><div class="txic"><svg class="i s"><use href="#i-pay"/></svg></div>
+        <div><div class="t">3 more card payments</div><div class="dots"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div>
+        <div class="s num" style="font-size:.8125rem;color:var(--muted);text-align:right">for 2 perks<br>about 1 a week</div></div>
+      <div class="li"><div class="txic in"><svg class="i s"><use href="#i-in"/></svg></div>
+        <div><div class="t num">15 000 Kč incoming</div><div class="s">Salary on 1 Dec</div></div>
+        <span class="st sm done"><svg class="i"><use href="#i-check"/></svg>Done</span></div>
+    </div>
+    <div class="pad"><div class="sec"><span class="ov">Perks on this card</span><a>+ Add</a></div></div>
+    <div class="card">
+      <div class="li"><div class="txic" style="background:var(--brand-soft);color:var(--brand-soft-ink)"><svg class="i s"><use href="#i-coins"/></svg></div>
+        <div><div class="t">Plus Konto welcome bonus</div><div class="s num">500 Kč a month · month 3 of 3</div></div>
+        <svg class="i s" style="color:var(--muted)"><use href="#i-chev"/></svg></div>
+      <div class="li"><div class="txic" style="background:var(--brand-soft);color:var(--brand-soft-ink)"><svg class="i s"><use href="#i-coins"/></svg></div>
+        <div><div class="t">Account fee waiver</div><div class="s num">99 Kč · every month · 2 of 3 payments</div></div>
+        <svg class="i s" style="color:var(--muted)"><use href="#i-chev"/></svg></div>
+    </div>
+    <div class="pad"><div class="sec"><span class="ov">December transactions</span><a>All</a></div></div>
+    <div class="card">
+      <div class="li"><div class="txic"><svg class="i s"><use href="#i-out"/></svg></div>
+        <div><div class="t">Card payment</div><div class="s">5 Dec · counted for 2 perks</div></div>
+        <div class="amt num">412 Kč</div></div>
+      <div class="li"><div class="txic"><svg class="i s"><use href="#i-out"/></svg></div>
+        <div><div class="t">Card payment</div><div class="s">2 Dec · counted for 2 perks</div></div>
+        <div class="amt num">89 Kč</div></div>
+    </div>
+  </div>
+  <nav class="tabbar"><div class="tab on"><svg class="i"><use href="#i-wallet"/></svg>Wallet</div><div class="tab"><svg class="i"><use href="#i-tag"/></svg>Offers</div><div class="logbtn"><svg class="i"><use href="#i-plus"/></svg>Log</div><div class="tab"><svg class="i"><use href="#i-trophy"/></svg>Rewards</div><div class="tab"><svg class="i"><use href="#i-gear"/></svg>Settings</div></nav>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><em>4</em>Card detail</b>
+<p>A "card" is a bank relationship: the account and the cards on it, so the salary and the card payments for one ČSOB perk sit on one tile. You see what the card needs (combined across perks), its perks and its transactions, each with how many perks it counted for. Tap a transaction to edit or delete it, with Undo.</p>
+<div class="tags"><span>Recognition over recall</span><span>P2 entries show amounts</span></div></div>
+</div>
+
+<!-- 5 · PERK DETAIL -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top" style="padding-bottom:2px">
+      <div class="back"><svg class="i"><use href="#i-back"/></svg>ČSOB</div>
+      <div class="btn ton md" style="width:auto;padding:0 16px"><svg class="i s"><use href="#i-edit"/></svg>Edit</div>
+    </div>
+    <div class="pad">
+      <div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+        <span style="width:30px;height:20px;border-radius:4px;background:var(--csob);display:inline-block"></span>
+        <span style="font-size:.8125rem;font-weight:600;color:var(--muted)">Perk on ČSOB · from an offer</span>
+      </div>
+      <h1 style="font-size:1.5rem;font-weight:800;letter-spacing:-.01em;margin:6px 0 4px;line-height:1.2">Plus Konto welcome bonus</h1>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="st track"><svg class="i"><use href="#i-clock"/></svg>On track</span>
+        <span class="num" style="font-size:.875rem;color:var(--ink-2);font-weight:600">500 Kč each month you qualify</span>
+      </div>
+    </div>
+    <div class="pad"><div class="sec"><span class="ov">December · month 3 of 3</span><span class="num" style="font-size:.8125rem;color:var(--muted);font-weight:600">24 days left</span></div></div>
+    <div class="card" style="padding:4px 14px">
+      <div class="need" style="grid-template-columns:28px 1fr auto">
+        <div class="ic"><svg class="i s"><use href="#i-pay"/></svg></div>
+        <div><div class="t">3 more card payments</div><div class="s">ČSOB Visa · shops or online</div>
+          <div class="bar" style="margin-top:22px"><i style="width:40%"></i><b data-l="today" style="left:26%"></b></div></div>
+        <span class="num" style="font-weight:700;align-self:start">2/5</span>
+      </div>
+      <div class="need">
+        <div class="ic"><svg class="i s"><use href="#i-in"/></svg></div>
+        <div><div class="t num">15 000 Kč incoming</div><div class="s">To Plus Konto · salary 1 Dec</div></div>
+        <span class="st sm done"><svg class="i"><use href="#i-check"/></svg>Done</span>
+      </div>
+    </div>
+    <div class="pad"><div class="sec"><span class="ov">The whole promo</span><span class="num" style="font-size:.8125rem;color:var(--ok-fg);font-weight:700">500 Kč earned</span></div></div>
+    <div class="card">
+      <div class="tl" role="list">
+        <div class="m" role="listitem"><div class="c" style="background:var(--ok-bg);color:var(--ok-fg)"><svg class="i s"><use href="#i-check"/></svg></div><div class="l">Oct</div><div class="w">Done<br>Paid 500</div></div>
+        <div class="m" role="listitem"><div class="c" style="background:var(--ok-bg);color:var(--ok-fg)"><svg class="i s"><use href="#i-check"/></svg></div><div class="l">Nov</div><div class="w">Done<br>Due 20 Dec</div></div>
+        <div class="m" role="listitem"><div class="c" style="background:var(--info-bg);color:var(--info-fg);box-shadow:inset 0 0 0 2px var(--info-fill)"><svg class="i s"><use href="#i-clock"/></svg></div><div class="l">Dec</div><div class="w">On track<br>now</div></div>
+        <div class="m" role="listitem"><div class="c" style="box-shadow:inset 0 0 0 1.5px var(--control);color:var(--muted)"><svg class="i s"><use href="#i-coins"/></svg></div><div class="l">Jan–Mar</div><div class="w">10 % back<br>max 500/mo</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="li"><div class="txic"><svg class="i s"><use href="#i-shield"/></svg></div>
+        <div><div class="t">Offer terms</div><div class="s">Confirmed by the bank · checked 7 Dec</div></div>
+        <svg class="i s" style="color:var(--muted)"><use href="#i-chev"/></svg></div>
+      <div class="li"><div class="txic"><svg class="i s"><use href="#i-bell"/></svg></div>
+        <div><div class="t">What counts</div><div class="s">Payment must post in December. Under 27: no incoming needed.</div></div>
+        <span></span></div>
+    </div>
+  </div>
+  <nav class="tabbar"><div class="tab on"><svg class="i"><use href="#i-wallet"/></svg>Wallet</div><div class="tab"><svg class="i"><use href="#i-tag"/></svg>Offers</div><div class="logbtn"><svg class="i"><use href="#i-plus"/></svg>Log</div><div class="tab"><svg class="i"><use href="#i-trophy"/></svg>Rewards</div><div class="tab"><svg class="i"><use href="#i-gear"/></svg>Settings</div></nav>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><em>5</em>Perk detail</b>
+<p>Status, a structured reward and the remaining work come first. The pace tick marks today. The timeline shows the whole run, including the payout lifecycle ("Due 20 Dec"). Perks keep a link to their offer, its terms and counting rules, so they can be flagged when the weekly update changes the terms.</p>
+<div class="tags"><span>P0 offer link</span><span>P9 payout</span><span>P10 counting rules</span><span>P15 terms changed</span></div></div>
+</div>
+
+</div>
+
+<!-- ================= ROW 2 ================= -->
+<div class="row">
+
+<!-- 6 · EDIT PERK -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top" style="padding-bottom:6px">
+      <div class="back">Cancel</div>
+      <div style="font-weight:700">Edit perk</div>
+      <div style="width:56px"></div>
+    </div>
+    <div class="fgroup">
+      <div class="frow"><label for="pn">Name</label><div class="input" id="pn">Plus Konto welcome bonus</div></div>
+      <div class="frow"><label>Reward</label>
+        <div style="display:flex;gap:8px"><div class="input num" style="width:130px">500<span class="u">Kč</span></div><div class="input" style="flex:1">each month met<svg class="i s u"><use href="#i-down"/></svg></div></div></div>
+    </div>
+    <div class="pad"><div class="sec" style="margin-top:6px"><span class="ov">Conditions · all must be met</span></div></div>
+    <div class="fgroup">
+      <div class="cond"><div class="ic"><svg class="i s"><use href="#i-pay"/></svg></div>
+        <div><div class="t">At least <span style="box-shadow:inset 0 -2px 0 var(--warn-fill)">6</span> card payments</div><div class="s"><span class="pill-acc"><i style="background:var(--csob)"></i>ČSOB Visa</span></div></div>
+        <svg class="i s" style="color:var(--muted)"><use href="#i-chev"/></svg></div>
+      <div class="cond" style="border-bottom:0"><div class="ic"><svg class="i s"><use href="#i-in"/></svg></div>
+        <div><div class="t num">Incoming payment ≥ 15 000 Kč</div><div class="s"><span class="pill-acc"><i style="background:var(--csob)"></i>ČSOB Plus Konto</span></div></div>
+        <svg class="i s" style="color:var(--muted)"><use href="#i-chev"/></svg></div>
+      <div class="chips" style="padding:4px 0 12px"><span class="chip sm"><svg class="i s"><use href="#i-plus"/></svg>Condition</span><span class="chip sm">Balance</span><span class="chip sm">To-do</span></div>
+    </div>
+    <div class="banner warn" style="margin:0 16px 12px" role="status">
+      <svg class="i s" style="margin-top:1px"><use href="#i-pace"/></svg>
+      <div><b>Target changed: 5 → 6 payments.</b> This applies from December. October and November keep their result.</div>
+    </div>
+    <div class="pad"><div class="sec" style="margin-top:0"><span class="ov">How often?</span></div></div>
+    <div class="fgroup" role="radiogroup">
+      <div class="preset"><div class="radio"></div><div><div class="t">Every month</div><div class="s">Standing perks, e.g. a fee waiver</div></div></div>
+      <div class="preset"><div class="radio on"></div><div><div class="t">Every month for a promo period</div><div class="s num">3 months from Oct 2026 · each month pays</div></div></div>
+      <div class="preset"><div class="radio"></div><div><div class="t">Once, within days of sign-up</div><div class="s">e.g. "spend 200 € within 30 days"</div></div></div>
+    </div>
+  </div>
+  <div class="bottombar"><div class="btn out" style="flex:1">Stop perk</div><div class="btn pri" style="flex:2">Save</div></div>
+</div>
+<div class="cap"><b><em>6</em>Edit perk</b>
+<p>Conditions come first, then the schedule as plain presets ("How often?"). An edit applies from the current month, and past months keep their result (versioned conditions). A change that would drop logged entries says how many before you save. The reward is a structured amount with a cadence, not free text.</p>
+<div class="tags"><span>P0 no silent data loss</span><span>P0 no history rewrite</span><span>P1 structured reward</span></div></div>
+</div>
+
+<!-- 7 · OFFERS -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top">
+      <div><h1>Offers</h1><div class="sub">Updated 7 Dec · no affiliate links</div></div>
+      <div class="iconbtn" aria-label="Sort"><svg class="i"><use href="#i-sort"/></svg></div>
+    </div>
+    <div class="search"><svg class="i s"><use href="#i-search"/></svg>Search 37 offers</div>
+    <div class="pad" style="margin-bottom:10px">
+      <div class="seg" role="tablist" style="margin-bottom:6px">
+        <span class="on" role="tab" aria-selected="true">My banks <em class="num" style="font-style:normal;color:var(--muted)">6</em></span>
+        <span role="tab">New to me <em class="num" style="font-style:normal;color:var(--muted)">24</em></span>
+        <span role="tab">All <em class="num" style="font-style:normal;color:var(--muted)">37</em></span>
+      </div>
+      <div class="hint" style="margin-top:0">Perks you can add to cards you have. Welcome bonuses from your banks are in <b>New to me</b> only if you qualify.</div>
+    </div>
+    <div class="pad" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface);box-shadow:var(--e1);font-size:.875rem;font-weight:600">
+        <span style="display:flex;gap:8px;align-items:center"><span class="st sm track"><svg class="i"><use href="#i-spark"/></svg>5 new</span>What changed since 1 Dec</span><svg class="i s" style="color:var(--muted)"><use href="#i-chev"/></svg>
+      </div>
+    </div>
+
+    <article class="offer">
+      <div class="hd"><div class="obadge" style="background:var(--rb);border-left:4px solid #f2cf3a">RB</div>
+        <div style="flex:1"><div class="val num">4,5 % p.a.</div><div class="ti">Raiffeisenbank bonus savings rate for active clients</div></div>
+        <span class="trust"><svg class="i xs"><use href="#i-shield"/></svg>Bank</span></div>
+      <div class="fit ok"><svg class="i s"><use href="#i-check"/></svg>You already meet "3 card payments" on your RB card</div>
+      <div class="eff"><span class="btn ton md" style="height:40px">Add to Raiffeisenbank card</span></div>
+    </article>
+
+    <article class="offer">
+      <div class="hd"><div class="obadge" style="background:var(--air)">AB</div>
+        <div style="flex:1"><div class="val num">300 Kč a month</div><div class="ti">Air Bank: pay your O2 bill from Air Bank</div></div>
+        <span class="trust agg"><svg class="i xs"><use href="#i-search"/></svg>Sites</span></div>
+      <div class="eff num"><svg class="i s"><use href="#i-clock"/></svg>Effort: 1 direct debit a month · no end date</div>
+    </article>
+
+    <article class="offer">
+      <div class="hd"><div class="obadge" style="background:var(--csob)">ČSOB</div>
+        <div style="flex:1"><div class="val num">360 Kč a year</div><div class="ti">ČSOB Stavební: building savings for ČSOB account holders</div></div>
+        <span class="trust"><svg class="i xs"><use href="#i-shield"/></svg>Bank</span></div>
+      <div class="eff num"><svg class="i s"><use href="#i-lock"/></svg>Locks savings for 6 years · sign up by 31 Dec</div>
+    </article>
+
+  </div>
+  <nav class="tabbar"><div class="tab"><svg class="i"><use href="#i-wallet"/></svg>Wallet</div><div class="tab on"><svg class="i"><use href="#i-tag"/></svg>Offers</div><div class="logbtn"><svg class="i"><use href="#i-plus"/></svg>Log</div><div class="tab"><svg class="i"><use href="#i-trophy"/></svg>Rewards</div><div class="tab"><svg class="i"><use href="#i-gear"/></svg>Settings</div></nav>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><em>7</em>Offers: perks you could add</b>
+<p>The list comes first. The changelog collapses to one row. The brief's "banks I have" filter is split in two, because new-client bonuses usually exclude existing clients: <b>For my banks</b> holds standing perks you can attach to a card you already have, with a fit check against your log. <b>New to me</b> holds welcome bonuses. Each card has an effort or lock-in line.</p>
+<div class="tags"><span>P1 first offer above fold</span><span>P11 eligibility</span><span>P12 effort</span></div></div>
+</div>
+
+<!-- 8 · REWARDS -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top">
+      <div><h1>Rewards</h1><div class="sub">2026 · what your perks paid</div></div>
+      <div class="chip sm">2026<svg class="i s"><use href="#i-down"/></svg></div>
+    </div>
+    <section class="hero" aria-label="Earned in 2026">
+      <div class="ov">Earned in 2026</div>
+      <div class="amt num">3 186 Kč</div>
+      <div class="num" style="font-size:.875rem;color:var(--ink-2);margin-top:6px">From 6 perks · <span style="color:var(--muted)">missed 400 Kč in 2 months</span></div>
+    </section>
+    <div class="pad"><div class="sec" style="margin-top:4px"><span class="ov">Waiting for payout</span></div></div>
+    <div class="card">
+      <div class="li" style="border-bottom:0;padding-bottom:0"><div class="txic" style="background:var(--csob);color:#fff;font-size:10px;font-weight:800;border-radius:8px">ČSOB</div>
+        <div><div class="t num">500 Kč · Plus Konto, November</div><div class="s">Expected by 20 Dec. Did it arrive?</div></div><span></span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 12px 62px;align-items:center"><div class="btn ton md">Yes, arrived</div><div class="btn out md">Not yet</div></div>
+    </div>
+    <div class="pad"><div class="sec" style="margin-top:4px"><span class="ov">By month</span><a>All perks</a></div></div>
+    <div class="card" style="padding-bottom:4px">
+      <table class="grid">
+        <thead><tr><th scope="col">Perk</th><th scope="col">Sep</th><th scope="col">Oct</th><th scope="col">Nov</th><th scope="col">Dec</th></tr></thead>
+        <tbody>
+          <tr><td>Plus Konto bonus<small>ČSOB · 500 Kč/mo</small></td><td><span class="cell n" aria-hidden="true">–</span><span class="sr">not active</span></td><td><span class="cell d"><svg class="i s"><use href="#i-check"/></svg></span><span class="sr">done</span></td><td><span class="cell d"><svg class="i s"><use href="#i-check"/></svg></span><span class="sr">done</span></td><td><span class="cell p"><svg class="i s"><use href="#i-clock"/></svg></span><span class="sr">in progress</span></td></tr>
+          <tr><td>Savings rate<small>Air Bank · can miss 1 more</small></td><td><span class="cell n">–</span></td><td><span class="cell m"><svg class="i s"><use href="#i-x"/></svg></span><span class="sr">missed, 4 of 5</span></td><td><span class="cell d"><svg class="i s"><use href="#i-check"/></svg></span></td><td><span class="cell p"><svg class="i s"><use href="#i-clock"/></svg></span></td></tr>
+          <tr><td>Card paid in full<small>To-do</small></td><td><span class="cell q"><svg class="i s"><use href="#i-q"/></svg></span><span class="sr">not logged</span></td><td><span class="cell q"><svg class="i s"><use href="#i-q"/></svg></span></td><td><span class="cell d"><svg class="i s"><use href="#i-check"/></svg></span></td><td><span class="cell p"><svg class="i s"><use href="#i-clock"/></svg></span></td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;padding:8px 14px 8px;border-top:1px solid var(--line);font-size:.75rem;color:var(--ink-2);font-weight:600">
+        <span style="display:flex;gap:4px;align-items:center"><svg class="i xs" style="color:var(--ok-fg)"><use href="#i-check"/></svg>Done</span>
+        <span style="display:flex;gap:4px;align-items:center"><svg class="i xs" style="color:var(--bad-fg)"><use href="#i-x"/></svg>Missed</span>
+        <span style="display:flex;gap:4px;align-items:center"><svg class="i xs"><use href="#i-q"/></svg>Not logged: tap to fill in</span>
+        <span style="display:flex;gap:4px;align-items:center"><svg class="i xs" style="color:var(--info-fg)"><use href="#i-clock"/></svg>Now</span>
+      </div>
+    </div>
+    <div class="pad"><div class="sec" style="margin-top:4px"><span class="ov">Earned by card</span></div></div>
+    <div class="card" style="padding:6px 14px 8px">
+      <div style="display:grid;grid-template-columns:96px 1fr 72px;gap:10px;align-items:center;font-size:.8125rem;font-weight:600;padding:5px 0"><span>ČSOB</span><div class="bar" style="margin:0"><i style="width:100%"></i></div><span class="num" style="text-align:right">1 500 Kč</span></div>
+      <div style="display:grid;grid-template-columns:96px 1fr 72px;gap:10px;align-items:center;font-size:.8125rem;font-weight:600;padding:5px 0"><span>Air Bank</span><div class="bar" style="margin:0"><i style="width:86%"></i></div><span class="num" style="text-align:right">1 287 Kč</span></div>
+      <div style="display:grid;grid-template-columns:96px 1fr 72px;gap:10px;align-items:center;font-size:.8125rem;font-weight:600;padding:5px 0"><span>Raiffeisen</span><div class="bar" style="margin:0"><i style="width:27%"></i></div><span class="num" style="text-align:right">399 Kč</span></div>
+    </div>
+  </div>
+  <nav class="tabbar"><div class="tab"><svg class="i"><use href="#i-wallet"/></svg>Wallet</div><div class="tab"><svg class="i"><use href="#i-tag"/></svg>Offers</div><div class="logbtn"><svg class="i"><use href="#i-plus"/></svg>Log</div><div class="tab on"><svg class="i"><use href="#i-trophy"/></svg>Rewards</div><div class="tab"><svg class="i"><use href="#i-gear"/></svg>Settings</div></nav>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><em>8</em>Rewards &amp; history</b>
+<p>Replaces History with the money view: earned this year, payouts to confirm, and a month grid in which <b>Not logged</b> (dashed "?") differs from <b>Missed</b> (✗). Every cell has an SVG icon plus a screen-reader word. A fixed run shows the slack it has left ("can miss 1 more"), not a streak.</p>
+<div class="tags"><span>P0 not logged ≠ missed</span><span>P1-2 cell names</span><span>P7 miss budget</span></div></div>
+</div>
+
+<!-- 9 · DARK HOME -->
+<div class="frame">
+<div class="phone dark">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top">
+      <div><h1>Wallet</h1><div class="sub num">December · 24 days left</div></div>
+      <div class="iconbtn"><svg class="i"><use href="#i-search"/></svg></div>
+    </div>
+    <section class="hero">
+      <div class="ov">At stake this month</div>
+      <div class="amt num">914 Kč <small>+</small> 50 € <small>on 4 cards</small></div>
+      <div class="meter"><i style="width:16%;background:var(--ok-fill)"></i><i style="width:44%;background:var(--info-fill)"></i><i style="width:40%;background:var(--warn-fill)"></i></div>
+      <div class="legend">
+        <span class="st sm done"><svg class="i"><use href="#i-check"/></svg>99 Kč secured</span>
+        <span class="st sm track"><svg class="i"><use href="#i-clock"/></svg>2 on track</span>
+        <span class="st sm pace"><svg class="i"><use href="#i-pace"/></svg>2 behind pace</span>
+      </div>
+    </section>
+    <article class="tile">
+      <div class="face" style="background:var(--rev)">
+        <div class="badge">R</div>
+        <div class="grow"><div class="nm">Revolut</div><div class="ds">Card · EUR, CZK</div></div>
+        <span class="st onface pace"><svg class="i"><use href="#i-pace"/></svg>Behind pace</span>
+      </div>
+      <div class="body"><div class="need"><div class="ic"><svg class="i s"><use href="#i-pay"/></svg></div>
+        <div><div class="t num">80 € more to spend</div><div class="s num">12 days left · about 7 € a day</div><div class="bar"><i class="w" style="width:60%"></i><b style="left:63%"></b></div></div>
+        <div class="num" style="font-size:.8125rem;color:var(--muted);font-weight:600;align-self:start">120/200 €</div></div></div>
+      <div class="tfoot"><span>Welcome bonus · <b>50 €</b></span><svg class="i s"><use href="#i-chev"/></svg></div>
+    </article>
+    <article class="tile">
+      <div class="face" style="background:var(--air)">
+        <div class="badge">AB</div>
+        <div class="grow"><div class="nm">Air Bank</div><div class="ds">Account + Mastercard</div></div>
+        <span class="st onface pace"><svg class="i"><use href="#i-pace"/></svg>Behind pace</span>
+      </div>
+      <div class="body">
+        <div class="need"><div class="ic"><svg class="i s"><use href="#i-pay"/></svg></div><div><div class="t">5 more card payments</div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div></div><div class="num" style="font-size:.8125rem;color:var(--muted);text-align:right">about 1<br>every 5 days</div></div>
+        <div class="need"><div class="ic"><svg class="i s"><use href="#i-scale"/></svg></div><div><div class="t num">50 000 Kč balance on 31 Dec</div><div class="s">Check it from 28 Dec</div></div><span class="st sm neu"><svg class="i"><use href="#i-eye"/></svg>Not checked</span></div>
+      </div>
+    </article>
+    <div class="mini"><div class="sw" style="background:var(--csob)">ČSOB</div><div style="flex:1"><div class="nm">ČSOB</div><div class="ds">3 more card payments</div></div><span class="st sm track"><svg class="i"><use href="#i-clock"/></svg>On track</span></div>
+  </div>
+  <nav class="tabbar"><div class="tab on"><svg class="i"><use href="#i-wallet"/></svg>Wallet</div><div class="tab"><svg class="i"><use href="#i-tag"/></svg>Offers</div><div class="logbtn"><svg class="i"><use href="#i-plus"/></svg>Log</div><div class="tab"><svg class="i"><use href="#i-trophy"/></svg>Rewards</div><div class="tab"><svg class="i"><use href="#i-gear"/></svg>Settings</div></nav>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><em>9</em>Dark mode</b>
+<p>The tokens are tuned for dark rather than inverted: surfaces step up in lightness instead of using shadows, and tiles get a 1 px edge. Bank tones stay the same, so a card is recognisable in both themes. Status chips sit on white on the card face, so they read the same on every bank colour. All text pairs are ≥ 7:1.</p>
+<div class="tags"><span>Dark tokens</span><span>P1-3 control border ≥ 3:1</span></div></div>
+</div>
+
+<!-- 10 · FIRST RUN -->
+<div class="frame">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sig"><svg class="i s"><use href="#i-spark"/></svg><span class="bat"></span></span></div>
+  <div class="scr">
+    <div class="top"><div><h1>Wallet</h1><div class="sub">Let's add the cards you pay with</div></div></div>
+    <div style="position:relative;height:150px;margin:6px 16px 8px">
+      <div style="position:absolute;left:34px;right:34px;top:0;height:120px;border-radius:16px;border:2px dashed var(--control);opacity:.55"></div>
+      <div style="position:absolute;left:18px;right:18px;top:14px;height:120px;border-radius:16px;border:2px dashed var(--control);opacity:.8;background:var(--bg)"></div>
+      <div style="position:absolute;left:0;right:0;top:28px;height:122px;border-radius:18px;background:var(--surface);box-shadow:var(--e2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--brand-soft);color:var(--brand-soft-ink);display:grid;place-items:center"><svg class="i"><use href="#i-card"/></svg></div>
+        <div style="font-weight:700">Your wallet is empty</div>
+        <div style="font-size:.8125rem;color:var(--muted)">Each card will show what it still needs this month</div>
+      </div>
+    </div>
+    <div class="pad"><div class="sec" style="margin-top:10px"><span class="ov">1 · Which banks do you use?</span></div>
+      <div class="chips">
+        <span class="chip on"><i style="width:14px;height:10px;border-radius:2px;background:var(--csob)"></i>ČSOB<svg class="i xs"><use href="#i-check"/></svg></span>
+        <span class="chip on"><i style="width:14px;height:10px;border-radius:2px;background:var(--air)"></i>Air Bank<svg class="i xs"><use href="#i-check"/></svg></span>
+        <span class="chip"><i style="width:14px;height:10px;border-radius:2px;background:var(--rev)"></i>Revolut</span>
+        <span class="chip"><i style="width:14px;height:10px;border-radius:2px;background:var(--rb)"></i>Raiffeisenbank</span>
+        <span class="chip"><i style="width:14px;height:10px;border-radius:2px;background:var(--cs)"></i>Česká spořitelna</span>
+        <span class="chip"><i style="width:14px;height:10px;border-radius:2px;background:var(--kb)"></i>KB</span>
+        <span class="chip">More…</span>
+      </div>
+    </div>
+    <div class="pad"><div class="sec"><span class="ov">2 · Common perks for them</span></div></div>
+    <div class="card">
+      <div class="li"><div class="radio on" style="width:22px;height:22px;border-radius:6px;box-shadow:none;background:var(--brand);color:#fff;display:grid;place-items:center"><svg class="i xs"><use href="#i-check"/></svg></div>
+        <div><div class="t">Air Bank: 5 card payments a month</div><div class="s">Unlocks the higher savings rate</div></div><span></span></div>
+      <div class="li"><div class="radio" style="border-radius:6px"></div>
+        <div><div class="t num">ČSOB Plus Konto: 3 × 500 Kč bonus</div><div class="s">New clients · sign up by 31 Dec</div></div><span></span></div>
+    </div>
+    <div class="pad">
+      <div class="btn pri">Create my wallet</div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:.8125rem;color:var(--muted);margin-top:10px"><svg class="i s"><use href="#i-lock"/></svg>Stays on this phone. No bank login, ever.</div>
+    </div>
+  </div>
+  <nav class="tabbar"><div class="tab on"><svg class="i"><use href="#i-wallet"/></svg>Wallet</div><div class="tab"><svg class="i"><use href="#i-tag"/></svg>Offers</div><div class="logbtn" style="opacity:.45"><svg class="i"><use href="#i-plus"/></svg>Log</div><div class="tab"><svg class="i"><use href="#i-trophy"/></svg>Rewards</div><div class="tab"><svg class="i"><use href="#i-gear"/></svg>Settings</div></nav>
+  <div class="homebar"></div>
+</div>
+<div class="cap"><b><em>10</em>First run / empty wallet</b>
+<p>Two taps to a useful wallet. Picking banks creates one account and one card per bank, and suggests standing perks and live offers for those banks. That removes the "no accounts" dead end: an offer can never reach the editor without a card, because the card is created inline, prefilled with the offer's bank.</p>
+<div class="tags"><span>P0 add-as-goal dead end</span><span>P21 presets</span><span>Privacy promise</span></div></div>
+</div>
+
+</div>
+
+<!-- ================= SYSTEM STRIP ================= -->
+<section class="system" aria-label="Design system">
+  <div>
+    <h3>Status: always icon + word, never colour alone</h3>
+    <div class="sysrow">
+      <span class="st done"><svg class="i"><use href="#i-check"/></svg>Done</span>
+      <span class="st track"><svg class="i"><use href="#i-clock"/></svg>On track</span>
+      <span class="st pace"><svg class="i"><use href="#i-pace"/></svg>Behind pace</span>
+      <span class="st risk"><svg class="i"><use href="#i-risk"/></svg>At risk</span>
+    </div>
+    <div class="sysrow">
+      <span class="st neu"><svg class="i"><use href="#i-eye"/></svg>Not checked</span>
+      <span class="st unlog"><svg class="i"><use href="#i-q"/></svg>Not logged</span>
+      <span class="st miss"><svg class="i"><use href="#i-x"/></svg>Missed</span>
+    </div>
+    <p>"Behind pace" means progress is below target × elapsed share of the period. "At risk" means the remaining work no longer fits the days left at a normal rate, or a run can't be completed. On a card face, chips sit on white.</p>
+  </div>
+  <div>
+    <h3>Bank tones: identity only (white text ≥ 7:1)</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 0">
+      <div class="swatch"><i style="background:var(--csob)">ČSOB</i>#13315c · 12.9</div>
+      <div class="swatch"><i style="background:var(--air)">AB</i>#0b5d5b · 7.7</div>
+      <div class="swatch"><i style="background:var(--rev)">R</i>#23262d · 15.1</div>
+      <div class="swatch"><i style="background:var(--rb);border-left:4px solid #f2cf3a">RB</i>#3b3a33 · 11.4</div>
+      <div class="swatch"><i style="background:var(--cs)">ČS</i>#1b4a8f · 8.7</div>
+      <div class="swatch"><i style="background:var(--mon)">M</i>#5b2a86 · 9.9</div>
+      <div class="swatch"><i style="background:var(--mb)">mB</i>#8a1450 · 9.1</div>
+      <div class="swatch"><i style="background:var(--fio)">Fio</i>#0e5b8a · 7.3</div>
+    </div>
+    <p style="margin-top:10px">These are deep, desaturated versions of each bank's hue, with initials, never logos. The yellow accent for RB is decoration only.</p>
+  </div>
+  <div class="typespec">
+    <h3>Type (rem, system stack, tabular numbers)</h3>
+    <div><span>display 2rem/800</span><b style="font-size:32px;font-weight:800" class="num">914 Kč</b></div>
+    <div><span>title-1 1.5rem/800</span><b style="font-size:24px;font-weight:800">Wallet</b></div>
+    <div><span>title-2 1.0625rem/700</span><b style="font-size:17px">ČSOB Plus Konto</b></div>
+    <div><span>body 1rem/400</span><span style="font-size:16px;color:#111318;width:auto">3 more card payments</span></div>
+    <div><span>caption .8125rem/500</span><span style="font-size:13px;color:#5b616e;width:auto">by 19 Dec · 12 days</span></div>
+    <div><span>overline .75rem/700</span><span class="ov" style="width:auto">At stake this month</span></div>
+  </div>
+  <div>
+    <h3>Space · radius · targets</h3>
+    <p>4-pt grid: 4, 8, 12, 16, 20, 24, 32. Screen gutter 16; card padding 14–16; gap 12 between tiles.<br>Radii: sm 8 · md 12 · lg 16 · xl 20 (wallet tiles) · full.<br>Targets ≥ 44 px; Log button 76 × 60. <code>scroll-padding-bottom</code> = tab bar + 16 px, so focus is never hidden (P0-2).<br>Motion 120/200/320 ms, only under <code>prefers-reduced-motion: no-preference</code>.</p>
+  </div>
+</section>
+
+</body>
+</html>

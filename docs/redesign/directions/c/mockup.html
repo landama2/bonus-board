@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bonus Board · Direction C · Agenda</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ---------- Tokens (light) ---------- */
+:root, .phone {
+  --brand-600:#1d4ed8; --brand-700:#1a3f9e; --brand-50:#eef3ff; --on-brand:#fff;
+  --ink-900:#111318; --ink-700:#3b414c; --ink-500:#5b616e;
+  --line-200:#e3e5ea; --control-border:#8a909c; --track:#d9dce3;
+  --surface-0:#f4f5f7; --surface-1:#ffffff; --surface-2:#f8f9fb;
+  --success-fg:#1e5e40; --success-bg:#e7f5ee; --success-fill:#1f9d63;
+  --warning-fg:#8a3c00; --warning-bg:#fff1e0; --warning-fill:#e07a10;
+  --danger-fg:#b42318;  --danger-bg:#fdecea;  --danger-fill:#d92d20;
+  --info-fg:#1a3f9e;    --info-bg:#e8eefc;    --info-fill:#1d4ed8;
+  --neutral-fg:#3b414c; --neutral-bg:#eceef2; --neutral-fill:#9aa1ad;
+  --wait-fg:#5b3fa8; --wait-bg:#f1ecfd;
+  --scrim: rgba(17,19,24,.48);
+  --e1: 0 1px 2px rgba(17,19,24,.06), 0 1px 1px rgba(17,19,24,.04);
+  --e2: 0 6px 20px rgba(17,19,24,.14), 0 2px 6px rgba(17,19,24,.08);
+  --e3: 0 -8px 32px rgba(17,19,24,.18);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-full:999px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* account palette: categorical, outside semantic hue bands */
+  --a-indigo:#4f46e5; --a-teal:#0e7490; --a-plum:#9333ea; --a-slate:#475467;
+  --a-rose:#be185d; --a-olive:#4d7c0f; --a-sky:#0369a1; --a-brown:#92400e;
+}
+.phone.dark {
+  --brand-600:#93b4ff; --brand-700:#b9cdff; --brand-50:#1c2744; --on-brand:#0b1530;
+  --ink-900:#eef0f4; --ink-700:#c9cdd6; --ink-500:#a3a9b5;
+  --line-200:#2a2f38; --control-border:#6b7280; --track:#3a404b;
+  --surface-0:#0f1115; --surface-1:#1a1d23; --surface-2:#21252c;
+  --success-fg:#7fdcae; --success-bg:#13301f; --success-fill:#3fbf80;
+  --warning-fg:#ffbf7a; --warning-bg:#3a2410; --warning-fill:#f59e3b;
+  --danger-fg:#ff9b90;  --danger-bg:#3d1714;  --danger-fill:#f0645a;
+  --info-fg:#a9c2ff;    --info-bg:#1c2744;    --info-fill:#93b4ff;
+  --neutral-fg:#c9cdd6; --neutral-bg:#2a2f38; --neutral-fill:#6b7280;
+  --wait-fg:#c9b6ff; --wait-bg:#2a2140;
+  --e1: none; --e2: 0 6px 20px rgba(0,0,0,.5);
+}
+
+/* ---------- Presentation page ---------- */
+* { box-sizing:border-box; }
+html,body { margin:0; }
+body { font-family:var(--font); background:#dfe3ea; color:#111318; -webkit-font-smoothing:antialiased; }
+.page { width:1460px; margin:0 auto; padding:48px 40px 56px; }
+.page-head { display:flex; justify-content:space-between; align-items:flex-end; gap:40px; margin-bottom:36px; }
+.page-head h1 { font-size:34px; line-height:1.1; margin:0 0 8px; letter-spacing:-.02em; }
+.page-head h1 span { color:#1d4ed8; }
+.page-head p { margin:0; max-width:760px; font-size:16px; line-height:1.5; color:#3b414c; }
+.legend { display:flex; flex-wrap:wrap; gap:8px; max-width:520px; justify-content:flex-end; }
+.grid { display:grid; grid-template-columns:repeat(3, 390px); gap:56px 64px; justify-content:center; }
+figure { margin:0; }
+figcaption { margin-top:16px; font-size:14px; line-height:1.45; color:#3b414c; }
+figcaption b { display:block; color:#111318; font-size:15px; margin-bottom:2px; }
+figcaption .n { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#111318; color:#fff; font-size:12px; font-weight:700; margin-right:6px; vertical-align:1px; }
+
+/* ---------- Phone ---------- */
+.phone { width:390px; height:844px; position:relative; overflow:hidden; border-radius:40px; background:var(--surface-0); color:var(--ink-900);
+  box-shadow:0 0 0 1px rgba(17,19,24,.12), 0 30px 60px -20px rgba(17,19,24,.35); font-size:16px; line-height:1.45; }
+.status { height:44px; display:flex; justify-content:space-between; align-items:center; padding:0 28px 0 32px; font-size:15px; font-weight:600; color:var(--ink-900); }
+.status .si { display:flex; gap:6px; align-items:center; }
+.status .bat { width:24px; height:12px; border:1.5px solid currentColor; border-radius:4px; position:relative; }
+.status .bat:after { content:""; position:absolute; inset:1.5px 6px 1.5px 1.5px; background:currentColor; border-radius:1px; }
+.scroll { position:absolute; top:44px; left:0; right:0; bottom:0; overflow:hidden; padding:0 16px 120px; }
+.tnum { font-variant-numeric:tabular-nums; }
+
+.appbar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0 12px; }
+.appbar .ttl small { display:block; font-size:.8125rem; font-weight:600; color:var(--ink-500); letter-spacing:.01em; }
+.appbar h2 { margin:0; font-size:1.5rem; line-height:1.2; font-weight:800; letter-spacing:-.015em; }
+.iconbtn { width:44px; height:44px; border-radius:var(--r-full); display:grid; place-items:center; color:var(--ink-700); background:var(--surface-1); box-shadow:var(--e1); border:1px solid var(--line-200); }
+.iconbtn svg { width:22px; height:22px; }
+.row { display:flex; align-items:center; gap:8px; }
+
+/* hero */
+.hero { background:var(--surface-1); border-radius:var(--r-lg); padding:16px; box-shadow:var(--e1); border:1px solid var(--line-200); margin-bottom:16px; }
+.overline { font-size:.75rem; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-500); }
+.money { font-size:2rem; line-height:1.15; font-weight:800; letter-spacing:-.02em; margin:2px 0 10px; }
+.money .plus { color:var(--ink-500); font-weight:700; }
+.stack { display:flex; height:10px; border-radius:var(--r-full); overflow:hidden; background:var(--track); gap:2px; }
+.stack i { display:block; height:100%; }
+.keys { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:10px; font-size:.8125rem; color:var(--ink-700); font-weight:500; }
+.keys span { display:inline-flex; align-items:center; gap:5px; }
+.keys svg { width:14px; height:14px; }
+
+/* group headings */
+.gh { display:flex; justify-content:space-between; align-items:baseline; margin:18px 4px 8px; }
+.gh h3 { margin:0; font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; font-weight:700; color:var(--ink-700); }
+.gh span { font-size:.8125rem; color:var(--ink-500); font-weight:500; }
+
+/* task card */
+.task { background:var(--surface-1); border-radius:var(--r-lg); padding:14px 14px 14px 12px; box-shadow:var(--e1); border:1px solid var(--line-200); display:grid; grid-template-columns:36px 1fr auto; gap:0 12px; margin-bottom:8px; }
+.task.warn { border-color:color-mix(in srgb, var(--warning-fill) 55%, var(--line-200)); box-shadow:inset 3px 0 0 var(--warning-fill), var(--e1); }
+.task .act { font-size:1rem; font-weight:650; line-height:1.3; margin:0 0 3px; }
+.task .why { font-size:.8125rem; line-height:1.4; color:var(--ink-700); }
+.task .why b { color:var(--ink-900); font-weight:650; }
+.task .meta { display:flex; align-items:center; gap:8px; margin-top:9px; flex-wrap:wrap; }
+.badge { width:36px; height:36px; border-radius:10px; display:grid; place-items:center; color:#fff; font-weight:750; font-size:.8125rem; letter-spacing:.01em; }
+.badge.sm { width:28px; height:28px; border-radius:8px; font-size:.6875rem; }
+.badge.xs { width:22px; height:22px; border-radius:6px; font-size:.625rem; }
+.b-csob{background:var(--a-sky)} .b-air{background:var(--a-olive)} .b-rev{background:var(--a-indigo)} .b-rb{background:var(--a-brown)}
+.b-uc{background:var(--a-rose)} .b-cs{background:var(--a-slate)} .b-kb{background:var(--a-plum)} .b-ss{background:var(--a-teal)} .b-mb{background:#3f3f46}
+
+.chip { display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 9px 0 7px; border-radius:var(--r-full); font-size:.75rem; font-weight:650; white-space:nowrap; }
+.chip svg { width:14px; height:14px; flex:none; }
+.c-ok{color:var(--success-fg);background:var(--success-bg)} .c-warn{color:var(--warning-fg);background:var(--warning-bg)}
+.c-risk{color:var(--danger-fg);background:var(--danger-bg)} .c-info{color:var(--info-fg);background:var(--info-bg)}
+.c-neu{color:var(--neutral-fg);background:var(--neutral-bg)} .c-wait{color:var(--wait-fg);background:var(--wait-bg)}
+
+.quick { align-self:start; min-width:56px; height:44px; padding:0 12px; border-radius:var(--r-md); display:grid; place-items:center; font-weight:700; font-size:.9375rem;
+  background:var(--brand-50); color:var(--brand-600); border:1.5px solid color-mix(in srgb, var(--brand-600) 35%, transparent); }
+.quick.solid { background:var(--brand-600); color:var(--on-brand); border-color:transparent; }
+.quick.ghost { background:transparent; }
+.box { width:28px; height:28px; border:2px solid var(--control-border); border-radius:8px; margin:8px 14px; }
+
+/* progress */
+.bar { position:relative; height:8px; background:var(--track); border-radius:var(--r-full); margin-top:10px; }
+.bar > i { position:absolute; left:0; top:0; bottom:0; border-radius:var(--r-full); background:var(--brand-600); }
+.bar.warn > i { background:var(--warning-fill); }
+.bar.ok > i { background:var(--success-fill); }
+.bar .tick { position:absolute; top:-4px; width:2px; height:16px; background:var(--ink-900); border-radius:1px; }
+.bar .tick:after { content:attr(data-l); position:absolute; top:17px; left:50%; transform:translateX(-50%); font-size:.6875rem; color:var(--ink-500); white-space:nowrap; font-weight:600; }
+.prog-l { display:flex; justify-content:space-between; font-size:.8125rem; color:var(--ink-700); margin-top:8px; font-weight:500; }
+.prog-l b { color:var(--ink-900); }
+.dots { display:flex; gap:6px; margin-top:10px; align-items:center; }
+.dots i { width:14px; height:14px; border-radius:50%; border:2px solid var(--control-border); }
+.dots i.f { background:var(--brand-600); border-color:var(--brand-600); }
+.dots i.g { background:var(--success-fill); border-color:var(--success-fill); }
+.dots .lbl { font-size:.8125rem; color:var(--ink-700); margin-left:6px; font-weight:500; }
+
+.done-row { background:var(--surface-1); border:1px solid var(--line-200); border-radius:var(--r-lg); padding:12px 14px; display:flex; align-items:center; gap:10px; font-size:.875rem; color:var(--ink-700); }
+.done-row svg { width:20px; height:20px; color:var(--success-fill); flex:none; }
+
+/* tab bar + FAB */
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:84px; background:var(--surface-1); border-top:1px solid var(--line-200); display:grid; grid-template-columns:repeat(4,1fr); padding:6px 8px 22px; }
+.tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:.75rem; font-weight:600; color:var(--ink-500); position:relative; }
+.tab svg { width:24px; height:24px; }
+.tab.on { color:var(--brand-600); }
+.tab.on:before { content:""; position:absolute; top:2px; width:56px; height:30px; border-radius:15px; background:var(--brand-50); z-index:0; }
+.tab svg, .tab span { position:relative; z-index:1; }
+.tab .cnt { position:absolute; top:0; left:calc(50% + 6px); min-width:18px; height:18px; border-radius:9px; background:var(--warning-fill); color:#1b1206; font-size:.6875rem; font-weight:800; display:grid; place-items:center; padding:0 5px; z-index:2; }
+.fab { position:absolute; right:16px; bottom:100px; height:56px; padding:0 22px 0 18px; border-radius:28px; background:var(--brand-600); color:var(--on-brand); display:flex; align-items:center; gap:8px; font-weight:700; font-size:1rem; box-shadow:var(--e2); }
+.fab svg { width:22px; height:22px; }
+.fade { position:absolute; left:0; right:0; bottom:84px; height:60px; background:linear-gradient(to bottom, transparent, var(--surface-0)); pointer-events:none; }
+
+/* generic */
+.card { background:var(--surface-1); border-radius:var(--r-lg); padding:16px; box-shadow:var(--e1); border:1px solid var(--line-200); margin-bottom:12px; }
+.card h4 { margin:0 0 4px; font-size:1.125rem; line-height:1.3; font-weight:750; }
+.muted { color:var(--ink-500); }
+.sub { font-size:.8125rem; color:var(--ink-700); line-height:1.4; }
+.btn { height:48px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:1rem; padding:0 18px; }
+.btn svg { width:20px; height:20px; }
+.btn.primary { background:var(--brand-600); color:var(--on-brand); }
+.btn.secondary { border:1.5px solid var(--control-border); color:var(--ink-900); background:var(--surface-1); }
+.btn.tonal { background:var(--brand-50); color:var(--brand-600); }
+.btn.sm { height:44px; font-size:.9375rem; padding:0 14px; }
+.seg { display:flex; background:var(--neutral-bg); border-radius:var(--r-md); padding:3px; gap:2px; }
+.seg span { flex:1; height:38px; display:grid; place-items:center; font-size:.875rem; font-weight:600; color:var(--ink-700); border-radius:9px; white-space:nowrap; padding:0 6px; }
+.seg span.on { background:var(--surface-1); color:var(--ink-900); box-shadow:var(--e1); }
+.pill { height:36px; padding:0 14px; border-radius:var(--r-full); border:1.5px solid var(--control-border); display:inline-flex; align-items:center; gap:6px; font-size:.875rem; font-weight:600; color:var(--ink-700); white-space:nowrap; background:var(--surface-1); }
+.pill.on { background:var(--brand-50); color:var(--brand-600); border-color:var(--brand-600); }
+.pill svg { width:16px; height:16px; }
+.pills { display:flex; gap:8px; overflow:hidden; margin:12px 0; }
+svg.i { width:20px; height:20px; flex:none; }
+
+/* sheet */
+.scrim { position:absolute; inset:0; background:var(--scrim); }
+.sheet { position:absolute; left:0; right:0; bottom:0; background:var(--surface-1); border-radius:24px 24px 0 0; box-shadow:var(--e3); padding:10px 20px 30px; }
+.grab { width:40px; height:5px; border-radius:3px; background:var(--track); margin:0 auto 14px; }
+.sheet h3 { margin:0 0 14px; font-size:1.25rem; font-weight:800; }
+.field-l { font-size:.875rem; font-weight:650; color:var(--ink-900); margin:16px 0 6px; display:block; }
+.field { height:56px; border:1.5px solid var(--brand-600); border-radius:var(--r-md); display:flex; align-items:center; padding:0 4px 0 16px; font-size:1.5rem; font-weight:700; box-shadow:0 0 0 3px color-mix(in srgb, var(--brand-600) 25%, transparent); }
+.field .cur { margin-left:auto; height:46px; padding:0 14px; display:grid; place-items:center; background:var(--neutral-bg); border-radius:9px; font-size:1rem; color:var(--ink-700); }
+.caret { display:inline-block; width:2px; height:28px; background:var(--brand-600); margin-left:2px; }
+.counts { border:1px solid var(--line-200); border-radius:var(--r-md); margin-top:6px; overflow:hidden; }
+.counts > div { display:flex; align-items:center; gap:10px; padding:10px 12px; font-size:.875rem; border-top:1px solid var(--line-200); }
+.counts > div:first-child { border-top:0; }
+.counts .r { margin-left:auto; font-weight:650; white-space:nowrap; }
+.counts svg { width:20px; height:20px; }
+
+/* timeline */
+.cal { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; gap:2px 0; font-size:.875rem; }
+.cal .dow { font-size:.6875rem; font-weight:700; color:var(--ink-500); letter-spacing:.04em; height:22px; }
+.cal .d { height:33px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-weight:550; position:relative; }
+.cal .d.past { color:var(--ink-500); font-weight:400; }
+.cal .d.today span { background:var(--brand-600); color:var(--on-brand); width:27px; height:27px; border-radius:50%; display:grid; place-items:center; font-weight:750; }
+.cal .d .m { display:flex; gap:2px; height:6px; }
+.cal .d .m i { width:6px; height:6px; border-radius:2px; background:var(--ink-700); }
+.cal .d .m i.w { background:var(--warning-fill); border-radius:50%; }
+.cal .d .m i.p { background:var(--wait-fg); transform:rotate(45deg) scale(.85); }
+.wk { background:color-mix(in srgb, var(--brand-50) 70%, transparent); border-radius:10px; }
+.ev { display:grid; grid-template-columns:48px 1fr; gap:12px; padding:10px 0; border-top:1px solid var(--line-200); }
+.ev:first-of-type { border-top:0; }
+.ev .date { text-align:center; line-height:1.1; }
+.ev .date b { display:block; font-size:1.25rem; font-weight:800; }
+.ev .date span { font-size:.6875rem; text-transform:uppercase; font-weight:700; color:var(--ink-500); letter-spacing:.05em; }
+.ev .it { display:flex; gap:8px; align-items:flex-start; font-size:.875rem; line-height:1.35; margin:2px 0; }
+.ev .it svg { width:18px; height:18px; flex:none; margin-top:1px; }
+.ev .it .k { font-weight:650; }
+.monthh { font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; font-weight:700; color:var(--ink-700); margin:14px 0 2px; }
+
+/* lifecycle */
+.life { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:14px 0 4px; }
+.life div { text-align:center; font-size:.6875rem; font-weight:650; color:var(--ink-500); line-height:1.2; }
+.life .ln { height:6px; border-radius:3px; background:var(--track); margin-bottom:7px; }
+.life .done .ln { background:var(--success-fill); } .life .done { color:var(--success-fg); }
+.life .now .ln { background:linear-gradient(90deg,var(--brand-600) 40%, var(--track) 40%); } .life .now { color:var(--brand-600); }
+.steps { position:relative; margin-top:4px; }
+.step { display:grid; grid-template-columns:28px 1fr; gap:12px; position:relative; padding-bottom:14px; }
+.step:before { content:""; position:absolute; left:13px; top:28px; bottom:0; width:2px; background:var(--line-200); }
+.step:last-child:before { display:none; }
+.step .dot { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--neutral-bg); color:var(--ink-500); border:2px solid var(--surface-1); }
+.step .dot svg { width:16px; height:16px; }
+.step .dot.ok { background:var(--success-fill); color:#fff; }
+.step .dot.now { background:var(--brand-600); color:var(--on-brand); }
+.step .dot.wait { background:var(--wait-bg); color:var(--wait-fg); }
+.step .t { font-weight:650; font-size:.9375rem; line-height:1.3; }
+.step .s { font-size:.8125rem; color:var(--ink-700); margin-top:2px; }
+.step .row { margin-top:6px; }
+
+/* offers */
+.search { height:48px; border-radius:var(--r-md); background:var(--surface-1); border:1.5px solid var(--control-border); display:flex; align-items:center; gap:10px; padding:0 14px; color:var(--ink-500); font-size:1rem; }
+.search svg { width:20px; height:20px; }
+.offer { background:var(--surface-1); border:1px solid var(--line-200); border-radius:var(--r-lg); box-shadow:var(--e1); padding:14px; margin-bottom:10px; }
+.offer .top { display:grid; grid-template-columns:36px 1fr auto; gap:12px; align-items:start; }
+.offer .bank { font-size:.8125rem; font-weight:650; color:var(--ink-500); }
+.offer .name { font-size:.9375rem; font-weight:650; line-height:1.3; }
+.offer .val { text-align:right; }
+.offer .val b { display:block; font-size:1.25rem; font-weight:800; letter-spacing:-.01em; white-space:nowrap; }
+.offer .val span { font-size:.75rem; color:var(--ink-500); font-weight:600; }
+.effort { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--line-200); }
+.effort div { font-size:.75rem; color:var(--ink-500); font-weight:600; line-height:1.25; }
+.effort div b { display:block; font-size:.875rem; color:var(--ink-900); font-weight:700; margin-top:2px; }
+.meter { display:inline-flex; gap:2px; margin-right:5px; vertical-align:-1px; }
+.meter i { width:5px; height:12px; border-radius:1.5px; background:var(--track); }
+.meter i.f { background:var(--ink-700); }
+.tags { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+
+/* setup */
+.stepper { display:flex; gap:6px; margin:4px 0 14px; }
+.stepper i { flex:1; height:4px; border-radius:2px; background:var(--track); }
+.stepper i.f { background:var(--brand-600); }
+.q { font-size:1.25rem; font-weight:800; line-height:1.25; margin:0 0 4px; }
+.opt { display:flex; gap:12px; align-items:center; padding:14px; border:1.5px solid var(--control-border); border-radius:var(--r-md); margin-top:8px; background:var(--surface-1); min-height:56px; }
+.opt.on { border:2px solid var(--brand-600); background:var(--brand-50); }
+.radio { width:22px; height:22px; border-radius:50%; border:2px solid var(--control-border); flex:none; display:grid; place-items:center; }
+.opt.on .radio { border-color:var(--brand-600); }
+.opt.on .radio:after { content:""; width:10px; height:10px; border-radius:50%; background:var(--brand-600); }
+.opt .t { font-weight:650; font-size:.9375rem; line-height:1.3; }
+.opt .s { font-size:.8125rem; color:var(--ink-700); }
+.answered { display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--surface-1); border:1px solid var(--line-200); border-radius:var(--r-md); font-size:.875rem; margin-bottom:16px; }
+.answered svg { width:20px; height:20px; color:var(--success-fill); }
+.answered a { margin-left:auto; color:var(--brand-600); font-weight:650; }
+.toggle { width:46px; height:28px; border-radius:14px; background:var(--brand-600); position:relative; flex:none; }
+.toggle:after { content:""; position:absolute; right:3px; top:3px; width:22px; height:22px; border-radius:50%; background:#fff; }
+.bottom { position:absolute; left:0; right:0; bottom:0; padding:12px 16px 28px; background:var(--surface-1); border-top:1px solid var(--line-200); }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; font-size:.875rem; }
+.kv dt { color:var(--ink-500); font-weight:600; } .kv dd { margin:0; font-weight:600; }
+
+/* rewards */
+.bars { display:grid; grid-template-columns:repeat(12,1fr); gap:5px; align-items:end; height:76px; margin-top:12px; }
+.bars div { display:flex; flex-direction:column; justify-content:flex-end; gap:2px; height:100%; }
+.bars i { display:block; border-radius:3px 3px 0 0; background:var(--success-fill); }
+.bars i.w { background:repeating-linear-gradient(45deg, var(--wait-fg) 0 2px, transparent 2px 5px); border:1.5px solid var(--wait-fg); border-radius:3px; }
+.blabels { display:grid; grid-template-columns:repeat(12,1fr); gap:5px; text-align:center; font-size:.625rem; color:var(--ink-500); font-weight:650; margin-top:4px; }
+.split { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px; }
+.split div { background:var(--surface-2); border-radius:var(--r-md); padding:10px; border:1px solid var(--line-200); }
+.split b { display:block; font-size:1.0625rem; font-weight:800; }
+.split span { font-size:.75rem; color:var(--ink-700); font-weight:600; display:flex; gap:4px; align-items:center; }
+.split svg { width:14px; height:14px; }
+.li { display:grid; grid-template-columns:28px 1fr auto; gap:10px; align-items:center; padding:10px 0; border-top:1px solid var(--line-200); }
+.li:first-of-type { border-top:0; }
+.li .t { font-size:.9375rem; font-weight:600; line-height:1.25; }
+.li .s { font-size:.75rem; color:var(--ink-700); }
+.li .a { text-align:right; font-weight:750; font-size:.9375rem; white-space:nowrap; }
+.li .a small { display:block; font-weight:600; }
+
+/* toast */
+.toast { position:absolute; left:12px; right:12px; bottom:96px; background:#24282f; color:#fff; border-radius:14px; padding:12px 12px 12px 14px; display:flex; gap:10px; align-items:center; box-shadow:var(--e2); font-size:.875rem; line-height:1.35; }
+.dark .toast { background:#eef0f4; color:#111318; }
+.toast svg { width:22px; height:22px; color:#5ee0a0; flex:none; }
+.dark .toast svg { color:#1e5e40; }
+.toast .u { margin-left:auto; height:40px; padding:0 14px; border-radius:10px; display:grid; place-items:center; font-weight:750; color:#a9c2ff; border:1.5px solid rgba(255,255,255,.3); }
+.dark .toast .u { color:#1d4ed8; border-color:rgba(17,19,24,.3); }
+.pulse { box-shadow:0 0 0 3px color-mix(in srgb, var(--success-fill) 45%, transparent), var(--e1) !important; }
+
+/* empty */
+.hello { text-align:left; padding:8px 4px 4px; }
+.hello h3 { font-size:1.375rem; line-height:1.2; margin:4px 0 6px; font-weight:800; letter-spacing:-.01em; }
+.path { display:grid; grid-template-columns:44px 1fr 20px; gap:12px; align-items:center; background:var(--surface-1); border:1px solid var(--line-200); box-shadow:var(--e1); border-radius:var(--r-lg); padding:14px; margin-bottom:10px; }
+.path .ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:var(--brand-50); color:var(--brand-600); }
+.path .ic svg { width:24px; height:24px; }
+.path .t { font-weight:700; font-size:1rem; line-height:1.3; }
+.path .s { font-size:.8125rem; color:var(--ink-700); line-height:1.35; margin-top:2px; }
+.path > svg { width:20px; height:20px; color:var(--ink-500); }
+.path.primary { border:2px solid var(--brand-600); }
+.tpl { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.tpl span { font-size:.8125rem; font-weight:600; padding:7px 10px; border-radius:var(--r-full); background:var(--surface-2); border:1px solid var(--line-200); display:inline-flex; gap:6px; align-items:center; }
+.safe { background:var(--success-bg); color:var(--success-fg); border-radius:var(--r-lg); padding:12px 14px; display:grid; grid-template-columns:24px 1fr; gap:10px; font-size:.875rem; line-height:1.4; margin-top:14px; }
+.safe svg { width:24px; height:24px; }
+.safe b { color:var(--success-fg); }
+
+.note { background:#fff; border-radius:16px; padding:22px 26px; margin-top:44px; display:grid; grid-template-columns:repeat(4,1fr); gap:28px; font-size:14px; line-height:1.5; color:#3b414c; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.note h5 { margin:0 0 6px; font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:#111318; }
+.note p { margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ---------- Icon sprite ---------- -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-check-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" stroke-width="2.4"/></symbol>
+    <symbol id="i-pace" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></symbol>
+    <symbol id="i-behind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17h.01"/></symbol>
+    <symbol id="i-risk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 2.8h7.6l5.4 5.4v7.6l-5.4 5.4H8.2l-5.4-5.4V8.2z"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+    <symbol id="i-q" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.3-.9.8-.9 1.5M12 16.6h.01"/></symbol>
+    <symbol id="i-hour" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6.5h10M10 12h10M10 17.5h10"/><path d="M3.8 6.5l1.4 1.4 2.3-2.6M3.8 12l1.4 1.4 2.3-2.6"/><circle cx="5.5" cy="17.5" r="1.4"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5v7.5h14v-7.5M12 8v12M12 8c-1.5-3.5-5.5-4-5.5-1.5S10 8 12 8zM12 8c1.5-3.5 5.5-4 5.5-1.5S14 8 12 8z"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7"/><path d="M9.5 16.2c.9.2 1.8.3 2.8.3 3 0 5.5-1.1 5.5-2.5v-3.6M14.5 10.3c2-.2 3.3-.9 3.3-1.8"/><path d="M3.5 11v4c0 1.4 2.5 2.5 5.5 2.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5h16M6 20.5V4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v16M14.5 12.5h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 19.5h15"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4.5 19.5h15"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM18.5 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M17 20V4M13.5 7.5L17 4l3.5 3.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Bonus Board · Direction C · <span>Agenda</span></h1>
+      <p>The app as a to-do-next coach. Home is one prioritised list of what to do next, across every bank goal, sorted by urgency × money, with a weekly pace per goal. Every promo has a lifecycle from sign-up to "you can close the account". Sample data: Tuesday 8 December 2026.</p>
+    </div>
+    <div class="legend">
+      <span class="chip c-ok"><svg><use href="#i-check"/></svg>Done</span>
+      <span class="chip c-info"><svg><use href="#i-pace"/></svg>On pace</span>
+      <span class="chip c-warn"><svg><use href="#i-behind"/></svg>Behind pace</span>
+      <span class="chip c-risk"><svg><use href="#i-risk"/></svg>At risk</span>
+      <span class="chip c-wait"><svg><use href="#i-hour"/></svg>Waiting on bank</span>
+      <span class="chip c-neu"><svg><use href="#i-q"/></svg>Not logged</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+  <!-- ======================= 1. AGENDA HOME ======================= -->
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll">
+        <div class="appbar">
+          <div class="ttl"><small>Tuesday 8 December · 24 days left</small><h2>Agenda</h2></div>
+          <div class="iconbtn" aria-label="Settings"><svg><use href="#i-gear"/></svg></div>
+        </div>
+        <div class="hero">
+          <div class="overline">At stake in December</div>
+          <div class="money tnum">1 269 Kč <span class="plus">+</span> 50 €</div>
+          <div class="stack" role="img" aria-label="2 done, 3 on pace, 1 behind pace, 1 not logged">
+            <i style="width:28%;background:var(--success-fill)"></i><i style="width:40%;background:var(--brand-600)"></i><i style="width:16%;background:var(--warning-fill)"></i>
+          </div>
+          <div class="keys">
+            <span><svg style="color:var(--success-fill)"><use href="#i-check"/></svg>2 done</span>
+            <span><svg style="color:var(--brand-600)"><use href="#i-pace"/></svg>3 on pace</span>
+            <span><svg style="color:var(--warning-fill)"><use href="#i-behind"/></svg>1 behind</span>
+          </div>
+        </div>
+
+        <div class="gh"><h3>Needs attention</h3><span>2</span></div>
+        <div class="task warn">
+          <div class="badge b-rev">Rv</div>
+          <div>
+            <p class="act">Spend <span class="tnum">80 €</span> more with Revolut</p>
+            <div class="why">12 days left · <b class="tnum">≈ 47 € a week</b> · for the <b>50 € welcome bonus</b></div>
+            <div class="bar warn" role="progressbar" aria-valuetext="120 of 200 euro, behind pace"><i style="width:60%"></i><span class="tick" style="left:63.5%"></span></div>
+            <div class="meta"><span class="chip c-warn"><svg><use href="#i-behind"/></svg>Behind pace</span><span class="sub tnum">120 / 200 € · pace 127 €</span></div>
+          </div>
+          <div class="quick">+ €</div>
+        </div>
+        <div class="task">
+          <div class="badge b-air">AB</div>
+          <div>
+            <p class="act">Pay the Air Bank card statement in full</p>
+            <div class="why">Due <b>Sat 12 Dec</b> · avoids ≈ 180 Kč interest</div>
+            <div class="meta"><span class="chip c-warn"><svg><use href="#i-hour"/></svg>Due in 4 days</span></div>
+          </div>
+          <div class="box" role="checkbox" aria-checked="false"></div>
+        </div>
+
+        <div class="gh"><h3>This week</h3><span>Ends Sun 13 Dec</span></div>
+        <div class="task">
+          <div class="badge b-csob">ČS</div>
+          <div>
+            <p class="act">Make 3 more payments with ČSOB Visa</p>
+            <div class="why">by 31 Dec · <b>≈ 1 a week</b> · protects the <b>99 Kč fee waiver</b> and <b>500 Kč Plus Konto</b> month</div>
+            <div class="dots" role="img" aria-label="2 of 5 payments"><i class="f"></i><i class="f"></i><i></i><i></i><i></i><span class="lbl tnum">2 of 5</span></div>
+            <div class="meta"><span class="chip c-info"><svg><use href="#i-pace"/></svg>On pace</span><span class="sub">counts for 2 goals</span></div>
+          </div>
+          <div class="quick">+1</div>
+        </div>
+        <div class="task">
+          <div class="badge b-uc">UC</div>
+          <div>
+            <p class="act">Check UniCredit paid <span class="tnum">400 Kč</span> for November</p>
+            <div class="why">Expected by <b>Tue 15 Dec</b></div>
+            <div class="meta"><span class="chip c-wait"><svg><use href="#i-hour"/></svg>Waiting on bank</span></div>
+          </div>
+          <div class="quick ghost" style="font-size:.875rem">Arrived</div>
+        </div>
+        <div class="gh"><h3>Later this month</h3><span>3</span></div>
+        <div class="task">
+          <div class="badge b-air">AB</div>
+          <div>
+            <p class="act">Log the Air Bank savings balance on 31 Dec</p>
+            <div class="why">needs ≥ 50 000 Kč · keeps the 4 % rate (≈ 170 Kč)</div>
+          </div>
+          <div class="quick" style="font-size:.875rem">Set</div>
+        </div>
+      </div>
+      <div class="fade"></div>
+      <div class="fab"><svg><use href="#i-plus"/></svg>Log payment</div>
+      <nav class="tabbar">
+        <div class="tab on"><svg><use href="#i-list"/></svg><span>Agenda</span><b class="cnt">2</b></div>
+        <div class="tab"><svg><use href="#i-cal"/></svg><span>Calendar</span></div>
+        <div class="tab"><svg><use href="#i-gift"/></svg><span>Offers</span></div>
+        <div class="tab"><svg><use href="#i-coins"/></svg><span>Rewards</span></div>
+      </nav>
+    </div>
+    <figcaption><b><span class="n">1</span>Agenda (home)</b>One list of next actions across all goals, phrased as verbs with what's left, a weekly pace and the money each protects. Grouped by when to act, not by goal. The pace tick on the bar shows where you should be today. Conditions shared by two goals merge into one action.</figcaption>
+  </figure>
+
+  <!-- ======================= 2. QUICK LOG ======================= -->
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll" style="filter:saturate(.7)">
+        <div class="appbar"><div class="ttl"><small>Tuesday 8 December</small><h2>Agenda</h2></div><div class="iconbtn"><svg><use href="#i-gear"/></svg></div></div>
+        <div class="hero"><div class="overline">At stake in December</div><div class="money tnum">1 269 Kč <span class="plus">+</span> 50 €</div><div class="stack"><i style="width:28%;background:var(--success-fill)"></i><i style="width:40%;background:var(--brand-600)"></i><i style="width:16%;background:var(--warning-fill)"></i></div></div>
+      </div>
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-labelledby="lg-t" aria-modal="true">
+        <div class="grab"></div>
+        <div class="row" style="justify-content:space-between"><h3 id="lg-t" style="margin:0">Log a payment</h3><div class="iconbtn" style="box-shadow:none" aria-label="Close"><svg><use href="#i-x"/></svg></div></div>
+        <div class="seg" style="margin-top:12px"><span class="on">Card payment</span><span>Incoming</span><span>Balance</span></div>
+        <span class="field-l">Card</span>
+        <div class="pills" style="margin:0;flex-wrap:wrap">
+          <span class="pill on"><span class="badge xs b-csob">ČS</span>ČSOB Visa</span>
+          <span class="pill"><span class="badge xs b-rev">Rv</span>Revolut</span>
+          <span class="pill"><span class="badge xs b-air">AB</span>Air Bank</span>
+        </div>
+        <label class="field-l" for="amt">Amount <span class="muted" style="font-weight:500">(optional, only spend goals use it)</span></label>
+        <div class="field tnum" id="amt">340<span class="caret"></span><span class="cur">Kč</span></div>
+        <span class="field-l">When</span>
+        <div class="seg"><span class="on">Today</span><span>Yesterday</span><span>Pick a date</span></div>
+        <span class="field-l">This payment counts towards</span>
+        <div class="counts">
+          <div><svg style="color:var(--success-fill)"><use href="#i-check-c"/></svg>ČSOB fee waiver<span class="r tnum">payment 3 of 5</span></div>
+          <div><svg style="color:var(--success-fill)"><use href="#i-check-c"/></svg>Plus Konto bonus · Dec<span class="r tnum">payment 3 of 5</span></div>
+        </div>
+        <div class="btn primary" style="margin-top:16px">Log 340 Kč payment</div>
+      </div>
+    </div>
+    <figcaption><b><span class="n">2</span>Quick log: one payment, every goal</b>"Log payment" (FAB and PWA home-screen shortcut) asks for card, optional amount and date. The preview shows each condition it will feed before you commit. Labelled field with a visible currency suffix (fixes visual P0-1); input is never discarded on error.</figcaption>
+  </figure>
+
+  <!-- ======================= 3. CALENDAR ======================= -->
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll">
+        <div class="appbar">
+          <div class="ttl"><small>Every deadline, in one place</small><h2>Calendar</h2></div>
+          <div class="iconbtn" aria-label="Export to calendar"><svg><use href="#i-dl"/></svg></div>
+        </div>
+        <div class="card" style="padding:12px 10px 8px">
+          <div class="row" style="justify-content:space-between;padding:0 6px 6px"><b>December 2026</b><span class="sub">Show: all dates <svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-down"/></svg></span></div>
+          <div class="cal tnum">
+            <div class="dow">MO</div><div class="dow">TU</div><div class="dow">WE</div><div class="dow">TH</div><div class="dow">FR</div><div class="dow">SA</div><div class="dow">SU</div>
+            <div class="d"></div><div class="d past">1</div><div class="d past">2</div><div class="d past">3</div><div class="d past">4</div><div class="d past">5</div><div class="d past">6</div>
+            <div class="d past wk">7</div><div class="d today wk"><span>8</span></div><div class="d wk">9</div><div class="d wk">10</div><div class="d wk">11</div><div class="d wk">12<span class="m"><i class="w"></i></span></div><div class="d wk">13</div>
+            <div class="d">14</div><div class="d">15<span class="m"><i class="p"></i></span></div><div class="d">16</div><div class="d">17</div><div class="d">18</div><div class="d">19<span class="m"><i class="w"></i></span></div><div class="d">20</div>
+            <div class="d">21</div><div class="d">22</div><div class="d">23</div><div class="d">24</div><div class="d">25</div><div class="d">26</div><div class="d">27</div>
+            <div class="d">28</div><div class="d">29</div><div class="d">30</div><div class="d">31<span class="m"><i></i><i></i><i></i></span></div><div class="d"></div><div class="d"></div><div class="d"></div>
+          </div>
+          <div class="keys" style="padding:4px 6px 4px;margin-top:4px"><span><i style="width:8px;height:8px;border-radius:2px;background:var(--ink-700)"></i>Condition due</span><span><i style="width:8px;height:8px;border-radius:50%;background:var(--warning-fill)"></i>Needs attention</span><span><i style="width:7px;height:7px;transform:rotate(45deg);background:var(--wait-fg)"></i>Payout</span></div>
+        </div>
+
+        <div class="monthh">December</div>
+        <div class="ev"><div class="date tnum"><span>Sat</span><b>12</b></div><div>
+          <div class="it"><svg style="color:var(--warning-fill)"><use href="#i-flag"/></svg><span><span class="k">Air Bank statement</span> · pay in full</span></div></div></div>
+        <div class="ev"><div class="date tnum"><span>Tue</span><b>15</b></div><div>
+          <div class="it"><svg style="color:var(--wait-fg)"><use href="#i-coins"/></svg><span><span class="k">UniCredit pays 400 Kč</span> · for November</span></div></div></div>
+        <div class="ev"><div class="date tnum"><span>Sat</span><b>19</b></div><div>
+          <div class="it"><svg style="color:var(--warning-fill)"><use href="#i-flag"/></svg><span><span class="k">Revolut window ends</span> · 80 € still to spend</span></div></div></div>
+        <div class="ev"><div class="date tnum"><span>Thu</span><b>31</b></div><div>
+          <div class="it"><svg><use href="#i-flag"/></svg><span><span class="k">Month end</span> · ČSOB 5 payments, Air Bank balance</span></div>
+          <div class="it"><svg style="color:var(--brand-600)"><use href="#i-door"/></svg><span><span class="k">Sign-up closes</span> · ČSOB SS 8 000 Kč (saved)</span></div></div></div>
+        <div class="monthh">January 2027</div>
+        <div class="ev"><div class="date tnum"><span>Fri</span><b>15</b></div><div>
+          <div class="it"><svg style="color:var(--wait-fg)"><use href="#i-coins"/></svg><span><span class="k">ČSOB pays 500 Kč</span> · Plus Konto, December</span></div></div></div>
+      </div>
+      <div class="fade"></div>
+      <nav class="tabbar">
+        <div class="tab"><svg><use href="#i-list"/></svg><span>Agenda</span><b class="cnt">2</b></div>
+        <div class="tab on"><svg><use href="#i-cal"/></svg><span>Calendar</span></div>
+        <div class="tab"><svg><use href="#i-gift"/></svg><span>Offers</span></div>
+        <div class="tab"><svg><use href="#i-coins"/></svg><span>Rewards</span></div>
+      </nav>
+    </div>
+    <figcaption><b><span class="n">3</span>Calendar: every date that matters</b>Month ends, promo windows, sign-up closing dates of saved offers, expected payouts and "keep open until" dates. Marker shapes differ, not just colours. The export button writes an .ics with alarms, which is the reliable reminder channel for a local-only PWA.</figcaption>
+  </figure>
+
+  <!-- ======================= 4. LIFECYCLE DETAIL ======================= -->
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll">
+        <div class="appbar">
+          <div class="iconbtn" aria-label="Back"><svg><use href="#i-back"/></svg></div>
+          <div class="row"><div class="iconbtn" aria-label="Add dates to calendar"><svg><use href="#i-cal"/></svg></div><div class="iconbtn" style="width:auto;padding:0 16px;font-weight:650;font-size:.9375rem">Edit</div></div>
+        </div>
+        <div class="row" style="gap:12px;margin-bottom:4px"><span class="badge b-csob">ČS</span><div><div class="sub" style="font-weight:600">ČSOB · Plus Konto</div><h2 style="margin:0;font-size:1.375rem;line-height:1.2;font-weight:800">New account bonus</h2></div></div>
+        <div class="split" style="margin-top:14px">
+          <div><b class="tnum">3 000 Kč</b><span>Up to</span></div>
+          <div><b class="tnum" style="color:var(--wait-fg)">500 Kč</b><span><svg><use href="#i-hour"/></svg>Waiting</span></div>
+          <div><b class="tnum" style="color:var(--success-fg)">0 Kč</b><span><svg><use href="#i-check"/></svg>Received</span></div>
+        </div>
+        <div class="life" role="list" aria-label="Promo lifecycle: step 2 of 5">
+          <div class="done" role="listitem"><div class="ln"></div>Signed up</div>
+          <div class="now" role="listitem"><div class="ln"></div>Conditions<br>2 of 6 mo</div>
+          <div role="listitem"><div class="ln"></div>Payouts</div>
+          <div role="listitem"><div class="ln"></div>Keep open</div>
+          <div role="listitem"><div class="ln"></div>Can close</div>
+        </div>
+
+        <div class="card" style="margin-top:12px;padding:14px">
+          <div class="row" style="justify-content:space-between"><b>December · month 2</b><span class="chip c-info"><svg><use href="#i-pace"/></svg>On pace</span></div>
+          <div class="dots"><i class="f"></i><i class="f"></i><i></i><i></i><i></i><span class="lbl">2 of 5 card payments · ≈ 1 a week</span></div>
+          <div class="dots"><i class="g"></i><span class="lbl tnum"><b style="color:var(--success-fg)">✓</b> 15 000 Kč incoming · done 1 Dec</span></div>
+        </div>
+
+        <div class="steps">
+          <div class="step"><div class="dot ok"><svg><use href="#i-check"/></svg></div><div><div class="t">Opened the account · 14 Nov</div><div class="s">Opened in ČSOB Smart · from the offers list</div></div></div>
+          <div class="step"><div class="dot wait"><svg><use href="#i-hour"/></svg></div><div><div class="t">November met · 500 Kč due by 15 Dec</div><div class="row"><span class="pill" style="height:36px">Arrived</span><span class="pill" style="height:36px">Not yet</span></div></div></div>
+          <div class="step"><div class="dot now"><svg><use href="#i-pace"/></svg></div><div><div class="t">December, January · 500 Kč each</div><div class="s">Then Feb–Apr: 10 % back on card payments, up to 500 Kč/month</div></div></div>
+          <div class="step"><div class="dot"><svg><use href="#i-lock"/></svg></div><div><div class="t">Keep the account until 14 Nov 2027</div><div class="s">Closing earlier can claw back the bonus</div></div></div>
+        </div>
+        <div class="card" style="padding:4px 14px;margin-top:2px">
+          <div class="li"><svg class="i" style="color:var(--success-fill)"><use href="#i-shield"/></svg><div><div class="t">Terms unchanged since you started</div><div class="s">Checked against csob.cz on 7 Dec</div></div><svg class="i" style="color:var(--ink-500)"><use href="#i-chev"/></svg></div>
+          <div class="li"><svg class="i" style="color:var(--ink-700)"><use href="#i-doc"/></svg><div><div class="t">Terms, notes &amp; 3 sources</div><div class="s">Who qualifies · under 27: no income condition</div></div><svg class="i" style="color:var(--ink-500)"><use href="#i-chev"/></svg></div>
+        </div>
+      </div>
+      <div class="fade" style="bottom:0"></div>
+    </div>
+    <figcaption><b><span class="n">4</span>Promo detail: the full lifecycle</b>Signed up → meet conditions → payout → keep open → can close. Money is the headline (up to, waiting, received). "Did it arrive?" closes the loop that today lives in spreadsheets. The goal remembers its offer, so terms, sources and "terms changed" alerts are one tap away (UX P0-2).</figcaption>
+  </figure>
+
+  <!-- ======================= 5. OFFERS FEED ======================= -->
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll">
+        <div class="appbar">
+          <div class="ttl"><small>Updated 7 Dec · 3 new since you looked</small><h2>Offers</h2></div>
+          <div class="iconbtn" aria-label="Sort"><svg><use href="#i-sort"/></svg></div>
+        </div>
+        <div class="search"><svg><use href="#i-search"/></svg>Search 37 current offers</div>
+        <div class="pills">
+          <span class="pill on"><svg><use href="#i-check"/></svg>For me</span>
+          <span class="pill">Ending soon · 9</span>
+          <span class="pill">Accounts</span>
+          <span class="pill">Savings</span>
+        </div>
+        <div class="row sub" style="margin:0 2px 10px;justify-content:space-between"><span><b style="color:var(--ink-900)">Best value for effort</b> · 4 hidden (you're already a client)</span></div>
+
+        <div class="offer">
+          <div class="top">
+            <span class="badge b-rb">RB</span>
+            <div><div class="bank">Raiffeisenbank · new account</div><div class="name">500 Kč a month for 6 months with 3 card payments</div></div>
+            <div class="val"><b class="tnum">3 000 Kč</b><span>up to</span></div>
+          </div>
+          <div class="effort">
+            <div>Effort<b><span class="meter"><i class="f"></i><i></i><i></i></span>Light</b></div>
+            <div>Per action<b class="tnum">≈ 167 Kč</b></div>
+            <div>Sign up by<b>31 Dec</b></div>
+          </div>
+          <div class="tags"><span class="chip c-ok"><svg><use href="#i-shield"/></svg>Confirmed by the bank</span><span class="chip c-neu"><svg><use href="#i-new"/></svg>New 7 Dec</span></div>
+        </div>
+
+        <div class="offer">
+          <div class="top">
+            <span class="badge b-ss">SS</span>
+            <div><div class="bank">ČSOB Stavební spořitelna</div><div class="name">State support matched, up to 8 000 Kč over 6 years</div></div>
+            <div class="val"><b class="tnum">8 000 Kč</b><span>over 6 years</span></div>
+          </div>
+          <div class="effort">
+            <div>Effort<b><span class="meter"><i class="f"></i><i class="f"></i><i class="f"></i></span>Heavy</b></div>
+            <div>Lock-in<b>6 years</b></div>
+            <div>Sign up by<b>31 Dec</b></div>
+          </div>
+          <div class="tags"><span class="chip c-info"><svg><use href="#i-bookmark"/></svg>Saved · reminder on</span></div>
+        </div>
+
+        <div class="offer">
+          <div class="top">
+            <span class="badge b-uc">UC</span>
+            <div><div class="bank">UniCredit Bank · new account</div><div class="name">400 Kč for every month with 10 card payments</div></div>
+            <div class="val"><b class="tnum">4 000 Kč</b><span>up to</span></div>
+          </div>
+          <div class="effort">
+            <div>Effort<b><span class="meter"><i class="f"></i><i class="f"></i><i></i></span>Medium</b></div>
+            <div>Per action<b class="tnum">≈ 40 Kč</b></div>
+            <div>Status<b style="color:var(--success-fg)">Tracking</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="fade"></div>
+      <nav class="tabbar">
+        <div class="tab"><svg><use href="#i-list"/></svg><span>Agenda</span><b class="cnt">2</b></div>
+        <div class="tab"><svg><use href="#i-cal"/></svg><span>Calendar</span></div>
+        <div class="tab on"><svg><use href="#i-gift"/></svg><span>Offers</span></div>
+        <div class="tab"><svg><use href="#i-coins"/></svg><span>Rewards</span></div>
+      </nav>
+    </div>
+    <figcaption><b><span class="n">5</span>Offers: a discovery feed ranked by value for effort</b>The list starts above the fold. "For me" hides new-client offers at banks you already use (from your accounts, on-device). Each card shows effort, value per action or lock-in, and sign-up date. Offers you track or save say so, which prevents duplicates.</figcaption>
+  </figure>
+
+  <!-- ======================= 6. GUIDED SETUP ======================= -->
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll" style="padding-bottom:110px">
+        <div class="appbar">
+          <div class="iconbtn" aria-label="Close"><svg><use href="#i-x"/></svg></div>
+          <span class="sub" style="font-weight:650">Track this offer · step 2 of 3</span>
+          <span style="width:44px"></span>
+        </div>
+        <div class="stepper"><i class="f"></i><i class="f"></i><i></i></div>
+        <div class="row" style="gap:12px;margin-bottom:14px"><span class="badge sm b-rb">RB</span><div class="sub"><b style="color:var(--ink-900)">Raiffeisenbank new account</b><br>500 Kč a month × 6 · sign up by 31 Dec</div></div>
+        <div class="answered"><svg><use href="#i-check-c"/></svg><span>Opened the account on <b>Thu 3 Dec</b></span><a>Change</a></div>
+
+        <p class="q">Which account will you use?</p>
+        <div class="sub">Payments on this card will count towards the bonus.</div>
+        <div class="opt on"><span class="radio"></span><span class="badge sm b-rb">RB</span><div><div class="t">New: Raiffeisenbank account</div><div class="s">CZK · created when you save</div></div></div>
+        <div class="opt"><span class="radio"></span><span class="badge sm b-csob">ČS</span><div><div class="t">ČSOB Visa</div><div class="s">Already tracked in 2 goals</div></div></div>
+        <div class="opt" style="border-style:dashed"><svg class="i" style="color:var(--brand-600)"><use href="#i-plus"/></svg><div class="t" style="color:var(--brand-600)">A different card or account</div></div>
+
+        <div class="card" style="margin-top:16px;padding:14px;background:var(--surface-2)">
+          <div class="overline" style="margin-bottom:8px">What we'll track</div>
+          <dl class="kv tnum">
+            <dt>Each month</dt><dd>3 card payments, Dec–May</dd>
+            <dt>Reward</dt><dd>500 Kč a month, up to 3 000 Kč</dd>
+            <dt>Paid</dt><dd>by the 20th of next month</dd>
+            <dt>Keep open</dt><dd>until 3 Dec 2027</dd>
+          </dl>
+          <div class="row" style="margin-top:12px;justify-content:space-between;gap:12px"><span class="sub"><b style="color:var(--ink-900)">Add the 11 dates to my calendar</b><br>Downloads one .ics file</span><span class="toggle" role="switch" aria-checked="true"></span></div>
+        </div>
+      </div>
+      <div class="bottom"><div class="btn primary">Continue</div></div>
+    </div>
+    <figcaption><b><span class="n">6</span>Offer → goal, guided</b>Three short questions instead of a long prefilled form: did you sign up (and when), which account (a new one is created inline, so no dead end, UX P0-1), and confirm. The goal stores the offer id, a numeric reward, payout and keep-open dates. It ends on the new goal with a toast.</figcaption>
+  </figure>
+
+  <!-- ======================= 7. REWARDS ======================= -->
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll">
+        <div class="appbar"><div class="ttl"><small>What your effort earned</small><h2>Rewards</h2></div><div class="seg" style="width:130px"><span class="on">2026</span><span>All</span></div></div>
+        <div class="hero">
+          <div class="overline">Received in 2026</div>
+          <div class="money tnum" style="color:var(--success-fg)">6 336 Kč</div>
+          <div class="bars" role="img" aria-label="Received per month, January to December">
+            <div><i style="height:12%"></i></div><div><i style="height:12%"></i></div><div><i style="height:12%"></i></div><div><i style="height:12%"></i></div><div><i style="height:12%"></i></div><div><i style="height:12%"></i></div>
+            <div><i style="height:12%"></i></div><div><i style="height:12%"></i></div><div><i style="height:20%"></i></div><div><i style="height:100%"></i></div><div><i style="height:12%"></i><i class="w" style="height:22%"></i></div><div><i class="w" style="height:14%"></i></div>
+          </div>
+          <div class="blabels"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+          <div class="split">
+            <div><b class="tnum" style="color:var(--success-fg)">1 089 Kč</b><span><svg><use href="#i-shield"/></svg>Fees avoided</span></div>
+            <div><b class="tnum" style="color:var(--wait-fg)">900 Kč</b><span><svg><use href="#i-hour"/></svg>Waiting</span></div>
+            <div><b class="tnum">99 Kč</b><span><svg><use href="#i-x"/></svg>Missed</span></div>
+          </div>
+        </div>
+        <div class="gh"><h3>Check these months</h3><span>2</span></div>
+        <div class="card" style="padding:4px 14px">
+          <div class="li"><span class="badge sm b-air">AB</span><div><div class="t">Air Bank savings rate</div><div class="s">October, November: no balance logged</div></div><span class="chip c-neu"><svg><use href="#i-q"/></svg>Not logged</span></div>
+          <div class="row" style="padding:0 0 12px 38px;gap:8px"><span class="pill">Mark both met</span><span class="pill">Missed</span></div>
+        </div>
+        <div class="gh"><h3>Waiting on the bank</h3><span>900 Kč</span></div>
+        <div class="card" style="padding:4px 14px">
+          <div class="li"><span class="badge sm b-uc">UC</span><div><div class="t">UniCredit · November</div><div class="s">due by 15 Dec</div></div><div class="a tnum">400 Kč</div></div>
+          <div class="li"><span class="badge sm b-csob">ČS</span><div><div class="t">Plus Konto · November</div><div class="s">due by 15 Dec</div></div><div class="a tnum">500 Kč</div></div>
+        </div>
+        <div class="gh"><h3>Received</h3><span></span></div>
+        <div class="card" style="padding:4px 14px">
+          <div class="li"><span class="badge sm b-kb">KB</span><div><div class="t">KB new client bonus</div><div class="s">21 Oct · can close after 31 Jan</div></div><div class="a tnum" style="color:var(--success-fg)">4 000 Kč</div></div>
+        </div>
+      </div>
+      <div class="fade"></div>
+      <nav class="tabbar">
+        <div class="tab"><svg><use href="#i-list"/></svg><span>Agenda</span><b class="cnt">2</b></div>
+        <div class="tab"><svg><use href="#i-cal"/></svg><span>Calendar</span></div>
+        <div class="tab"><svg><use href="#i-gift"/></svg><span>Offers</span></div>
+        <div class="tab on"><svg><use href="#i-coins"/></svg><span>Rewards</span></div>
+      </nav>
+    </div>
+    <figcaption><b><span class="n">7</span>Rewards: money, not ✓/✗</b>Received, waiting and missed, from numeric rewards and confirmed payouts. Months without data are "Not logged" (dashed ? icon), never shown as "missed", with one-tap back-fill (UX P0-4). The per-goal month grid moves into each goal's detail.</figcaption>
+  </figure>
+
+  <!-- ======================= 8. DARK: after logging ======================= -->
+  <figure>
+    <div class="phone dark">
+      <div class="status"><span>21:14</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll">
+        <div class="appbar">
+          <div class="ttl"><small>Tuesday 8 December · 24 days left</small><h2>Agenda</h2></div>
+          <div class="iconbtn" aria-label="Settings"><svg><use href="#i-gear"/></svg></div>
+        </div>
+        <div class="hero">
+          <div class="overline">At stake in December</div>
+          <div class="money tnum">1 269 Kč <span class="plus">+</span> 50 €</div>
+          <div class="stack"><i style="width:28%;background:var(--success-fill)"></i><i style="width:40%;background:var(--brand-600)"></i><i style="width:16%;background:var(--warning-fill)"></i></div>
+          <div class="keys">
+            <span><svg style="color:var(--success-fill)"><use href="#i-check"/></svg>2 done</span>
+            <span><svg style="color:var(--brand-600)"><use href="#i-pace"/></svg>3 on pace</span>
+            <span><svg style="color:var(--warning-fill)"><use href="#i-behind"/></svg>1 behind</span>
+          </div>
+        </div>
+        <div class="gh"><h3>Needs attention</h3><span>2</span></div>
+        <div class="task warn">
+          <div class="badge b-rev">Rv</div>
+          <div>
+            <p class="act">Spend <span class="tnum">80 €</span> more with Revolut</p>
+            <div class="why">12 days left · <b class="tnum">≈ 47 € a week</b> · for the <b>50 € welcome bonus</b></div>
+            <div class="bar warn"><i style="width:60%"></i><span class="tick" style="left:63.5%"></span></div>
+            <div class="meta"><span class="chip c-warn"><svg><use href="#i-behind"/></svg>Behind pace</span><span class="sub tnum">120 / 200 €</span></div>
+          </div>
+          <div class="quick">+ €</div>
+        </div>
+        <div class="gh"><h3>This week</h3><span>Ends Sun 13 Dec</span></div>
+        <div class="task pulse">
+          <div class="badge b-csob">ČS</div>
+          <div>
+            <p class="act">Make 2 more payments with ČSOB Visa</p>
+            <div class="why">by 31 Dec · <b>≈ 1 a week</b> · protects the <b>99 Kč fee waiver</b> and <b>500 Kč Plus Konto</b> month</div>
+            <div class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><span class="lbl tnum">3 of 5</span></div>
+            <div class="meta"><span class="chip c-info"><svg><use href="#i-pace"/></svg>Ahead of pace</span></div>
+          </div>
+          <div class="quick">+1</div>
+        </div>
+        <div class="task">
+          <div class="badge b-uc">UC</div>
+          <div>
+            <p class="act">Check UniCredit paid <span class="tnum">400 Kč</span></p>
+            <div class="why">Expected by <b>Tue 15 Dec</b></div>
+            <div class="meta"><span class="chip c-wait"><svg><use href="#i-hour"/></svg>Waiting on bank</span></div>
+          </div>
+          <div class="quick ghost" style="font-size:.875rem">Arrived</div>
+        </div>
+      </div>
+      <div class="toast" role="status"><svg><use href="#i-check-c"/></svg><span><b>340 Kč logged</b><br>Counted in 2 goals · ČSOB 3 of 5</span><span class="u">Undo</span></div>
+      <nav class="tabbar">
+        <div class="tab on"><svg><use href="#i-list"/></svg><span>Agenda</span><b class="cnt">2</b></div>
+        <div class="tab"><svg><use href="#i-cal"/></svg><span>Calendar</span></div>
+        <div class="tab"><svg><use href="#i-gift"/></svg><span>Offers</span></div>
+        <div class="tab"><svg><use href="#i-coins"/></svg><span>Rewards</span></div>
+      </nav>
+    </div>
+    <figcaption><b><span class="n">8</span>Dark mode, just after logging</b>Surface steps replace shadows; status keeps icon + word. The task's action text rewrites itself ("2 more"), the card pulses once (motion only under no-preference) and an aria-live toast reports every goal it counted for. Undo stays while focused, ≥ 10 s.</figcaption>
+  </figure>
+
+  <!-- ======================= 9. FIRST RUN ======================= -->
+  <figure>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="si">5G <span class="bat"></span></span></div>
+      <div class="scroll">
+        <div class="appbar"><div class="ttl"><small>Welcome</small><h2>Agenda</h2></div><div class="iconbtn" aria-label="Settings"><svg><use href="#i-gear"/></svg></div></div>
+        <div class="hello">
+          <div class="overline">Nothing to do yet</div>
+          <h3>Never miss a bank bonus condition again.</h3>
+          <p class="sub" style="font-size:.9375rem;margin:0 0 14px">Bonus Board works out what to do next, by when, and what it's worth.</p>
+        </div>
+        <div class="path primary">
+          <div class="ic"><svg><use href="#i-gift"/></svg></div>
+          <div><div class="t">Start from a current offer</div><div class="s">37 Czech promotions, checked 7 Dec. Setup takes 3 questions.</div></div>
+          <svg><use href="#i-chev"/></svg>
+        </div>
+        <div class="path" style="grid-template-columns:44px 1fr">
+          <div class="ic"><svg><use href="#i-card"/></svg></div>
+          <div><div class="t">Track a condition you already have</div><div class="s">Standing benefits, one tap each</div>
+            <div class="tpl"><span><i class="badge xs b-csob" style="font-style:normal">ČS</i>Fee waiver</span><span><i class="badge xs b-air" style="font-style:normal">AB</i>5 payments</span><span><i class="badge xs b-rb" style="font-style:normal">RB</i>Active account</span><span>Custom…</span></div>
+          </div>
+        </div>
+        <div class="path">
+          <div class="ic" style="background:var(--neutral-bg);color:var(--ink-700)"><svg><use href="#i-upload"/></svg></div>
+          <div><div class="t">Restore a backup</div><div class="s">From a .json file you exported earlier</div></div>
+          <svg><use href="#i-chev"/></svg>
+        </div>
+        <div class="safe"><svg><use href="#i-shield"/></svg><div><b>Everything stays on this phone.</b> No account, no bank login, no tracking. Install the app so your browser keeps your data.
+          <div class="btn tonal sm" style="margin-top:10px;display:inline-flex;background:var(--surface-1);color:var(--success-fg)"><svg><use href="#i-dl"/></svg>Install Bonus Board</div></div></div>
+      </div>
+      <nav class="tabbar">
+        <div class="tab on"><svg><use href="#i-list"/></svg><span>Agenda</span></div>
+        <div class="tab"><svg><use href="#i-cal"/></svg><span>Calendar</span></div>
+        <div class="tab"><svg><use href="#i-gift"/></svg><span>Offers</span></div>
+        <div class="tab"><svg><use href="#i-coins"/></svg><span>Rewards</span></div>
+      </nav>
+    </div>
+    <figcaption><b><span class="n">9</span>First run</b>Offers is the lead entry point, then templates for standing benefits, then restore. The privacy promise sits next to the install prompt, which also asks for persistent storage (`navigator.storage.persist()`), so iOS/Safari eviction doesn't wipe the data.</figcaption>
+  </figure>
+
+  </div>
+
+  <div class="note">
+    <div><h5>Tabs</h5><p>Agenda · Calendar · Offers · Rewards. Settings (cards &amp; accounts, backup, reminders) behind the gear. Goal detail/edit opens from any task, date or reward.</p></div>
+    <div><h5>Status language</h5><p>Every state is an icon shape + a word + colour: Done, On pace, Behind pace, At risk, Waiting on bank, Not logged. Colour is never the only signal; account colours never use the status hues.</p></div>
+    <div><h5>Reminders, honestly</h5><p>Local-only PWAs can't schedule notifications reliably. Bonus Board uses the app-icon badge, a PWA "Log payment" shortcut, and an .ics export with alarms that the phone's calendar delivers.</p></div>
+    <div><h5>Push-backs on the brief</h5><p>"Today" is rarely a real deadline for bank conditions, so the first group is "Needs attention" (pace- and due-date-based). The month grid is secondary to the date list. Value-per-effort ranking is shown transparently, not as a hidden score.</p></div>
+  </div>
+</div>
+</body>
+</html>
