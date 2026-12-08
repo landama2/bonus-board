@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
   type Promo, CATEGORY_LABELS, DATA, bankBadge, byValue, changesByDate, dayLong, dayShort, daysLeft, endingSoon, hasGoal, headline,
-  isCurrent, sourceLabel, untilText,
+  isCurrent, isReferral, sourceLabel, untilText,
 } from '../offers';
 import { go } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
@@ -37,22 +37,32 @@ function OfferCard({ p, today }: { p: Promo; today: string }) {
 
 export default function Offers() {
   const today = dayOf(new Date());
+  const [view, setView] = useState<'promos' | 'referrals'>('promos');
   const [cat, setCat] = useState<string>('all');
   const [allChanges, setAllChanges] = useState(false);
   const current = DATA.promos.filter(isCurrent);
   const ended = DATA.promos.filter((p) => !isCurrent(p));
   const soon = endingSoon(current, today);
   const thisMonth = current.filter((p) => p.status === 'active' && p.validUntil && p.validUntil >= today && p.validUntil.slice(0, 7) === today.slice(0, 7));
-  const cats = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[]).filter((k) => current.some((p) => p.category === k));
+  // Referral bonuses get their own view: they run all year and need someone's invite, unlike the banks' own promotions.
+  const inView = (p: Promo) => isReferral(p) === (view === 'referrals');
+  const promoCount = current.filter((p) => !isReferral(p)).length;
+  const referralCount = current.length - promoCount;
+  const cats = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[])
+    .filter((k) => k !== 'referral' && current.some((p) => p.category === k));
   // Active offers first, then upcoming and unclear ones; biggest value first within each.
   const rank = (p: Promo) => (p.status === 'active' ? 0 : 1);
-  const shown = (cat === 'ended' ? ended : current.filter((p) => cat === 'all' || p.category === cat)).sort((a, b) => rank(a) - rank(b) || byValue(a, b));
+  const sorted = (ps: Promo[]) => ps.sort((a, b) => rank(a) - rank(b) || byValue(a, b));
+  const endedHere = ended.filter(inView);
+  const shown = view === 'referrals'
+    ? sorted(current.filter(inView))
+    : sorted(cat === 'ended' ? endedHere : current.filter((p) => inView(p) && (cat === 'all' || p.category === cat)));
   const groups = changesByDate(DATA.changes);
   const latest = groups[0];
 
   return (
     <TabScreen tab="offers" title="Offers">
-      <p className="summary">Czech bank promotions · updated {dayLong(DATA.updated)}</p>
+      <p className="summary">Czech bank, broker and fintech promotions · updated {dayLong(DATA.updated)}</p>
       <div className="stats">
         <div className="stat"><strong>{current.filter((p) => p.status === 'active').length}</strong><span>active</span></div>
         <div className="stat"><strong className="soon-ink">{thisMonth.length}</strong><span>end this month</span></div>
@@ -97,12 +107,28 @@ export default function Offers() {
         </>
       )}
 
-      <div className="pills scroll" role="group" aria-label="Category">
-        <button aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All {current.length}</button>
-        {cats.map((k) => <button key={k} aria-pressed={cat === k} onClick={() => setCat(k)}>{CATEGORY_LABELS[k]}</button>)}
-        {ended.length > 0 && <button aria-pressed={cat === 'ended'} onClick={() => setCat('ended')}>Ended</button>}
-      </div>
+      {referralCount > 0 && (
+        <div className="segmented" role="group" aria-label="Kind of offer">
+          <button aria-pressed={view === 'promos'} onClick={() => setView('promos')}>Promotions {promoCount}</button>
+          <button aria-pressed={view === 'referrals'} onClick={() => setView('referrals')}>Referrals {referralCount}</button>
+        </div>
+      )}
+      {view === 'promos' ? (
+        <div className="pills scroll" role="group" aria-label="Category">
+          <button aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All {promoCount}</button>
+          {cats.map((k) => <button key={k} aria-pressed={cat === k} onClick={() => setCat(k)}>{CATEGORY_LABELS[k]}</button>)}
+          {endedHere.length > 0 && <button aria-pressed={cat === 'ended'} onClick={() => setCat('ended')}>Ended</button>}
+        </div>
+      ) : (
+        <p className="summary">Bonuses for joining through an existing customer’s invite link or code. Most run all year; ask a friend who already uses the service.</p>
+      )}
       {shown.map((p) => <OfferCard key={p.id} p={p} today={today} />)}
+      {view === 'referrals' && endedHere.length > 0 && (
+        <>
+          <h2 className="section-label">Ended</h2>
+          {sorted(endedHere).map((p) => <OfferCard key={p.id} p={p} today={today} />)}
+        </>
+      )}
       <p className="legend">Collected weekly from the banks’ sites and comparison sites. Always check the bank’s terms before signing up.</p>
     </TabScreen>
   );

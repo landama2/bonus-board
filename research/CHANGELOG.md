@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-07 · remaining banks
-8 promotions added (38 in all), CREDITAS savings terms read.
+8 promotions added (50 in all), CREDITAS savings terms read.
 
 **New:** ČSOB Stavební spořitelna state support matched 6 × up to 1 000 Kč + 2 000 Kč for 50 000 Kč (confirmed, until 31 Dec) and 360 Kč a year activity reward (confirmed, sign by 31 Dec);
 Modrá pyramida 3,5 % for 6 years up to 1 000 000 Kč (confirmed) and Spoření 2+ 3 % for 2 years without state support (confirmed);
@@ -14,6 +14,21 @@ CREDITAS One EUR +1,5 % (rules confirmed, whether it still runs unclear).
 
 **Couldn't check:** creditas.cz, jtbank.cz, oberbank.cz, partnersbanka.cz pages (proxy refuses; used aggregators and PDFs). No promotions found at J&T Banka or Oberbank;
 Max banka merged into CREDITAS in 2024 and has no separate offers.
+
+## 2026-12-07 · brokers and fintechs
+12 promotions added: 10 active, 2 unclear. 4 confirmed on the provider's own page or terms PDF.
+
+**New:** XTB Nike share for a 500 Kč deposit and one trade (until 15 Dec or 3 000 participants) and 5 % on uninvested cash for 90 days
+(sign up by 31 Dec); Trading 212 free fractional share (8–100 €); Fondee 500 Kč referral; Portu 3 months without fees;
+Patria free recurring ETFs for active ČSOB clients and for under-30s (confirmed, until 31 Dec) and 50 % off DIP purchase fees (confirmed);
+referrals: Anycoin 300 Kč, Saxo fee credits (confirmed), Wise free transfer (unclear for Czechia); eToro up to 500 USD in shares (unclear, advert only).
+
+**Changed:** No changes.
+
+**Ended:** None. Patria's "Přiveďte nového investora" referral ran until 31 Dec 2025 and no 2026 version was found.
+
+**Couldn't check:** xtb.com, trading212.com, portu.cz, fondee.cz and anycoin.cz refuse automated access; XTB's terms PDF is robots-blocked.
+Revolut: no Czech promotion beyond referrals found (the RevPoints advent calendar page didn't load). Coinbase: no current offer for Czechia found.
 
 ## 2026-12-07 · first full survey
 30 promotions recorded: 21 active, 5 unclear, 4 ended. 7 confirmed on a bank's own page or terms PDF, the rest from aggregators.

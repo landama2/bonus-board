@@ -1045,6 +1045,406 @@
       "notes": "A December report says Buřinka’s bonus ends with the year. The terms PDF was found in search but could not be opened here (host not allowed), so the exact end date is unconfirmed."
     },
     {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "xtb-akcie-nike-2026",
+      "bank": "XTB",
+      "product": "Free share for new clients",
+      "category": "investment",
+      "title": "One Nike share for a new XTB account with a 500 Kč deposit and one trade",
+      "reward": "1 Nike share (NKE.US)",
+      "audience": "new clients 18+ with EU tax residence and no XTB account in the last 12 months; first 3 000 participants",
+      "conditions": [
+        "Enter a partner referral code on the first registration screen; it cannot be added later.",
+        "Accept the promotion terms in the XTB mobile app.",
+        "Within 15 days of opening the account: deposit at least 500 Kč and make one stock or ETF trade of any size (fractions count).",
+        "The share is credited within 3 working days; it cannot be paid out as cash."
+      ],
+      "goal": {
+        "schedule": "window",
+        "days": 15,
+        "conditions": [
+          {
+            "kind": "deposit",
+            "target": 500,
+            "currency": "CZK"
+          },
+          {
+            "kind": "check",
+            "label": "Buy any stock or ETF at XTB"
+          }
+        ]
+      },
+      "validFrom": "2026-11-09",
+      "validUntil": "2026-12-15",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://finex.cz/akce-je-zpet-xtb-rozdava-akcie-nike-odmena-ceka-nejvyse-na-prvnich-3-000-ucastniku/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.finhacker.cz/xtb-uvitaci-bonus/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "Ends early once 3 000 shares are handed out. Terms PDF (akcie.xtb.com) and xtb.com help pages could not be fetched; read on finex.cz, which quotes the rules. No CZK value given because the share price moves; a Nike share was roughly 1 500 to 2 000 Kč during 2026 (a guess)."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "xtb-uvitaci-urok-5-2026",
+      "bank": "XTB",
+      "product": "Welcome interest on uninvested cash",
+      "category": "investment",
+      "title": "5 % p.a. on uninvested cash for the first 90 days at XTB",
+      "reward": "5 % p.a. up to 605 000 Kč for 90 days",
+      "rewardCzk": 5370,
+      "audience": "new clients opening their first XTB account between 14 Sep and 31 Dec 2026",
+      "conditions": [
+        "Each calendar month, buy or sell at least one stock or ETF (an investment plan counts).",
+        "In a month without a trade, cash earns the standard 1,40 % instead.",
+        "The rate applies to balances up to 605 000 Kč; above that, 1,40 %."
+      ],
+      "goal": {
+        "schedule": "monthly",
+        "months": 3,
+        "perMonth": true,
+        "conditions": [
+          {
+            "kind": "check",
+            "label": "Buy or sell a stock or ETF at XTB this month"
+          }
+        ]
+      },
+      "validFrom": "2026-09-14",
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://finex.cz/xtb-laka-nove-klienty-na-5-procentni-urok-co-musite-splnit/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "rewardCzk is the extra over the standard 1,40 % on 605 000 Kč for 90 days (about 5 370 Kč before tax). Read only on finex.cz (28 Sep 2026); xtb.com could not be fetched."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "trading212-free-share",
+      "bank": "Trading 212",
+      "product": "Free fractional share",
+      "category": "investment",
+      "title": "A free fractional share worth 8 to 100 € for a new Trading 212 account",
+      "reward": "Fractional share worth 8–100 €",
+      "rewardCzk": 2500,
+      "audience": "new clients in Czechia or Slovakia, once per person",
+      "conditions": [
+        "Sign up through a referral link or enter a promo code in the app.",
+        "Deposit at least the minimum (reported as 1 € or about 30 Kč) within 10 days of registering.",
+        "The share is picked at random; most are at the low end of the range. Credited within 3 working days."
+      ],
+      "goal": {
+        "schedule": "window",
+        "days": 10,
+        "conditions": [
+          {
+            "kind": "check",
+            "label": "Deposit the minimum to Trading 212"
+          }
+        ]
+      },
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finhacker.cz/trading-212-promo-code-akcie-zdarma/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.trading212.com/en/Invite-a-Friend-Terms",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "rewardCzk is the 100 € best case at about 25 Kč/€; the typical share is worth far less. Trading 212’s Invite-a-Friend terms list Czechia, but the copy read names a campaign period that ended on 3 Dec 2025, so the current period is unconfirmed. finhacker.cz said it was still active on 6 Oct 2026."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "etoro-bonus-akcie-500usd",
+      "bank": "eToro",
+      "product": "Shares for a first deposit",
+      "category": "investment",
+      "title": "Up to 500 USD in shares for a first eToro deposit, by deposit size",
+      "reward": "40 / 100 / 300 / 500 USD in shares for a first deposit of 500 / 1 000 / 5 000 / 10 000 USD",
+      "audience": "new clients in Czechia or Slovakia, one per person or household",
+      "conditions": [
+        "Complete identity and address verification.",
+        "First deposit decides the bonus: 500–999 USD → 40 USD; 1 000–4 999 → 100 USD; 5 000–9 999 → 300 USD; 10 000+ → 500 USD.",
+        "Keep the deposit in the account for at least 90 days, or the bonus is taken back."
+      ],
+      "status": "unclear",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://zpravy.kurzy.cz/873585-etoro-bonus-2026-jak-ziskat-akcie-zdarma-za-zalozeni-uctu-az-500-usd/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "From a paid advert on kurzy.cz (Sep 2026) quoting eToro terms dated 13 Nov 2025; not checked on etoro.com. No CZK value given: the bonus is in USD and needs a large deposit. A 1 % conversion fee applies to CZK deposits."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "fondee-doporuceni-500",
+      "bank": "Fondee",
+      "product": "Referral bonus",
+      "category": "investment",
+      "title": "500 Kč into your Fondee portfolio for signing up with a referral code",
+      "reward": "500 Kč",
+      "rewardCzk": 500,
+      "audience": "adults who have never had a Fondee account (not children’s accounts)",
+      "conditions": [
+        "Register with a referral code or invite link.",
+        "Deposit at least 500 Kč in total within 6 months of registering (several deposits count; it need not be invested).",
+        "Keep at least 1 000 Kč in the account for 3 months after the bonus is credited."
+      ],
+      "goal": {
+        "schedule": "window",
+        "days": 180,
+        "conditions": [
+          {
+            "kind": "deposit",
+            "target": 500,
+            "currency": "CZK"
+          }
+        ]
+      },
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finhacker.cz/fondee-referencni-kod-bonus/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "fondee.cz could not be fetched; terms as described on finhacker.cz (updated 16 Sep 2026). The person who invited you also gets 500 Kč."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "portu-3-mesice-zdarma",
+      "bank": "Portu",
+      "product": "Referral: 3 months without fees",
+      "category": "investment",
+      "title": "Three months of Portu investing with no management fee via a referral code",
+      "reward": "90 days without management fee",
+      "audience": "people who have never had a Portu account",
+      "conditions": [
+        "Register through an invite link or enter a referral code.",
+        "Invest at least 1 000 Kč and make no withdrawals for 6 months after the first deposit.",
+        "The 90 fee-free days start when the first deposit is invested."
+      ],
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finhacker.cz/portu-cz-referencni-kod-ziskejte-3-mesice-investovani-zdarma/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "No CZK value: the saving depends on how much you invest (Portu’s fee is a yearly percentage). portu.cz could not be fetched."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "patria-etf-zdarma-csob-2026",
+      "bank": "Patria",
+      "product": "Free recurring ETF purchases for ČSOB clients",
+      "category": "investment",
+      "title": "No purchase fee on recurring ETF investments for active ČSOB clients",
+      "reward": "100 % off the purchase fee on recurring ETF investments",
+      "audience": "private individuals with a ČSOB current account in CZK and a Patria investment agreement",
+      "conditions": [
+        "Set up recurring ETF investments online (web or app); the indigo robo-advisor is excluded.",
+        "Each month, one of: at least 5 card payments from the ČSOB account (age 18–26); 5 card payments and at least 15 000 Kč incoming (27+); or be a ČSOB Premium or Private Banking client.",
+        "Checked by the 10th of the following month; the discount stops when the conditions are not met."
+      ],
+      "validFrom": "2025-12-01",
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://cdn.patria.cz/Pravidelne-investice-do-ETF-zdarma.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "Run jointly with ČSOB. Cannot be combined with other Patria purchase-fee discounts."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "patria-etf-zdarma-mladi-2026",
+      "bank": "Patria",
+      "product": "Free recurring ETFs for under-30s",
+      "category": "investment",
+      "title": "No purchase fee on recurring ETFs and half-price currency conversion for clients aged 30 or under",
+      "reward": "100 % off recurring ETF purchase fees, 50 % off currency conversion",
+      "audience": "new or existing Patria clients aged 30 or under with a ČSOB account (bank code 0300) registered at Patria",
+      "conditions": [
+        "Register a ČSOB account (code 0300) at Patria for withdrawals.",
+        "Invest through Recurring investments online (web or app); not indigo.",
+        "Stay a Patria client for the whole promotion."
+      ],
+      "validFrom": "2026-01-01",
+      "validUntil": "2026-12-31",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://cdn.patria.cz/Patria-ETF-zdarma-pro-mlade.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "patria-dip-sleva-50",
+      "bank": "Patria",
+      "product": "DIP (long-term investment product)",
+      "category": "investment",
+      "title": "Half-price purchase fees inside a Patria DIP",
+      "reward": "50 % off securities purchase fees in a DIP",
+      "audience": "any Patria client with a DIP, new or existing",
+      "conditions": [
+        "Open a DIP (dlouhodobý investiční produkt) at Patria.",
+        "The discount applies automatically to every executed purchase order, through any channel."
+      ],
+      "validFrom": "2024-06-01",
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://finance.patria.cz/dip/public/Pravidla_kampane_50_sleva_DIP.pdf",
+          "kind": "terms",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "No fixed end: runs until Patria writes the discount into its fee schedule. A DIP adds a tax deduction of up to 48 000 Kč a year, separate from this promotion."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "anycoin-doporuceni",
+      "bank": "Anycoin",
+      "product": "Referral bonus",
+      "category": "referral",
+      "title": "300 Kč for a new Anycoin user invited by a friend",
+      "reward": "300 Kč for the new user, 500 Kč for the friend who invited them",
+      "rewardCzk": 300,
+      "conditions": [
+        "Register through a verified user’s referral link.",
+        "Make a transaction of at least 10 000 Kč; the inviting friend gets 500 Kč within a working day."
+      ],
+      "goal": {
+        "schedule": "once",
+        "conditions": [
+          {
+            "kind": "spend",
+            "target": 10000,
+            "currency": "CZK",
+            "label": "Buy crypto on Anycoin"
+          }
+        ]
+      },
+      "status": "active",
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://finex.cz/recenze/anycoin/",
+          "kind": "aggregator",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "From finex.cz (updated 24 Nov 2026); it does not state the new user’s conditions for the 300 Kč, so the 10 000 Kč transaction may apply only to the referrer’s reward. anycoin.cz could not be fetched."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "saxo-pozvani-pratel",
+      "bank": "Saxo Bank",
+      "product": "Invite a friend",
+      "category": "referral",
+      "title": "Trading fee credits for a new Saxo client invited by a friend",
+      "reward": "Fee credits (amount shown in the invite)",
+      "audience": "new Saxo clients who join through a referral link",
+      "conditions": [
+        "Join through a friend’s referral link, get approved and deposit funds.",
+        "Commissions are refunded at the end of each trading day until the credits run out.",
+        "Credits expire 90 days after the first deposit."
+      ],
+      "status": "active",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.home.saxo/cs-cz/accounts/referrals",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "The page does not state the credit amount or a minimum deposit; those are in the terms PDF, which could not be read."
+    },
+    {
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07",
+      "lastChanged": "2026-12-07",
+      "id": "wise-pozvani-pratel",
+      "bank": "Wise",
+      "product": "Invite a friend",
+      "category": "referral",
+      "title": "A fee-free first transfer (or free card) for a new Wise user invited by a friend",
+      "reward": "One fee-free transfer, or a free card, depending on region",
+      "conditions": [
+        "Sign up through a friend’s invite link.",
+        "The free transfer covers Wise’s own fee only; the amount it covers is shown on the invite page."
+      ],
+      "status": "unclear",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://wise.com/uk/help/articles/77zvWSO4tKdGobXrgHIJAA/how-does-the-standard-invite-program-work",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        }
+      ],
+      "notes": "Wise says the programme is assigned by region and does not list which one applies to Czechia, nor the fee-free amount. Worth little unless you send a large international transfer."
+    },
+    {
       "id": "csobss-bonus-6x1000-2000-2026",
       "bank": "ČSOB Stavební spořitelna",
       "product": "Stavební spoření (Fokus, Spořicí variant)",
@@ -1385,6 +1785,78 @@
       "id": "creditas-vyplatni-ucet-4-6",
       "kind": "changed",
       "text": "Terms read: 10 card payments and 20 000 Kč income a month, up to 500 000 Kč."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "xtb-akcie-nike-2026",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "xtb-uvitaci-urok-5-2026",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "trading212-free-share",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "etoro-bonus-akcie-500usd",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "fondee-doporuceni-500",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "portu-3-mesice-zdarma",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "patria-etf-zdarma-csob-2026",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "patria-etf-zdarma-mladi-2026",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "patria-dip-sleva-50",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "anycoin-doporuceni",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "saxo-pozvani-pratel",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
+    },
+    {
+      "date": "2026-12-07",
+      "id": "wise-pozvani-pratel",
+      "kind": "new",
+      "text": "Added in the broker and fintech survey."
     },
     {
       "date": "2026-12-07",
