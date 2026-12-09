@@ -301,6 +301,26 @@ export function status(d: Data, g: Goal, m: string, now: Date): Status {
 /** Most urgent first; used to order the Month screen all month long. */
 export const URGENCY: Status[] = ['at-risk', 'behind', 'missed', 'unlogged', 'open', 'on-track', 'met'];
 
+// ---------- logging once for every goal ----------
+
+/** Payment and spend conditions on `accountId` that a payment on `day` counts towards. */
+export function countsTowards(d: Data, accountId: number, day: string): { g: Goal; c: Condition }[] {
+  const m = day.slice(0, 7);
+  return activeGoals(d, m)
+    .filter((g) => g.schedule !== 'window' || (!!g.start && !!g.end && g.start <= day && day <= g.end))
+    .flatMap((g) => g.conditions.filter((c) => c.accountId === accountId && hasPace(c)).map((c) => ({ g, c })));
+}
+
+/** One payment (or `count` of them) logged once: an entry per condition, all with one txId so they undo together. */
+export function logPayment(d: Data, items: { c: Condition }[], day: string, count: number, amount: number | null): { data: Data; txId: number } {
+  const txId = Math.max(0, ...d.entries.map((e) => e.txId ?? 0)) + 1;
+  let id = nextId(d.entries);
+  const entries = items.flatMap(({ c }) => c.kind === 'count'
+    ? Array.from({ length: count }, () => ({ id: id++, month: day.slice(0, 7), conditionId: c.id, value: 1, date: day, txId }))
+    : amount ? [{ id: id++, month: day.slice(0, 7), conditionId: c.id, value: amount, date: day, txId }] : []);
+  return { data: { ...d, entries: [...d.entries, ...entries] }, txId };
+}
+
 // ---------- money at stake ----------
 
 /** Amounts by currency: { CZK: 914, EUR: 50 }. */

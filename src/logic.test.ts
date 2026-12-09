@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   type Data, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
-  elapsed, goalError, goalMet, moneyText, parseReward, stakes, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
+  elapsed, countsTowards, goalError, goalMet, logPayment, moneyText, parseReward, stakes, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
 } from './logic';
 
 const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [], schedule: 'monthly', month: '2026-01', order: 0, ...o });
@@ -258,4 +258,19 @@ test('money at stake: secured, open and lost, in Kč or per currency', () => {
   assert.equal(ns(moneyText({ CZK: 100 }, false)), '100 Kč');
   assert.equal(ns(moneyText({ CZK: 100, GBP: 5 }, false)), '100 Kč + 5 £');
   assert.deepEqual(stakes(d, '2026-11', new Date(2026, 11, 9)).lost, { CZK: 914, EUR: 50 }); // nothing logged in Nov
+});
+
+test('log a payment once: every count and spend condition on the card, undone together', () => {
+  const goals = [
+    goal({ id: 1, conditions: [{ id: 1, kind: 'count', accountId: 1, target: 5 }, { id: 2, kind: 'deposit', accountId: 1, target: 100 }] }),
+    goal({ id: 2, conditions: [{ id: 3, kind: 'spend', accountId: 1, target: 1000 }] }),
+    goal({ id: 3, schedule: 'window', month: '2026-12', start: '2026-12-10', end: '2026-12-20', conditions: [{ id: 4, kind: 'count', accountId: 1, target: 3 }] }),
+    goal({ id: 4, conditions: [{ id: 5, kind: 'count', accountId: 2, target: 3 }] }),
+  ];
+  const d: Data = { ...data, goals, entries: [] };
+  assert.deepEqual(countsTowards(d, 1, '2026-12-09').map((x) => x.c.id), [1, 3]); // window not started, other card left out
+  assert.deepEqual(countsTowards(d, 1, '2026-12-10').map((x) => x.c.id), [1, 3, 4]);
+  const { data: after, txId } = logPayment(d, countsTowards(d, 1, '2026-12-10'), '2026-12-10', 2, 250);
+  assert.deepEqual(after.entries.map((e) => [e.conditionId, e.value, e.txId]), [[1, 1, txId], [1, 1, txId], [3, 250, txId], [4, 1, txId], [4, 1, txId]]);
+  assert.equal(logPayment(d, countsTowards(d, 1, '2026-12-10'), '2026-12-10', 1, null).data.entries.length, 2); // no amount: spend skipped
 });

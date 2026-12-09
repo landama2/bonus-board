@@ -2,12 +2,12 @@ import { useState } from 'react';
 import Icon, { type IconName } from '../Icon';
 import { askNumber, toast } from '../Dialog';
 import {
-  type Condition, type Data, type Goal, type Money, type Status, BEHIND_DAYS, URGENCY, moneyText, stakes, sumMoney, toCzk, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
+  type Condition, type Data, type Goal, type Money, type Status, BEHIND_DAYS, URGENCY, countsTowards, logPayment, moneyText, stakes, sumMoney, toCzk, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
   dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, isActive, monthLabel, scheduleText, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft, periodOf,
 } from '../logic';
 import { go } from '../route';
 import { accountColor, TabScreen } from '../Shell';
-import { update, useData } from '../store';
+import { load, save, update, useData } from '../store';
 
 const CHIP: Record<Status, [string, string, IconName]> = {
   met: ['Met', 'ok', 'check'], missed: ['Missed', 'bad', 'close'], unlogged: ['Not logged', 'neutral', 'help'],
@@ -153,6 +153,38 @@ export function GoalCard({ d, g, m, st, now, expanded }: { d: Data; g: Goal; m: 
   );
 }
 
+/**
+ * A card that two or more goals count payments on gets one row: "3 more payments with ČSOB Visa · for A + B",
+ * whose +1 logs once for all of them (one txId, one Undo).
+ */
+function SharedRows({ d, month }: { d: Data; month: string }) {
+  const today = dayOf(new Date());
+  const rows = d.accounts.map((a) => {
+    const items = countsTowards(d, a.id, today).filter(({ g, c }) => c.kind === 'count' && !progress(d, g, c, month).met);
+    return { a, items, left: Math.max(0, ...items.map(({ g, c }) => progress(d, g, c, month).target - progress(d, g, c, month).done)) };
+  }).filter((r) => new Set(r.items.map((x) => x.g.id)).size > 1);
+  if (!rows.length) return null;
+  const plusOne = (r: (typeof rows)[number]) => {
+    const { data, txId } = logPayment(load(), r.items, today, 1, null);
+    save(data);
+    toast(`Payment logged for ${r.items.length} goals`, 'Undo', () => update((x) => ({ ...x, entries: x.entries.filter((e) => e.txId !== txId) })));
+  };
+  return (
+    <section className="panel shared">
+      <h2 className="section-label">Shared card payments</h2>
+      {rows.map((r) => (
+        <div className="cond-main" key={r.a.id}>
+          <span className="cond-text">
+            <span className="cond-label"><span className="dot" style={{ background: accountColor(r.a.color) }} />{r.left} more {r.left === 1 ? 'payment' : 'payments'} with {r.a.name}</span>
+            <span className="cond-progress">for {[...new Set(r.items.map((x) => x.g.title))].join(' + ')}</span>
+          </span>
+          <button className="quick" onClick={() => plusOne(r)} aria-label={`Log a payment with ${r.a.name} for all its goals`}>+1</button>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 const SPLIT = 'goals.perCurrency'; // display preference, kept apart from the data
 
 /** "2 059 Kč at stake · 99 Kč secured", a meter split by state, and the ≈ Kč / per-currency switch. */
@@ -242,6 +274,8 @@ export default function Month({ month }: { month: string }) {
         </div>
       )}
 
+      {month === current && <SharedRows d={d} month={month} />}
+
       {sorted.map((g) => <GoalCard key={g.id} d={d} g={g} m={month} st={st.get(g.id)!} now={now} />)}
 
       {others.length > 0 && (
@@ -254,6 +288,10 @@ export default function Month({ month }: { month: string }) {
             </button>
           ))}
         </details>
+      )}
+
+      {goals.length > 0 && month === current && (
+        <button className="fab log-fab" onClick={() => go('/log')}><Icon name="plus" size={24} />Log payment</button>
       )}
 
       {goals.length > 0 && (

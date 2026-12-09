@@ -280,3 +280,15 @@ html { scroll-padding-bottom: calc(var(--tabbar) + 24px); }
 .others { display: flex; flex-direction: column; gap: 8px; }
 .others summary { cursor: pointer; padding: 12px 4px; color: var(--muted); font-weight: 600; min-height: 44px; }
 .others { display: flex; flex-direction: column; gap: 8px; }
+/* Log a payment */
+.log-fab { width: auto; padding: 0 20px 0 16px; gap: 6px; font-weight: 700; font-size: 1rem; }
+.stepper { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--field-line); border-radius: 12px; min-height: 48px; padding: 0 4px; background: var(--field-bg); }
+.stepper output { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+.stepper .icon-btn { font-size: 1.375rem; }
+.suffixed { position: relative; display: block; }
+.suffixed .input { padding-right: 40px; }
+.suffixed > span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; }
+.date-pill { width: auto; min-height: 44px; padding: 0 10px; }
+.counts { align-items: flex-start; }
+.counts .sub { display: block; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.counts.off strong { color: var(--muted); }

@@ -26,6 +26,8 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Long-press the app icon: straight to logging a payment.
+        shortcuts: [{ name: 'Log payment', short_name: 'Log', url: './#/log', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }],
       },
     }),
   ],

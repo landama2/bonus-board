@@ -1,6 +1,7 @@
 import Accounts, { AccountEdit } from './screens/Accounts';
 import GoalEdit from './screens/GoalEdit';
 import GoalDetail from './screens/GoalDetail';
+import Log from './screens/Log';
 import History from './screens/History';
 import Month from './screens/Month';
 import Offers, { OfferDetail } from './screens/Offers';
@@ -24,5 +25,6 @@ export default function App() {
   if (path === '/accounts') return <Accounts />;
   if (path === '/offers') return <Offers />;
   if (path === '/settings') return <Settings />;
+  if (path === '/log') return <Log accountId={Number(params.get('card')) || null} />;
   return <Month month={month} />;
 }
