@@ -56,6 +56,7 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   const [rewardText, setRewardText] = useState(g.reward ? String(g.reward.amount).replace('.', ',') : '');
   const [rewardCur, setRewardCur] = useState(g.reward?.currency ?? 'CZK');
   const [error, setError] = useState<string | null>(null);
+  const [alsoPast, setAlsoPast] = useState(false); // changed targets: also for months before this one
   const now = monthOf(new Date());
 
   if (id != null && !existing) return <SubScreen title="Goal" back="/now"><p className="empty">This goal no longer exists.</p></SubScreen>;
@@ -86,7 +87,6 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   };
 
   // A recurring goal that ran before this month: a changed target applies from this month on unless asked otherwise.
-  const [alsoPast, setAlsoPast] = useState(false);
   const parsedTarget = (c: Condition) => (c.kind === 'count' ? num(targets[c.id] ?? '') : parseAmount(targets[c.id] ?? '', c.kind === 'balance') ?? undefined);
   const retargeted = existing && existing.schedule === 'monthly' && existing.month < now
     ? existing.conditions.flatMap((old) => {
