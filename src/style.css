@@ -306,3 +306,4 @@ details.changes[open] > summary { margin-bottom: 8px; }
 .coming-row { display: flex; gap: 12px; align-items: baseline; width: 100%; text-align: left; border: none; background: none; padding: 8px 0; min-height: 44px; }
 .coming-row .sub { display: block; color: var(--muted); font-size: 0.8125rem; }
 .coming-date { flex: none; width: 3.5rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-soft-ink); }
+.banner-actions { display: flex; gap: 16px; margin-top: 6px; } .intro .pills button { min-height: 44px; } .intro .muted svg { vertical-align: -3px; }

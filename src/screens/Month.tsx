@@ -6,8 +6,9 @@ import {
   dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, isActive, monthLabel, scheduleText, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft, periodOf,
 } from '../logic';
 import { go } from '../route';
-import { accountColor, TabScreen } from '../Shell';
-import { load, save, shareFile, update, useData } from '../store';
+import { COLORS, accountColor, TabScreen } from '../Shell';
+import { exportBackup, lastExport, load, save, shareFile, update, useData } from '../store';
+import { HOME_BANKS } from '../offers';
 
 const CHIP: Record<Status, [string, string, IconName]> = {
   met: ['Met', 'ok', 'check'], missed: ['Missed', 'bad', 'close'], unlogged: ['Not logged', 'neutral', 'help'],
@@ -215,6 +216,62 @@ function ComingUp({ d, now }: { d: Data; now: Date }) {
   );
 }
 
+/** No goals yet: start from an offer or a standing benefit, and add your banks in one go. */
+function FirstRun({ d }: { d: Data }) {
+  const [banks, setBanks] = useState<string[]>([]);
+  const toggle = (b: string) => setBanks(banks.includes(b) ? banks.filter((x) => x !== b) : [...banks, b]);
+  const addBanks = () => update((x) => {
+    let id = nextId(x.accounts);
+    return { ...x, accounts: [...x.accounts, ...banks.map((b, i) => ({ id: id++, name: `${b} account`, bank: b, color: COLORS[(x.accounts.length + i) % COLORS.length] }))] };
+  });
+  return (
+    <section className="panel intro">
+      <h2>See what your bank pays you for</h2>
+      <p>Track the conditions behind bonuses, cashback and fee waivers, and see each month how much is at stake.</p>
+      <button className="primary" onClick={() => go('/offers')}><Icon name="gift" />Start with an offer</button>
+      <p className="muted">Or a benefit you already have:</p>
+      <div className="pills">
+        <button onClick={() => go('/goal/new?tpl=count')}>Card payments a month</button>
+        <button onClick={() => go('/goal/new?tpl=deposit')}>Salary or income</button>
+        <button onClick={() => go('/goal/new?tpl=balance')}>Balance to keep</button>
+        <button onClick={() => go('/goal/new')}>From scratch</button>
+      </div>
+      {d.accounts.length === 0 && (
+        <div className="field">
+          <span className="field-label" id="banks-label">Which banks do you use? (optional)</span>
+          <div className="pills" role="group" aria-labelledby="banks-label">
+            {HOME_BANKS.map((b) => <button key={b} aria-pressed={banks.includes(b)} onClick={() => toggle(b)}>{b}</button>)}
+          </div>
+          {banks.length > 0 && <button className="secondary" onClick={addBanks}><Icon name="plus" />Add {banks.length === 1 ? 'it' : `these ${banks.length}`}</button>}
+        </div>
+      )}
+      <p className="muted"><Icon name="alert" size={16} /> Everything stays on this phone. Export a backup from Settings now and then.</p>
+    </section>
+  );
+}
+
+const SNOOZE = 'goals.backupSnooze';
+
+/** Data only lives here: after some logging, a nudge to export when there's no backup from the last 30 days. */
+function BackupNudge({ d }: { d: Data }) {
+  const [, redraw] = useState(0);
+  const last = lastExport();
+  const month = 30 * 86_400_000;
+  if (d.entries.length < 10 || (last && Date.now() - last < month) || Number(localStorage.getItem(SNOOZE)) > Date.now()) return null;
+  return (
+    <div className="banner info" role="status">
+      <Icon name="download" />
+      <span>
+        Your goals are only on this phone. Last backup: {last ? new Date(last).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : 'never'}.
+        <span className="banner-actions">
+          <button className="link" onClick={async () => { await exportBackup(); redraw((n) => n + 1); }}>Back up now</button>
+          <button className="link" onClick={() => { localStorage.setItem(SNOOZE, String(Date.now() + 7 * 86_400_000)); redraw((n) => n + 1); }}>Later</button>
+        </span>
+      </span>
+    </div>
+  );
+}
+
 const SPLIT = 'goals.perCurrency'; // display preference, kept apart from the data
 
 /** "2 059 Kč at stake · 99 Kč secured", a meter split by state, and the ≈ Kč / per-currency switch. */
@@ -288,15 +345,8 @@ export default function Month({ month }: { month: string }) {
         </div>
       )}
 
-      {d.accounts.length === 0 && d.goals.length === 0 && (
-        <div className="panel intro">
-          <h2>Start here</h2>
-          <p>1. Add the bank cards and accounts your goals are about.</p>
-          <p>2. Add goals, e.g. “5 payments with ČSOB Visa”, “Receive 15 000 Kč to the Air Bank account”, or “Spend 200 € within 30 days of signing up”.</p>
-          <p>3. Log each payment here with +1. In the last {BEHIND_DAYS} days of the month, goals that are behind are flagged.</p>
-          <button className="primary" onClick={() => go('/account/new')}>Add a card or account</button>
-        </div>
-      )}
+      {d.goals.length === 0 && <FirstRun d={d} />}
+      {d.goals.length > 0 && <BackupNudge d={d} />}
       {d.accounts.length > 0 && goals.length === 0 && (
         <div className="empty">
           <p>No goals for {monthLabel(month)}.</p>

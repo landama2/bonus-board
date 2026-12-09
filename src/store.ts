@@ -20,9 +20,13 @@ export function load(): Data {
   return cache!;
 }
 
+let persistAsked = false;
+
 export function save(next: Data) {
   cache = next;
   localStorage.setItem(KEY, JSON.stringify(next));
+  // Ask the browser not to clear this data under storage pressure (granted silently for installed apps).
+  if (!persistAsked) { persistAsked = true; navigator.storage?.persist?.().catch(() => {}); }
   listeners.forEach((l) => l());
   updateBadge();
 }

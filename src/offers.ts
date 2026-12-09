@@ -116,6 +116,8 @@ const BANKS: Record<string, [string, string]> = {
   'Portu': ['Po', '#7c3aed'], 'Fondee': ['Fo', '#c2410c'], 'Saxo Bank': ['Sx', '#14161a'], 'Anycoin': ['Any', '#c2410c'],
   'Coinbase': ['CB', '#1f4fd1'], 'Wise': ['W', '#0f8a5f'],
 };
+/** Czech banks offered in the first-run picker. */
+export const HOME_BANKS = ['ČSOB', 'Česká spořitelna', 'Komerční banka', 'Raiffeisenbank', 'MONETA Money Bank', 'Air Bank', 'mBank', 'Fio banka', 'UniCredit Bank', 'Partners Banka', 'Revolut'];
 const FALLBACK = ['#1f4fd1', '#0f8a5f', '#c2410c', '#7c3aed', '#0e7490', '#475467'];
 
 /** Short letters and a colour for a bank's badge. */

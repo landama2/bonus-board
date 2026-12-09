@@ -30,7 +30,7 @@ const freshId = (draft: Condition[]) => nextId([...load().goals.flatMap((g) => g
 
 const num = (s: string) => { const t = s.replace(/\s/g, ''); return /^\d+$/.test(t) ? Number(t) : undefined; };
 
-export default function GoalEdit({ id, month, offer }: { id: number | null; month: string; offer?: string | null }) {
+export default function GoalEdit({ id, month, offer, template }: { id: number | null; month: string; offer?: string | null; template?: string | null }) {
   const d = useData();
   const existing = id != null ? d.goals.find((g) => g.id === id) : undefined;
   const [g, setG] = useState<Goal>(() => {
@@ -40,7 +40,9 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
     let next = freshId([]);
     const fromOffer = promo && goalFromOffer(promo, new Date(), () => next++);
     if (fromOffer) return { ...fromOffer, offer: promo!.id };
-    return { id: 0, title: '', conditions: [{ id: freshId([]), kind: 'count', target: 5, accountId: d.accounts.find((a) => !a.archived)?.id }], schedule: 'monthly', month, order: 0 };
+    // A first-run template picks the kind of the first condition: count (default), deposit or balance.
+    const kind: ConditionKind = template === 'deposit' || template === 'balance' ? template : 'count';
+    return { id: 0, title: '', conditions: [{ id: freshId([]), kind, target: kind === 'count' ? 5 : undefined, accountId: d.accounts.find((a) => !a.archived)?.id }], schedule: 'monthly', month, order: 0 };
   });
   const [targets, setTargets] = useState<Record<number, string>>(() =>
     Object.fromEntries(g.conditions.map((c) => [c.id, c.target != null ? String(c.target).replace('.', ',') : ''])));

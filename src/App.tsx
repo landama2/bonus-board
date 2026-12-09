@@ -16,7 +16,7 @@ export default function App() {
   const month = isMonth(m) ? m : monthOf(new Date());
   // Goal detail at /goal/3, its editor at /goal/3/edit, a new one at /goal/new.
   const goal = path.match(/^\/goal\/(new|\d+)(\/edit)?$/);
-  if (goal?.[1] === 'new' || goal?.[2]) return <GoalEdit key={path + (params.get('offer') ?? '')} id={goal[1] === 'new' ? null : Number(goal[1])} month={month} offer={params.get('offer')} />;
+  if (goal?.[1] === 'new' || goal?.[2]) return <GoalEdit key={path + (params.get('offer') ?? '')} id={goal[1] === 'new' ? null : Number(goal[1])} month={month} offer={params.get('offer')} template={params.get('tpl')} />;
   if (goal) return <GoalDetail key={path} id={Number(goal[1])} month={month} />;
   const track = path.match(/^\/offer\/([a-z0-9-]+)\/track$/)?.[1];
   if (track) return <OfferTrack key={track} id={track} />;

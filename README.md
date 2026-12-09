@@ -19,11 +19,15 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
   to do. Most urgent first. Log with **+1**, **+ Kč / + €**, **= balance** or a tick, or with **Log payment**, which
   counts one real payment for every goal on that card (also a shortcut on the installed app's icon).
   Tap a goal for its detail: every entry, the run of months, earned so far, dates and its offer.
+  **Coming up** lists the next deadlines (period ends, sign-up and keep-open dates, expected payouts), and
+  **Add to calendar** exports them as an `.ics` file. A first run starts from an offer, a template or your banks.
 - **Offers:** the current Czech bank promotions (accounts, savings, referrals, building savings…), what changed in the
-  last weekly update, and each offer's terms and sources. **Track this offer** turns one into a goal in three
+  last weekly update, and each offer's terms and sources. Search, sort, "At your banks / New to you", and an effort
+  line per offer ("5 payments a month · 6 months · ≈ 100 Kč per payment"). **Track this offer** turns one into a goal in three
   questions (opened yet, which card, what it pays), with a sign-up to-do until the offer's deadline.
   The list is bundled with the app from [`research/promos.json`](research/README.md) and refreshed weekly.
-- **Rewards:** met / missed / nothing logged for the last 12 months.
+- **Rewards:** earned this year (paid out, to come, missed), **Did it arrive?** for each payout that's due, earned
+  by bank, and month by month: met, close misses ("4/5"), missed, and "?" for months never logged (tap to mark met).
 - **Settings:** cards & accounts (each holding one or more currencies), JSON backup export and import.
 
 Data stays on the device, in the browser's `localStorage` (key `goals.data`). Your data is never sent anywhere: the
