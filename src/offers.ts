@@ -3,7 +3,7 @@
 
 import raw from '../research/promos.json';
 import { type Category, type Change, type Dataset, type Promo, CATEGORIES } from '../research/types.ts';
-import { type Condition, type Goal, addDays, dayOf, daysBetween, formatKc } from './logic';
+import { type Condition, type Goal, addDays, cadenceOf, dayOf, daysBetween, formatKc } from './logic';
 
 export type { Change, Promo };
 export const DATA = raw as unknown as Dataset;
@@ -114,10 +114,15 @@ export function goalFromOffer(p: Promo, now: Date, ids: () => number): Goal | nu
     label: c.kind === 'check' ? c.label : undefined,
   }));
   const base = { id: 0, title: `${p.bank}: ${p.product}`, benefit: p.reward, conditions, order: 0, month: dayOf(now).slice(0, 7) };
+  let g: Goal;
   if (t.schedule === 'window') {
     const start = dayOf(now);
-    return { ...base, schedule: 'window', start, end: addDays(start, t.days ?? 30) };
-  }
-  if (t.schedule === 'once') return { ...base, schedule: 'once' };
-  return { ...base, schedule: 'monthly', months: t.months, required: t.perMonth ? undefined : t.required, perMonth: t.perMonth || undefined };
+    g = { ...base, schedule: 'window', start, end: addDays(start, t.days ?? 30) };
+  } else if (t.schedule === 'once') g = { ...base, schedule: 'once' };
+  else g = { ...base, schedule: 'monthly', months: t.months, required: t.perMonth ? undefined : t.required, perMonth: t.perMonth || undefined };
+  // rewardCzk is the best case over the whole offer; a per-month reward is that spread over the run.
+  const cadence = cadenceOf(g);
+  const amount = p.rewardCzk && (cadence === 'perMonth' && t.months ? Math.round(p.rewardCzk / t.months) : p.rewardCzk);
+  // No rewardCzk (interest rates, shares): no amount. The reward text often names a cap, not a payout.
+  return { ...g, reward: amount ? { amount, currency: 'CZK', cadence } : undefined, signUpBy: p.validUntil };
 }

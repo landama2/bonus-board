@@ -49,6 +49,9 @@ test('offer to goal: schedules map onto the app, accounts still to pick', () => 
   assert.deepEqual([run.schedule, run.month, run.months, run.perMonth, run.required], ['monthly', '2026-12', 6, true, undefined]);
   assert.deepEqual(run.conditions.map((c) => [c.id, c.kind, c.target, c.currency]), [[100, 'count', 5, undefined], [101, 'deposit', 15000, 'CZK']]);
   assert.equal(goalError(run), 'Pick an account for each condition.');
+  assert.equal(run.reward, undefined); // no rewardCzk: the text isn't trusted for an amount
+  const per = goalFromOffer(promo({ rewardCzk: 3000, goal: { schedule: 'monthly', months: 6, perMonth: true, conditions: [{ kind: 'count', target: 5 }] } }), now, ids)!;
+  assert.deepEqual(per.reward, { amount: 500, currency: 'CZK', cadence: 'perMonth' });
   const win = goalFromOffer(promo({ goal: { schedule: 'window', days: 30, conditions: [{ kind: 'spend', target: 500, currency: 'EUR' }] } }), now, ids)!;
   assert.deepEqual([win.schedule, win.start, win.end, win.conditions[0]!.currency], ['window', '2026-12-07', '2027-01-06', 'EUR']);
   assert.equal(goalFromOffer(promo({}), now, ids), null);

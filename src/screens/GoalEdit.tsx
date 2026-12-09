@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { ask, askText, toast } from '../Dialog';
 import {
   type Condition, type ConditionKind, type Goal, type Schedule,
-  accountCurrencies, addDays, addMonths, conditionCurrency, currencySymbol, dayLabel, dayOf, daysBetween, goalError,
+  MAIN_CURRENCIES, accountCurrencies, addDays, cadenceOf, addMonths, conditionCurrency, currencySymbol, dayLabel, dayOf, daysBetween, goalError,
   isDay, isMoney, isMonth, monthLabel, monthOf, needsAccount, nextId, parseAmount,
 } from '../logic';
 import { DATA, goalFromOffer } from '../offers';
@@ -53,6 +53,8 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   const [byDays, setByDays] = useState(!g.end);
   const [days, setDays] = useState(g.start && g.end ? String(daysBetween(g.start, g.end)) : '30');
   const [end, setEnd] = useState(g.end ?? '');
+  const [rewardText, setRewardText] = useState(g.reward ? String(g.reward.amount).replace('.', ',') : '');
+  const [rewardCur, setRewardCur] = useState(g.reward?.currency ?? 'CZK');
   const [error, setError] = useState<string | null>(null);
   const now = monthOf(new Date());
 
@@ -114,6 +116,9 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
       const r = fixed && required.trim() ? num(required) ?? NaN : undefined;
       next = { ...base, start: undefined, end: undefined, months: m, required: perMonth || r === m ? undefined : r, perMonth: perMonth || undefined, endMonth: fixed ? undefined : g.endMonth };
     }
+    const amount = rewardText.trim() ? parseAmount(rewardText) : undefined;
+    if (amount === null) return setError('Enter the reward as an amount, e.g. 500, or leave it empty.');
+    next = { ...next, reward: amount ? { amount, currency: rewardCur, cadence: cadenceOf(next) } : undefined };
     if (!isMonth(next.month)) return setError('Pick the month.');
     const err = goalError(next);
     if (err) return setError(err);
@@ -155,8 +160,18 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
         <span className="field-label">Name</span>
         <input className="input" value={g.title} placeholder="e.g. ČSOB: free account" onChange={(e) => setG({ ...g, title: e.target.value })} />
       </label>
+      <div className="field">
+        <span className="field-label" id="reward-label">Reward, in money (optional)</span>
+        <div className="row two">
+          <input className="input" inputMode="decimal" aria-labelledby="reward-label" value={rewardText} placeholder="e.g. 500" onChange={(e) => setRewardText(e.target.value)} />
+          <select className="input" aria-label="Reward currency" value={rewardCur} onChange={(e) => setRewardCur(e.target.value)}>
+            {[...new Set([...MAIN_CURRENCIES, rewardCur])].map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <span className="hint">{g.schedule === 'monthly' ? (perMonth || !fixed ? 'Paid for every month met.' : 'Paid once the run is earned.') : 'Paid once, when it is met.'}</span>
+      </div>
       <label className="field">
-        <span className="field-label">What it gets you (optional)</span>
+        <span className="field-label">Note: what it gets you (optional)</span>
         <input className="input" value={g.benefit ?? ''} placeholder="e.g. Account fee waived, 1 % cashback" onChange={(e) => setG({ ...g, benefit: e.target.value })} />
       </label>
 

@@ -42,14 +42,28 @@ export type Goal = {
   start?: string;          // window: 'YYYY-MM-DD'
   end?: string;            // window: 'YYYY-MM-DD', included
   offer?: string;          // id of the offer (research/promos.json) it was added from
+  reward?: Reward;         // what meeting it pays; `benefit` stays as a free-text note
+  signUpBy?: string;       // 'YYYY-MM-DD': last day to open the account (from the offer)
+  keepOpenUntil?: string;  // 'YYYY-MM-DD': don't close the account before this, or the bonus is clawed back
+  payoutLagDays?: number;  // the bank pays about this many days after the period ends
+  /** Earlier targets, oldest first: months before `until` count against `targets` (by condition id). */
+  pastTargets?: { until: string; targets: Record<number, number | undefined> }[];
   order: number;
 };
 
-export type Entry = { id: number; month: string; conditionId: number; value: number; date: string };
+/**
+ * once:     paid once for the goal's month or window (or an open-ended monthly goal's month, see perMonth);
+ * perMonth: paid for every month met;
+ * perRun:   paid once when a fixed run of months is earned (`runStatus`).
+ */
+export type Reward = { amount: number; currency: string; cadence: 'once' | 'perMonth' | 'perRun' };
 
-export type Data = { version: 2; accounts: Account[]; goals: Goal[]; entries: Entry[] };
+/** One logged payment, amount or balance. Entries saved together by one Log payment share a `txId` and undo together. */
+export type Entry = { id: number; month: string; conditionId: number; value: number; date: string; txId?: number };
 
-export const EMPTY: Data = { version: 2, accounts: [], goals: [], entries: [] };
+export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[] };
+
+export const EMPTY: Data = { version: 3, accounts: [], goals: [], entries: [] };
 
 /** Days before a month or a window ends (today included) when unmet goals count as "behind". */
 export const BEHIND_DAYS = 5;
@@ -207,10 +221,16 @@ const latest = (es: Entry[]) => es.reduce<Entry | undefined>((a, e) => (!a || e.
 
 export type Progress = { done: number; target: number; met: boolean; logged: boolean };
 
+/** The condition's target in month `m`: an earlier one when the goal was changed "from a later month on". */
+export function targetAt(g: Goal, c: Condition, m: string): number | undefined {
+  const v = g.pastTargets?.find((p) => m < p.until && c.id in p.targets);
+  return v ? v.targets[c.id] : c.target;
+}
+
 /** How far a condition is in month `m` (or in the goal's window): `done` vs `target`. */
 export function progress(d: Data, g: Goal, c: Condition, m: string): Progress {
   const es = entriesFor(d, g, c, m);
-  const target = c.kind === 'check' ? 1 : (c.target ?? 0);
+  const target = c.kind === 'check' ? 1 : (targetAt(g, c, m) ?? 0);
   let done: number;
   switch (c.kind) {
     case 'count': done = es.length; break;
@@ -377,17 +397,34 @@ export const nextId = (xs: { id: number }[]) => Math.max(0, ...xs.map((x) => x.i
 
 // ---------- stored data and backup ----------
 
+const SYMBOLS: Record<string, string> = { 'kč': 'CZK', czk: 'CZK', '€': 'EUR', eur: 'EUR', '$': 'USD', usd: 'USD' };
+
+/** The goal's usual cadence: each month of an open-ended or per-month goal, the run of a fixed one, else once. */
+export const cadenceOf = (g: Goal): Reward['cadence'] =>
+  g.schedule !== 'monthly' ? 'once' : g.perMonth || !g.months ? 'perMonth' : 'perRun';
+
+/** "Fee waived (99 Kč)", "50 € cashback" → the first amount with a currency in `benefit`; undefined when there is none. */
+export function parseReward(g: Goal): Reward | undefined {
+  const m = g.benefit?.match(/(\d[\d\s]*(?:[.,]\d{1,2})?)\s*(kč|czk|€|eur|\$|usd)/i) ?? g.benefit?.match(/(€|\$)\s*(\d[\d\s]*(?:[.,]\d{1,2})?)/);
+  if (!m) return undefined;
+  const [num, sym] = /\d/.test(m[1]!) ? [m[1]!, m[2]!] : [m[2]!, m[1]!];
+  const amount = Number(num.replace(/\s/g, '').replace(',', '.'));
+  return amount > 0 ? { amount, currency: SYMBOLS[sym.toLowerCase()]!, cadence: cadenceOf(g) } : undefined;
+}
+
 type GoalV1 = Omit<Goal, 'schedule'> & { recurring?: boolean; schedule?: Schedule };
 
 /** Brings stored data or a backup of any version up to the current one. Throws when it isn't ours. */
 export function migrate(o: unknown): Data {
   const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown } | null;
-  if (!d || (d.version !== 1 && d.version !== 2) || !Array.isArray(d.accounts) || !Array.isArray(d.goals) || !Array.isArray(d.entries)) {
+  if (!d || (d.version !== 1 && d.version !== 2 && d.version !== 3) || !Array.isArray(d.accounts) || !Array.isArray(d.goals) || !Array.isArray(d.entries)) {
     throw new Error("That file isn't a goals backup.");
   }
   // v1 → v2: `recurring: boolean` became `schedule`; accounts and conditions without a currency are CZK.
   const goals = (d.goals as GoalV1[]).map(({ recurring, ...g }) => ({ ...g, schedule: g.schedule ?? (recurring === false ? 'once' : 'monthly') }) as Goal);
-  return { version: 2, accounts: d.accounts as Account[], goals, entries: d.entries as Entry[] };
+  // v2 → v3: a reward amount, read from the free-text benefit where it names one ("Fee waived (99 Kč)").
+  const v3 = goals.map((g) => (d.version === 3 || g.reward ? g : { ...g, reward: parseReward(g) }));
+  return { version: 3, accounts: d.accounts as Account[], goals: v3, entries: d.entries as Entry[] };
 }
 
 /** Parses a backup; throws an Error with a user-facing message when it isn't one. */

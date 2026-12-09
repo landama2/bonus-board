@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   type Data, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
-  elapsed, goalError, goalMet, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
+  elapsed, goalError, goalMet, parseReward, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
 } from './logic';
 
 const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [], schedule: 'monthly', month: '2026-01', order: 0, ...o });
 const ns = (s: string) => s.replace(/\s/g, ' '); // Intl uses no-break spaces
 
 const data: Data = {
-  version: 2,
+  version: 3,
   accounts: [{ id: 1, name: 'ČSOB Visa' }, { id: 2, name: 'ČSOB account' }],
   goals: [
     goal({ id: 1, title: 'ČSOB free', conditions: [{ id: 1, kind: 'count', accountId: 1, target: 3 }, { id: 2, kind: 'deposit', accountId: 2, target: 15000 }] }),
@@ -195,11 +195,11 @@ test('backup round trip, version 1 upgrade, and rejection', () => {
     { id: 2, title: 'O', conditions: [], recurring: false, month: '2026-02', order: 1 },
   ] };
   const up = parseBackup(JSON.stringify(v1));
-  assert.equal(up.version, 2);
+  assert.equal(up.version, 3);
   assert.deepEqual(up.goals.map((g) => g.schedule), ['monthly', 'once']);
   assert.ok(up.goals.every((g) => !('recurring' in g)));
   assert.throws(() => parseBackup('{"version":2}'), /isn't a goals backup/);
-  assert.throws(() => parseBackup('{"version":3,"accounts":[],"goals":[],"entries":[]}'), /isn't a goals backup/);
+  assert.throws(() => parseBackup('{"version":4,"accounts":[],"goals":[],"entries":[]}'), /isn't a goals backup/);
   assert.throws(() => parseBackup('nope'), /isn't a goals backup/);
 });
 
@@ -221,4 +221,22 @@ test('pace: share of the period gone, and goal status all month', () => {
   // A deposit has no pace: open until the last days.
   const dep = goal({ id: 2, month: '2026-11', conditions: [{ id: 2, kind: 'deposit', accountId: 2, target: 15000 }] });
   assert.equal(status({ ...data, goals: [dep], entries: [] }, dep, '2026-11', mid), 'open');
+});
+
+test('v3: reward read from the benefit text, by cadence', () => {
+  assert.deepEqual(parseReward(goal({ benefit: 'Fee waived (99 Kč)' })), { amount: 99, currency: 'CZK', cadence: 'perMonth' });
+  assert.deepEqual(parseReward(goal({ benefit: '50 € cashback', schedule: 'window' })), { amount: 50, currency: 'EUR', cadence: 'once' });
+  assert.deepEqual(parseReward(goal({ benefit: '3 000 Kč bonus', months: 6 })), { amount: 3000, currency: 'CZK', cadence: 'perRun' });
+  assert.deepEqual(parseReward(goal({ benefit: '€20 back', schedule: 'once' })), { amount: 20, currency: 'EUR', cadence: 'once' });
+  assert.equal(parseReward(goal({ benefit: '1 % cashback' })), undefined);
+  const up = parseBackup(JSON.stringify({ ...data, version: 2, goals: [goal({ benefit: 'Fee waived (99 Kč)' })] }));
+  assert.equal(up.goals[0]!.reward?.amount, 99);
+});
+
+test('target changed from a later month on: earlier months keep the old target', () => {
+  const g = goal({ id: 1, month: '2026-09', conditions: [{ id: 1, kind: 'count', accountId: 1, target: 6 }], pastTargets: [{ until: '2026-11', targets: { 1: 5 } }] });
+  assert.equal(targetAt(g, g.conditions[0]!, '2026-10'), 5);
+  assert.equal(targetAt(g, g.conditions[0]!, '2026-11'), 6);
+  const e = Array.from({ length: 5 }, (_, i) => ({ id: i + 1, month: '2026-10', conditionId: 1, value: 1, date: '2026-10-02' }));
+  assert.ok(goalMet({ ...data, goals: [g], entries: e }, g, '2026-10'));
 });

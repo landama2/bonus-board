@@ -12,7 +12,10 @@ export function load(): Data {
   if (cache) return cache;
   try {
     const raw = localStorage.getItem(KEY);
-    cache = raw ? migrate({ ...EMPTY, ...JSON.parse(raw) }) : EMPTY; // older versions are upgraded on read
+    const stored = raw ? JSON.parse(raw) : null;
+    // Before an upgrade changes the stored format, keep the old document as it was (once per version).
+    if (stored && stored.version !== EMPTY.version && !localStorage.getItem(`${KEY}.v${stored.version}`)) localStorage.setItem(`${KEY}.v${stored.version}`, raw!);
+    cache = stored ? migrate({ ...EMPTY, ...stored }) : EMPTY; // older versions are upgraded on read
   } catch { cache = EMPTY; }
   return cache!;
 }
