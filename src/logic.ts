@@ -61,7 +61,10 @@ export type Reward = { amount: number; currency: string; cadence: 'once' | 'perM
 /** One logged payment, amount or balance. Entries saved together by one Log payment share a `txId` and undo together. */
 export type Entry = { id: number; month: string; conditionId: number; value: number; date: string; txId?: number };
 
-export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[] };
+/** The user's answer to "Did it arrive?" for one earned period of a goal (`key`: its month, window end or 'run'). */
+export type Payout = { goalId: number; key: string; status: 'arrived' | 'missing'; date: string };
+
+export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; payouts?: Payout[] };
 
 export const EMPTY: Data = { version: 3, accounts: [], goals: [], entries: [] };
 
@@ -319,6 +322,71 @@ export function logPayment(d: Data, items: { c: Condition }[], day: string, coun
     ? Array.from({ length: count }, () => ({ id: id++, month: day.slice(0, 7), conditionId: c.id, value: 1, date: day, txId }))
     : amount ? [{ id: id++, month: day.slice(0, 7), conditionId: c.id, value: amount, date: day, txId }] : []);
   return { data: { ...d, entries: [...d.entries, ...entries] }, txId };
+}
+
+// ---------- rewards ledger ----------
+
+/** Days after a period ends that a payout is expected when the goal doesn't say: about a month. */
+export const DEFAULT_PAYOUT_DAYS = 30;
+
+/**
+ * One reward a goal earned or lost: a month met (per-month rewards), a window or one-month goal, or a fixed run.
+ * `due` is when the money should be in the account; `status` comes from the user's answer, else from the date.
+ */
+export type Earning = {
+  g: Goal; key: string; label: string; amount: number; currency: string; end: string; due: string;
+  status: 'waiting' | 'due' | 'arrived' | 'missing' | 'lost';
+};
+
+export function earnings(d: Data, now: Date): Earning[] {
+  const today = dayOf(now);
+  const cur = monthOf(now);
+  const out: Earning[] = [];
+  for (const g of d.goals) {
+    const r = g.reward;
+    if (!r) continue;
+    const push = (key: string, label: string, end: string, met: boolean) => {
+      const due = addDays(end, g.payoutLagDays ?? DEFAULT_PAYOUT_DAYS);
+      const answer = d.payouts?.find((p) => p.goalId === g.id && p.key === key)?.status;
+      out.push({ g, key, label, amount: r.amount, currency: r.currency, end, due, status: !met ? 'lost' : answer ?? (due <= today ? 'due' : 'waiting') });
+    };
+    const monthEnd = (m: string) => `${m}-${daysInMonth(m)}`;
+    if (g.schedule === 'window') {
+      // Decided once the window is over, or as soon as it is met.
+      if (g.end && (g.end < today || goalMet(d, g, g.end.slice(0, 7)))) push(g.end, dayLabel(g.end, true), g.end, goalMet(d, g, g.end.slice(0, 7)));
+    } else if (g.schedule === 'once' || r.cadence === 'once') {
+      if (g.month < cur || goalMet(d, g, g.month)) push(g.month, monthLabel(g.month), monthEnd(g.month), goalMet(d, g, g.month));
+    } else if (r.cadence === 'perRun') {
+      const run = runStatus(d, g, cur, now);
+      const last = addMonths(g.month, (g.months ?? 1) - 1);
+      if (run && (run.earned || !run.reachable)) push('run', `${monthLabel(g.month)} – ${monthLabel(last)}`, monthEnd(last), run.earned);
+    } else {
+      const stop = lastMonthExclusive(g);
+      for (let m = g.month; m <= cur && (!stop || m < stop); m = addMonths(m, 1)) {
+        const met = goalMet(d, g, m);
+        if (met || m < cur) push(m, monthLabel(m), monthEnd(m), met);
+      }
+    }
+  }
+  return out.sort((a, b) => b.end.localeCompare(a.end));
+}
+
+/** Sums by currency of the earnings in `xs` matching `pred`. */
+export const totalOf = (xs: Earning[], pred: (e: Earning) => boolean): Money =>
+  xs.filter(pred).reduce<Money>((a, e) => { a[e.currency] = (a[e.currency] ?? 0) + e.amount; return a; }, {});
+
+/** Back-fill a month that was never logged as met: entries that just meet every condition, dated its last day. */
+export function backfillMet(d: Data, g: Goal, m: string): Data {
+  const date = g.schedule === 'window' && g.end ? g.end : `${m}-${daysInMonth(m)}`;
+  let id = nextId(d.entries);
+  const add = g.conditions.flatMap((c) => {
+    const p = progress(d, g, c, m);
+    if (p.met) return [];
+    const n = c.kind === 'count' ? p.target - p.done : 1;
+    const value = c.kind === 'count' || c.kind === 'check' ? 1 : c.kind === 'balance' ? p.target : p.target - p.done;
+    return Array.from({ length: n }, () => ({ id: id++, month: date.slice(0, 7), conditionId: c.id, value, date }));
+  });
+  return { ...d, entries: [...d.entries, ...add] };
 }
 
 // ---------- money at stake ----------

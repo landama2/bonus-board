@@ -49,6 +49,11 @@ export default function GoalDetail({ id, month }: { id: number; month: string })
       {months.length > 0 && (
         <section className="panel">
           <h2>{run?.perMonth ? 'Each month met pays' : `${run?.required ?? months.length} of ${months.length} months needed`}</h2>
+          {run && !run.perMonth && !run.earned && run.reachable && (() => {
+            const missed = months.filter((x) => x < monthOf(now) && !goalMet(d, g, x)).length;
+            const slack = run.months - run.required - missed;
+            return <p className="hint">{slack > 0 ? `You can miss ${slack} more ${slack === 1 ? 'month' : 'months'}.` : 'Every remaining month must be met.'}</p>;
+          })()}
           <ol className="run-strip">
             {months.map((x, i) => {
               const k = mark(d, g, x, now);

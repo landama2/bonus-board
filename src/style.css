@@ -165,7 +165,7 @@ html { scroll-padding-bottom: calc(var(--tabbar) + 24px); }
 .history small { font-size: 0.625rem; font-weight: 500; }
 .history .goal-col { position: sticky; left: 0; background: var(--surface); text-align: left; padding-left: 14px; min-width: 120px; max-width: 160px; font-weight: 600; font-size: 0.8125rem; }
 .history td.met { color: var(--ok-ink); font-weight: 700; }
-.history td.missed { color: var(--danger); font-weight: 700; }
+.history td.missed { color: var(--muted); font-weight: 700; } /* a miss isn't an alarm after the fact */
 .history td.open, .history td.unlogged { color: var(--muted); }
 .history .totals td, .history .totals th { border-bottom: none; color: var(--muted); font-size: 0.75rem; }
 .legend { margin: 0; font-size: 0.8125rem; color: var(--muted); }
@@ -293,3 +293,8 @@ html { scroll-padding-bottom: calc(var(--tabbar) + 24px); }
 .counts .sub { display: block; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .counts.off strong { color: var(--muted); }
 .banner.info { background: var(--accent-soft); color: var(--accent-soft-ink); } .banner .toggle { color: inherit; margin-top: 6px; }
+/* Rewards */
+.history td.near { color: var(--soon-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.history td.none { color: var(--line); }
+.cell-btn { border: 1px dashed var(--field-line); background: none; border-radius: 8px; min-width: 32px; min-height: 32px; color: var(--muted); font-weight: 700; }
+.payout p { margin: 0 0 8px; }

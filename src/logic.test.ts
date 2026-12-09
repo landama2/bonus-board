@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   type Data, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
-  elapsed, countsTowards, goalError, goalMet, logPayment, moneyText, parseReward, stakes, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
+  elapsed, backfillMet, countsTowards, earnings, goalError, goalMet, logPayment, moneyText, parseReward, stakes, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
 } from './logic';
 
 const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [], schedule: 'monthly', month: '2026-01', order: 0, ...o });
@@ -273,4 +273,23 @@ test('log a payment once: every count and spend condition on the card, undone to
   const { data: after, txId } = logPayment(d, countsTowards(d, 1, '2026-12-10'), '2026-12-10', 2, 250);
   assert.deepEqual(after.entries.map((e) => [e.conditionId, e.value, e.txId]), [[1, 1, txId], [1, 1, txId], [3, 250, txId], [4, 1, txId], [4, 1, txId]]);
   assert.equal(logPayment(d, countsTowards(d, 1, '2026-12-10'), '2026-12-10', 1, null).data.entries.length, 2); // no amount: spend skipped
+});
+
+test('rewards ledger: earned, due, arrived, lost; back-fill', () => {
+  const perMonth = goal({ id: 1, month: '2026-09', reward: { amount: 99, currency: 'CZK', cadence: 'perMonth' }, conditions: [{ id: 1, kind: 'count', accountId: 1, target: 2 }] });
+  const win = goal({ id: 2, schedule: 'window', month: '2026-10', start: '2026-10-01', end: '2026-10-30', payoutLagDays: 15, reward: { amount: 20, currency: 'EUR', cadence: 'once' }, conditions: [{ id: 2, kind: 'check', label: 'x' }] });
+  const e = (id: number, cid: number, month: string) => ({ id, month, conditionId: cid, value: 1, date: `${month}-05` });
+  const d: Data = { ...data, goals: [perMonth, win], entries: [e(1, 1, '2026-09'), e(2, 1, '2026-09'), e(3, 1, '2026-11'), e(4, 1, '2026-11'), e(5, 2, '2026-10')],
+    payouts: [{ goalId: 1, key: '2026-09', status: 'arrived', date: '2026-10-20' }] };
+  const now = new Date(2026, 11, 9);
+  const xs = earnings(d, now).map((x) => [x.g.id, x.key, x.status, x.due]);
+  assert.deepEqual(xs, [
+    [1, '2026-11', 'waiting', '2026-12-30'],
+    [1, '2026-10', 'lost', '2026-11-30'],
+    [2, '2026-10-30', 'due', '2026-11-14'],
+    [1, '2026-09', 'arrived', '2026-10-30'],
+  ]); // December is still open: not listed
+  const filled = backfillMet(d, perMonth, '2026-10');
+  assert.ok(goalMet(filled, perMonth, '2026-10'));
+  assert.equal(filled.entries.length, d.entries.length + 2);
 });
