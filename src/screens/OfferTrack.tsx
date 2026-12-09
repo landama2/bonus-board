@@ -47,7 +47,7 @@ export default function OfferTrack({ id }: { id: string }) {
       conditions: base.conditions.map((c) => (needsAccount(c.kind) ? { ...c, accountId } : c)),
       reward: amount ? { amount, currency: reward?.currency ?? 'CZK', cadence: base.reward?.cadence ?? 'once' } : undefined,
       keepOpenUntil: keepOpen || undefined, payoutLagDays: lag.trim() ? Number(lag) : undefined,
-      signUpBy: opened ? undefined : p.validUntil,
+      signUpBy: undefined, // opened: past it; not yet: the sign-up to-do below carries the deadline
     };
     const goals = [goal];
     // Not opened yet: a to-do until the sign-up deadline (or for 30 days), so the deadline shows on Now.

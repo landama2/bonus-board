@@ -389,6 +389,50 @@ export function backfillMet(d: Data, g: Goal, m: string): Data {
   return { ...d, entries: [...d.entries, ...add] };
 }
 
+// ---------- coming up ----------
+
+/** One date to keep in mind; `uid` stays the same across exports so calendars update instead of duplicating. */
+export type Deadline = { date: string; title: string; detail: string; uid: string; goalId: number };
+
+/** Period ends of goals not met yet, sign-up deadlines, keep-open dates and expected payouts, from today on. */
+export function deadlines(d: Data, now: Date, days = 60): Deadline[] {
+  const today = dayOf(now);
+  const until = addDays(today, days);
+  const cur = monthOf(now);
+  const out: Deadline[] = [];
+  const add = (date: string | undefined, g: Goal, kind: string, title: string, detail: string) => {
+    if (date && date >= today && date <= until) out.push({ date, title, detail, uid: `${kind}-${g.id}-${date}@bonus-board`, goalId: g.id });
+  };
+  for (const g of d.goals) {
+    for (const m of [cur, addMonths(cur, 1)]) {
+      if (!isActive(g, m) || goalMet(d, g, m)) continue;
+      const end = periodOf(g, m)[1];
+      if (g.schedule === 'window' && m !== end.slice(0, 7)) continue; // a window ends once
+      add(end, g, 'end', g.title, g.schedule === 'window' ? 'Last day of the period' : `Last day to meet it for ${monthLabel(m)}`);
+    }
+    add(g.signUpBy, g, 'signup', g.title, 'Last day to sign up');
+    add(g.keepOpenUntil, g, 'keep', g.title, 'Keep the account open until today');
+  }
+  for (const e of earnings(d, now)) {
+    if (e.status === 'waiting') add(e.due, e.g, `payout-${e.key}`, e.g.title, `${formatMoney(e.amount, e.currency)} should arrive (${e.label})`);
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+}
+
+/** An iCalendar file of all-day events, one per deadline. `stamp`: 'YYYYMMDDTHHMMSSZ'. */
+export function icsOf(xs: Deadline[], stamp: string): string {
+  const esc = (t: string) => t.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+  const day = (s: string) => s.replace(/-/g, '');
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bonus Board//EN', 'CALSCALE:GREGORIAN',
+    ...xs.flatMap((x) => [
+      'BEGIN:VEVENT', `UID:${x.uid}`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(x.date)}`, `DTEND;VALUE=DATE:${day(addDays(x.date, 1))}`,
+      `SUMMARY:${esc(`${x.title}: ${x.detail}`)}`, 'END:VEVENT',
+    ]),
+    'END:VCALENDAR', '',
+  ].join('\r\n');
+}
+
 // ---------- money at stake ----------
 
 /** Amounts by currency: { CZK: 914, EUR: 50 }. */

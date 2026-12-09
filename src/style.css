@@ -303,3 +303,6 @@ html { scroll-padding-bottom: calc(var(--tabbar) + 24px); }
 details.changes > summary { cursor: pointer; list-style: none; min-height: 44px; flex-wrap: wrap; }
 details.changes > summary::-webkit-details-marker { display: none; }
 details.changes[open] > summary { margin-bottom: 8px; }
+.coming-row { display: flex; gap: 12px; align-items: baseline; width: 100%; text-align: left; border: none; background: none; padding: 8px 0; min-height: 44px; }
+.coming-row .sub { display: block; color: var(--muted); font-size: 0.8125rem; }
+.coming-date { flex: none; width: 3.5rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-soft-ink); }

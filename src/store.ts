@@ -45,11 +45,9 @@ export function updateBadge() {
 export const lastExport = (): number | null => Number(localStorage.getItem(LAST)) || null;
 
 /** Share sheet where available, else a download. Resolves false when the share sheet was closed. */
-export async function exportBackup(): Promise<boolean> {
-  const file = new File([JSON.stringify(load(), null, 1)], `goals-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
-  const done = () => { localStorage.setItem(LAST, String(Date.now())); return true; };
+export async function shareFile(file: File): Promise<boolean> {
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); return done(); }
+    try { await navigator.share({ files: [file] }); return true; }
     catch (e) { if ((e as Error).name === 'AbortError') return false; }
   }
   const a = document.createElement('a');
@@ -57,5 +55,12 @@ export async function exportBackup(): Promise<boolean> {
   a.download = file.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  return done();
+  return true;
+}
+
+export async function exportBackup(): Promise<boolean> {
+  const file = new File([JSON.stringify(load(), null, 1)], `goals-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
+  if (!(await shareFile(file))) return false;
+  localStorage.setItem(LAST, String(Date.now()));
+  return true;
 }

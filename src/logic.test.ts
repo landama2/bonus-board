@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   type Data, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
-  elapsed, backfillMet, countsTowards, earnings, goalError, goalMet, logPayment, moneyText, parseReward, stakes, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
+  elapsed, backfillMet, countsTowards, deadlines, icsOf, earnings, goalError, goalMet, logPayment, moneyText, parseReward, stakes, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
 } from './logic';
 
 const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [], schedule: 'monthly', month: '2026-01', order: 0, ...o });
@@ -292,4 +292,19 @@ test('rewards ledger: earned, due, arrived, lost; back-fill', () => {
   const filled = backfillMet(d, perMonth, '2026-10');
   assert.ok(goalMet(filled, perMonth, '2026-10'));
   assert.equal(filled.entries.length, d.entries.length + 2);
+});
+
+test('coming up: period ends, sign-up and keep-open dates, payouts; as .ics', () => {
+  const g = goal({ id: 1, title: 'ČSOB; free', month: '2026-12', signUpBy: '2026-12-31', keepOpenUntil: '2027-06-30', conditions: [{ id: 1, kind: 'count', accountId: 1, target: 5 }] });
+  const d: Data = { ...data, goals: [g], entries: [] };
+  const xs = deadlines(d, new Date(2026, 11, 9));
+  assert.deepEqual(xs.map((x) => [x.date, x.detail]), [
+    ['2026-12-31', 'Last day to meet it for December 2026'],
+    ['2026-12-31', 'Last day to sign up'],
+    ['2027-01-31', 'Last day to meet it for January 2027'],
+  ]); // keep-open is beyond 60 days
+  const ics = icsOf(xs.slice(0, 1), '20261209T120000Z');
+  assert.ok(ics.includes('DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101\r\n'));
+  assert.ok(ics.includes('SUMMARY:ČSOB\\; free: Last day to meet it for December 2026\r\n'));
+  assert.match(ics, /UID:end-1-2026-12-31@bonus-board/);
 });

@@ -2,12 +2,12 @@ import { useState } from 'react';
 import Icon, { type IconName } from '../Icon';
 import { askNumber, toast } from '../Dialog';
 import {
-  type Condition, type Data, type Goal, type Money, type Status, BEHIND_DAYS, URGENCY, countsTowards, logPayment, moneyText, stakes, sumMoney, toCzk, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
+  type Condition, type Data, type Goal, type Money, type Status, BEHIND_DAYS, URGENCY, countsTowards, deadlines, icsOf, logPayment, moneyText, stakes, sumMoney, toCzk, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
   dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, isActive, monthLabel, scheduleText, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft, periodOf,
 } from '../logic';
 import { go } from '../route';
 import { accountColor, TabScreen } from '../Shell';
-import { load, save, update, useData } from '../store';
+import { load, save, shareFile, update, useData } from '../store';
 
 const CHIP: Record<Status, [string, string, IconName]> = {
   met: ['Met', 'ok', 'check'], missed: ['Missed', 'bad', 'close'], unlogged: ['Not logged', 'neutral', 'help'],
@@ -185,6 +185,36 @@ function SharedRows({ d, month }: { d: Data; month: string }) {
   );
 }
 
+/** The next dates that matter across all goals, and the lot as a calendar file. */
+function ComingUp({ d, now }: { d: Data; now: Date }) {
+  const [all, setAll] = useState(false);
+  const xs = deadlines(d, now);
+  if (!xs.length) return null;
+  const exportIcs = () => {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    shareFile(new File([icsOf(xs, stamp)], 'bonus-board-dates.ics', { type: 'text/calendar' }));
+  };
+  return (
+    <section className="panel coming">
+      <h2 className="section-label">Coming up</h2>
+      <ul className="plain">
+        {(all ? xs : xs.slice(0, 5)).map((x) => (
+          <li key={x.uid}>
+            <button className="coming-row" onClick={() => go(`/goal/${x.goalId}`)}>
+              <span className="coming-date">{dayLabel(x.date)}</span>
+              <span><strong>{x.title}</strong><span className="sub">{x.detail}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="row two">
+        {xs.length > 5 && <button className="secondary" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `All ${xs.length}`}</button>}
+        <button className="secondary" onClick={exportIcs}><Icon name="calendar" />Add to calendar</button>
+      </div>
+    </section>
+  );
+}
+
 const SPLIT = 'goals.perCurrency'; // display preference, kept apart from the data
 
 /** "2 059 Kč at stake · 99 Kč secured", a meter split by state, and the ≈ Kč / per-currency switch. */
@@ -277,6 +307,8 @@ export default function Month({ month }: { month: string }) {
       {month === current && <SharedRows d={d} month={month} />}
 
       {sorted.map((g) => <GoalCard key={g.id} d={d} g={g} m={month} st={st.get(g.id)!} now={now} />)}
+
+      {month === current && <ComingUp d={d} now={now} />}
 
       {others.length > 0 && (
         <details className="others">
