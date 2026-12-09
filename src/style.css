@@ -249,3 +249,19 @@ html { scroll-padding-bottom: calc(var(--tabbar) + 24px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Money hero (Now) */
+.hero { border-radius: 22px; padding: 16px 18px 14px; background: linear-gradient(135deg, #132a6b, #1d4ed8); color: #fff; display: flex; flex-direction: column; gap: 6px; }
+.hero p { margin: 0; }
+.hero-big { font-size: 1rem; color: #c7d3f5; }
+.hero-big strong { display: block; font-family: var(--display); font-size: 2.125rem; line-height: 1.1; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.hero-sub { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.875rem; color: #c7d3f5; }
+.hero-sub .secured { color: #86efac; font-weight: 600; }
+.hero-meter { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.18); margin-top: 4px; }
+.hero-meter .secured { background: #86efac; }
+.hero-meter .track { background: #93b4ff; }
+.hero-meter .attention { background: #fcd34d; }
+.hero-meter .open { background: rgba(255, 255, 255, 0.45); }
+.hero .hero-switch { align-self: flex-start; color: #fff; font-size: 0.8125rem; text-decoration: underline; padding: 4px 0; }
+.goal .reward { margin: 0; font-family: var(--display); font-size: 1.375rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.goal .reward small { font-family: var(--text); font-size: 0.8125rem; font-weight: 500; color: var(--muted); }

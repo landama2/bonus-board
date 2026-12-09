@@ -7,7 +7,7 @@ const CHIP: Record<Status, [string, string, IconName]> = {
 import Icon, { type IconName } from '../Icon';
 import { askNumber, toast } from '../Dialog';
 import {
-  type Condition, type Data, type Goal, type Status, BEHIND_DAYS, URGENCY, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
+  type Condition, type Data, type Goal, type Money, type Status, BEHIND_DAYS, URGENCY, moneyText, stakes, sumMoney, toCzk, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
   dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft, periodOf,
 } from '../logic';
 import { go } from '../route';
@@ -140,6 +140,7 @@ function GoalCard({ d, g, m, st, now }: { d: Data; g: Goal; m: string; st: Statu
     <article className={'goal' + (st === 'met' ? ' met' : st === 'at-risk' ? ' late' : '')}>
       <header>
         <div className="goal-title">
+          {g.reward && <p className="reward">{formatMoney(g.reward.amount, g.reward.currency)}<small>{g.reward.cadence === 'perMonth' ? ' a month' : g.reward.cadence === 'perRun' ? ' for the run' : ''}</small></p>}
           <h2>{g.title}</h2>
           {g.benefit && <p className="benefit">{g.benefit}</p>}
         </div>
@@ -148,6 +149,39 @@ function GoalCard({ d, g, m, st, now }: { d: Data; g: Goal; m: string; st: Statu
       {g.conditions.map((c) => <ConditionRow key={c.id} d={d} g={g} c={c} m={m} share={share} days={days} />)}
       {tag && <p className="tag">{tag}</p>}
     </article>
+  );
+}
+
+const SPLIT = 'goals.perCurrency'; // display preference, kept apart from the data
+
+/** "2 059 Kč at stake · 99 Kč secured", a meter split by state, and the ≈ Kč / per-currency switch. */
+function Hero({ d, month, now }: { d: Data; month: string; now: Date }) {
+  const [split, setSplit] = useState(() => localStorage.getItem(SPLIT) === '1');
+  const s = stakes(d, month, now);
+  const total = sumMoney(s.secured, s.open);
+  const kc = (x: Money) => toCzk(x).czk + Object.values(toCzk(x).rest).reduce((a, n) => a + n, 0); // meter widths only
+  const all = kc(total) || 1;
+  const parts: [string, Money | undefined][] = [
+    ['secured', s.secured], ['track', s.byState['on-track']], ['attention', sumMoney(s.byState.behind ?? {}, s.byState['at-risk'] ?? {})], ['open', s.byState.open],
+  ];
+  const multi = new Set([...Object.keys(total), ...Object.keys(s.lost)]).size > 1;
+  const toggle = () => { localStorage.setItem(SPLIT, split ? '0' : '1'); setSplit(!split); };
+  if (!Object.keys(total).length && !Object.keys(s.lost).length) return null;
+  const past = month < monthOf(now);
+  return (
+    <section className="hero" aria-label="Money this month">
+      <p className="hero-big"><strong>{moneyText(past ? s.secured : total, split)}</strong> {past ? 'earned' : 'at stake'}</p>
+      <p className="hero-sub">
+        {!past && <span className="secured">{moneyText(s.secured, split)} secured</span>}
+        {Object.keys(s.lost).length > 0 && <span>{moneyText(s.lost, split)} missed</span>}
+      </p>
+      {!past && (
+        <div className="hero-meter" aria-hidden>
+          {parts.map(([k, x]) => (x && kc(x) ? <span key={k} className={k} style={{ width: `${(kc(x) / all) * 100}%` }} /> : null))}
+        </div>
+      )}
+      {multi && <button className="link hero-switch" onClick={toggle}>{split ? 'Show the total in Kč' : 'Show per currency'}</button>}
+    </section>
   );
 }
 
@@ -175,6 +209,7 @@ export default function Month({ month }: { month: string }) {
         </span>
       }
     >
+      <Hero d={d} month={month} now={now} />
       <p className="summary">
         {goals.length ? `${met} of ${goals.length} goals met` : 'No goals this month'}
         {month === current && ` · ${left === 1 ? 'last day' : `${left} days left`}`}

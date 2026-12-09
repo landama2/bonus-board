@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   type Data, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
-  elapsed, goalError, goalMet, parseReward, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
+  elapsed, goalError, goalMet, moneyText, parseReward, stakes, targetAt, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
 } from './logic';
 
 const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [], schedule: 'monthly', month: '2026-01', order: 0, ...o });
@@ -239,4 +239,23 @@ test('target changed from a later month on: earlier months keep the old target',
   assert.equal(targetAt(g, g.conditions[0]!, '2026-11'), 6);
   const e = Array.from({ length: 5 }, (_, i) => ({ id: i + 1, month: '2026-10', conditionId: 1, value: 1, date: '2026-10-02' }));
   assert.ok(goalMet({ ...data, goals: [g], entries: e }, g, '2026-10'));
+});
+
+test('money at stake: secured, open and lost, in Kč or per currency', () => {
+  const r = (amount: number, currency = 'CZK') => ({ amount, currency, cadence: 'perMonth' as const });
+  const goals = [
+    goal({ id: 1, reward: r(99), conditions: [{ id: 1, kind: 'count', accountId: 1, target: 1 }] }),
+    goal({ id: 2, reward: r(50, 'EUR'), conditions: [{ id: 2, kind: 'count', accountId: 1, target: 5 }] }),
+    goal({ id: 3, reward: r(815), conditions: [{ id: 3, kind: 'check', label: 'x' }] }),
+    goal({ id: 4, conditions: [{ id: 4, kind: 'check', label: 'no reward' }] }),
+  ];
+  const d: Data = { ...data, goals, entries: [{ id: 1, month: '2026-12', conditionId: 1, value: 1, date: '2026-12-02' }] };
+  const s = stakes(d, '2026-12', new Date(2026, 11, 9));
+  assert.deepEqual(s.secured, { CZK: 99 });
+  assert.deepEqual(s.open, { EUR: 50, CZK: 815 });
+  assert.equal(ns(moneyText(s.open, true)), '50 € + 815 Kč');
+  assert.equal(ns(moneyText(s.open, false)), '≈ 2 040 Kč');
+  assert.equal(ns(moneyText({ CZK: 100 }, false)), '100 Kč');
+  assert.equal(ns(moneyText({ CZK: 100, GBP: 5 }, false)), '100 Kč + 5 £');
+  assert.deepEqual(stakes(d, '2026-11', new Date(2026, 11, 9)).lost, { CZK: 914, EUR: 50 }); // nothing logged in Nov
 });

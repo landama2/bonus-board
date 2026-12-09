@@ -301,6 +301,55 @@ export function status(d: Data, g: Goal, m: string, now: Date): Status {
 /** Most urgent first; used to order the Month screen all month long. */
 export const URGENCY: Status[] = ['at-risk', 'behind', 'missed', 'unlogged', 'open', 'on-track', 'met'];
 
+// ---------- money at stake ----------
+
+/** Amounts by currency: { CZK: 914, EUR: 50 }. */
+export type Money = Record<string, number>;
+
+/**
+ * Rough Kč per unit, for the "≈ Kč" total only (the app stays offline, so no live rates).
+ * ponytail: fixed table, December 2026; move it into research/ (refreshed weekly) if it drifts.
+ */
+export const APPROX_CZK: Record<string, number> = { CZK: 1, EUR: 24.5, USD: 21 };
+
+/** The rewards in play in month `m`: met (secured), still possible (open, by status) and lost. */
+export function stakes(d: Data, m: string, now: Date) {
+  const secured: Money = {}, open: Money = {}, lost: Money = {};
+  const byState: Partial<Record<Status, Money>> = {};
+  const add = (x: Money, r: Reward) => { x[r.currency] = (x[r.currency] ?? 0) + r.amount; };
+  for (const g of activeGoals(d, m)) {
+    const r = g.reward;
+    if (!r) continue;
+    const st = status(d, g, m, now);
+    const run = r.cadence === 'perRun' ? runStatus(d, g, m, now) : null;
+    if (run ? run.earned : st === 'met') add(secured, r);
+    else if (run ? !run.reachable : st === 'missed' || st === 'unlogged') add(lost, r);
+    else { add(open, r); add((byState[st] ??= {}), r); }
+  }
+  return { secured, open, lost, byState };
+}
+
+export const sumMoney = (...xs: Money[]): Money =>
+  xs.reduce<Money>((a, x) => { for (const [c, n] of Object.entries(x)) a[c] = (a[c] ?? 0) + n; return a; }, {});
+
+/** In Kč where a rate is known: { czk, rest } with the currencies that have none. */
+export function toCzk(x: Money): { czk: number; approx: boolean; rest: Money } {
+  let czk = 0, approx = false;
+  const rest: Money = {};
+  for (const [c, n] of Object.entries(x)) {
+    if (APPROX_CZK[c]) { czk += n * APPROX_CZK[c]!; approx ||= c !== 'CZK'; } else rest[c] = n;
+  }
+  return { czk: Math.round(czk), approx, rest };
+}
+
+/** "≈ 2 139 Kč" (converted, the default) or "914 Kč + 50 €" (per currency). */
+export function moneyText(x: Money, perCurrency: boolean): string {
+  const each = (y: Money) => Object.entries(y).filter(([, n]) => n).map(([c, n]) => formatMoney(n, c));
+  if (perCurrency) return each(x).join(' + ') || formatMoney(0);
+  const { czk, approx, rest } = toCzk(x);
+  return [`${approx ? '≈ ' : ''}${formatMoney(czk)}`, ...each(rest)].join(' + ');
+}
+
 /** Fixed monthly run: months met so far vs. needed, and whether the reward is still reachable. */
 export type Run = { index: number; months: number; required: number; met: number; reachable: boolean; earned: boolean; perMonth: boolean };
 export function runStatus(d: Data, g: Goal, m: string, now: Date): Run | null {
