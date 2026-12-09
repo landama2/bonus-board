@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
-  type Promo, CATEGORY_LABELS, DATA, bankBadge, byValue, changesByDate, dayLong, dayShort, daysLeft, endingSoon, hasGoal, headline,
+  type Promo, CATEGORY_LABELS, DATA, atMyBank, bankBadge, byValue, effortText, newClientsOnly, perPayment, changesByDate, dayLong, dayShort, daysLeft, endingSoon, hasGoal, headline,
   isCurrent, isReferral, sourceLabel, untilText,
 } from '../offers';
 import { go } from '../route';
@@ -23,28 +23,46 @@ function Trust({ p }: { p: Promo }) {
     : <span className="chip tip">From comparison sites</span>;
 }
 
-function OfferCard({ p, today }: { p: Promo; today: string }) {
+const SEEN = 'goals.offersSeen'; // the dataset date the user last saw, for "new since you last looked"
+
+function OfferCard({ p, today, banks, tracked }: { p: Promo; today: string; banks?: string[]; tracked?: boolean }) {
+  const effort = effortText(p);
+  const per = perPayment(p);
   return (
     <button className="offer" onClick={() => go(`/offer/${p.id}`)}>
       <Badge bank={p.bank} />
       <span className="offer-text">
         <span className="offer-top"><span className="offer-bank">{p.bank}</span><span className="offer-value">{headline(p)}</span></span>
         <span className="offer-title">{p.title}</span>
-        <span className="offer-chips"><span className="chip neutral">{untilText(p, today)}</span><Trust p={p} /></span>
+        {effort && <span className="offer-effort">{effort}{per ? ` · ≈ ${per} Kč per payment` : ''}</span>}
+        <span className="offer-chips">
+          {tracked && <span className="chip ok"><Icon name="check" size={14} />Tracking</span>}
+          <span className="chip neutral">{untilText(p, today)}</span><Trust p={p} />
+          {!tracked && banks && atMyBank(p, banks) && newClientsOnly(p) && <span className="chip soon">Probably new clients only</span>}
+        </span>
       </span>
     </button>
   );
 }
 
+type Sort = 'value' | 'ending' | 'effort';
+const SORTS: Record<Sort, string> = { value: 'Biggest value', ending: 'Ending soonest', effort: 'Most per payment' };
+
 export default function Offers() {
+  const d = useData();
   const today = dayOf(new Date());
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<Sort>('value');
+  const [seen] = useState(() => localStorage.getItem(SEEN) ?? '');
+  useEffect(() => { localStorage.setItem(SEEN, DATA.updated); }, []);
+  const banks = [...new Set(d.accounts.filter((a) => !a.archived).map((a) => a.bank).filter((b): b is string => !!b))];
+  const trackedIds = new Set(d.goals.map((g) => g.offer).filter(Boolean));
   const [view, setView] = useState<'promos' | 'referrals'>('promos');
   const [cat, setCat] = useState<string>('all');
   const [allChanges, setAllChanges] = useState(false);
   const current = DATA.promos.filter(isCurrent);
   const ended = DATA.promos.filter((p) => !isCurrent(p));
   const soon = endingSoon(current, today);
-  const thisMonth = current.filter((p) => p.status === 'active' && p.validUntil && p.validUntil >= today && p.validUntil.slice(0, 7) === today.slice(0, 7));
   // Referral bonuses get their own view: they run all year and need someone's invite, unlike the banks' own promotions.
   const inView = (p: Promo) => isReferral(p) === (view === 'referrals');
   const promoCount = current.filter((p) => !isReferral(p)).length;
@@ -53,26 +71,38 @@ export default function Offers() {
     .filter((k) => k !== 'referral' && current.some((p) => p.category === k));
   // Active offers first, then upcoming and unclear ones; biggest value first within each.
   const rank = (p: Promo) => (p.status === 'active' ? 0 : 1);
-  const sorted = (ps: Promo[]) => ps.sort((a, b) => rank(a) - rank(b) || byValue(a, b));
+  const order = (a: Promo, b: Promo) => sort === 'ending' ? (a.validUntil ?? '9999').localeCompare(b.validUntil ?? '9999') || byValue(a, b)
+    : sort === 'effort' ? (perPayment(b) ?? -1) - (perPayment(a) ?? -1) || byValue(a, b) : byValue(a, b);
+  const q = query.trim().toLowerCase();
+  const matches = (p: Promo) => !q || [p.bank, p.product, p.title, p.reward, CATEGORY_LABELS[p.category]].some((x) => x.toLowerCase().includes(q));
+  const sorted = (ps: Promo[]) => ps.filter(matches).sort((a, b) => rank(a) - rank(b) || order(a, b));
   const endedHere = ended.filter(inView);
   const shown = view === 'referrals'
     ? sorted(current.filter(inView))
     : sorted(cat === 'ended' ? endedHere : current.filter((p) => inView(p) && (cat === 'all' || p.category === cat)));
   const groups = changesByDate(DATA.changes);
   const latest = groups[0];
+  // "since you last looked": changes newer than the dataset the user saw; on a first visit, the latest run.
+  const fresh = DATA.changes.filter((c) => (seen ? c.date > seen : c.date === latest?.date));
+  const count = (k: string) => fresh.filter((c) => c.kind === k).length;
+  const freshText = [count('new') && `${count('new')} new`, count('changed') && `${count('changed')} changed`, count('ended') && `${count('ended')} ended`].filter(Boolean).join(' · ');
+  const card = (p: Promo) => <OfferCard key={p.id} p={p} today={today} banks={banks} tracked={trackedIds.has(p.id)} />;
+  const mine = banks.length ? shown.filter((p) => atMyBank(p, banks)) : [];
+  const others = banks.length ? shown.filter((p) => !atMyBank(p, banks)) : shown;
 
   return (
     <TabScreen tab="offers" title="Offers">
       <p className="summary">Czech bank, broker and fintech promotions · updated {dayLong(DATA.updated)}</p>
-      <div className="stats">
-        <div className="stat"><strong>{current.filter((p) => p.status === 'active').length}</strong><span>active</span></div>
-        <div className="stat"><strong className="soon-ink">{thisMonth.length}</strong><span>end this month</span></div>
-        <div className="stat"><strong className="ok-ink">{current.filter((p) => p.confidence === 'confirmed').length}</strong><span>confirmed</span></div>
+      <div className="row two offer-tools">
+        <input className="input" type="search" placeholder="Search banks and offers" aria-label="Search offers" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <select className="input" aria-label="Sort offers" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          {(Object.keys(SORTS) as Sort[]).map((k) => <option key={k} value={k}>{SORTS[k]}</option>)}
+        </select>
       </div>
 
       {latest && (
-        <section className="panel changes">
-          <div className="panel-head"><h2>What changed</h2>{!allChanges && <span>{dayLong(latest.date)}</span>}</div>
+        <details className="panel changes">
+          <summary className="panel-head"><h2>What changed</h2><span>{freshText ? `${freshText} since you last looked` : `Nothing new since ${dayLong(latest.date)}`}</span></summary>
           {(allChanges ? groups : [{ ...latest, changes: latest.changes.slice(0, 5) }]).map((g) => (
             <div key={g.date}>
               {allChanges && <h3 className="change-date">{dayLong(g.date)}</h3>}
@@ -87,7 +117,7 @@ export default function Offers() {
           {DATA.changes.length > 5 && (
             <button className="panel-more" onClick={() => setAllChanges(!allChanges)}>{allChanges ? 'Show fewer' : `All ${DATA.changes.length} changes`}</button>
           )}
-        </section>
+        </details>
       )}
 
       {soon.length > 0 && (
@@ -123,11 +153,13 @@ export default function Offers() {
       ) : (
         <p className="summary">Bonuses for joining through an existing customer’s invite link or code. Most run all year; ask a friend who already uses the service.</p>
       )}
-      {shown.map((p) => <OfferCard key={p.id} p={p} today={today} />)}
+      {mine.length > 0 && <><h2 className="section-label">At your banks</h2>{mine.map(card)}<h2 className="section-label">New to you</h2></>}
+      {others.map(card)}
+      {q && !shown.length && <p className="empty">No offers match “{query}”.</p>}
       {view === 'referrals' && endedHere.length > 0 && (
         <>
           <h2 className="section-label">Ended</h2>
-          {sorted(endedHere).map((p) => <OfferCard key={p.id} p={p} today={today} />)}
+          {sorted(endedHere).map(card)}
         </>
       )}
       <p className="legend">Collected weekly from the banks’ sites and comparison sites. Always check the bank’s terms before signing up.</p>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { type Promo, DATA, bankBadge, byValue, changesByDate, endingSoon, goalFromOffer, headline, isReferral, untilText } from './offers';
+import { type Promo, DATA, atMyBank, bankBadge, effortText, newClientsOnly, perPayment, byValue, changesByDate, endingSoon, goalFromOffer, headline, isReferral, untilText } from './offers';
 import { goalError } from './logic';
 
 const promo = (o: Partial<Promo>): Promo => ({
@@ -68,4 +68,16 @@ test('referral bonuses are told apart from the banks’ own promotions', () => {
   assert.ok(refs.length > 0);
   assert.ok(refs.every((p) => p.category === 'referral'));
   assert.ok(DATA.promos.some((p) => !isReferral(p)));
+});
+
+test('effort line, value per payment and who it is for', () => {
+  const run = promo({ rewardCzk: 3000, goal: { schedule: 'monthly', months: 6, conditions: [{ kind: 'count', target: 5 }, { kind: 'deposit', target: 15000 }] } });
+  assert.equal(ns(effortText(run)!), '5 payments + 15 000 CZK incoming a month · 6 months');
+  assert.equal(perPayment(run), 100);
+  assert.equal(perPayment(promo({ rewardCzk: 3600, goal: { schedule: 'monthly', conditions: [{ kind: 'count', target: 5 }] } })), null);
+  assert.equal(effortText(promo({ goal: { schedule: 'window', days: 30, conditions: [{ kind: 'spend', target: 500, currency: 'EUR' }] } })), 'Spend 500 EUR within 30 days');
+  assert.equal(effortText(promo({})), null);
+  assert.ok(newClientsOnly(promo({ audience: 'new clients 18+ with no RB account in the last 6 months' })));
+  assert.ok(!newClientsOnly(promo({ audience: 'new and existing Air Bank clients with O2 services' })));
+  assert.ok(atMyBank(promo({ bank: 'ČSOB' }), ['čsob']));
 });

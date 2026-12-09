@@ -298,3 +298,8 @@ html { scroll-padding-bottom: calc(var(--tabbar) + 24px); }
 .history td.none { color: var(--line); }
 .cell-btn { border: 1px dashed var(--field-line); background: none; border-radius: 8px; min-width: 32px; min-height: 32px; color: var(--muted); font-weight: 700; }
 .payout p { margin: 0 0 8px; }
+.offer-effort { font-size: 0.8125rem; color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+.offer-tools select { min-width: 0; }
+details.changes > summary { cursor: pointer; list-style: none; min-height: 44px; flex-wrap: wrap; }
+details.changes > summary::-webkit-details-marker { display: none; }
+details.changes[open] > summary { margin-bottom: 8px; }

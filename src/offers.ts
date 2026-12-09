@@ -69,6 +69,41 @@ export function changesByDate(cs: Change[]): { date: string; changes: Change[] }
 export const dayShort = (s: string) => new Date(`${s}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 export const dayLong = (s: string) => new Date(`${s}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
+// ---------- effort and fit ----------
+
+/** "5 payments a month · 6 months", "Spend 500 € within 30 days": what the offer asks, from its goal template. */
+export function effortText(p: Promo): string | null {
+  const t = p.goal;
+  if (!t?.conditions.length) return null;
+  const n = (x?: number) => x?.toLocaleString('cs-CZ') ?? '';
+  const parts = t.conditions.map((c) => c.kind === 'count' ? `${c.target} payments`
+    : c.kind === 'spend' ? `spend ${n(c.target)} ${c.currency ?? 'CZK'}`
+      : c.kind === 'deposit' ? `${n(c.target)} ${c.currency ?? 'CZK'} incoming`
+        : c.kind === 'balance' ? `keep ${n(c.target)} ${c.currency ?? 'CZK'}`
+          : c.label ?? 'one step');
+  const what = parts.join(' + ');
+  const cap = what[0]!.toUpperCase() + what.slice(1);
+  if (t.schedule === 'window') return `${cap} within ${t.days ?? 30} days`;
+  if (t.schedule === 'once') return `${cap}, once`;
+  return `${cap} a month${t.months ? ` · ${t.months} months` : ''}`;
+}
+
+/** Kč per card payment over the whole offer, when it pays cash for payments: "≈ 40 Kč per payment". */
+export function perPayment(p: Promo): number | null {
+  const count = p.goal?.conditions.find((c) => c.kind === 'count')?.target;
+  const t = p.goal!;
+  // An open-ended monthly offer has no fixed number of payments to spread its value over.
+  if (!count || !p.rewardCzk || (t.schedule === 'monthly' && !t.months)) return null;
+  const runs = t.schedule === 'monthly' ? t.months! : 1;
+  return Math.round(p.rewardCzk / (count * runs));
+}
+
+/** Only for people who aren't (recent) clients of the bank, going by the offer's audience text. */
+export const newClientsOnly = (p: Promo) => /new clients?|never had|first .* account|no .* account in the last/i.test(p.audience ?? '') && !/existing/i.test(p.audience ?? '');
+
+/** The user has a card or account at the offer's bank. */
+export const atMyBank = (p: Promo, banks: string[]) => banks.some((b) => b.toLowerCase() === p.bank.toLowerCase());
+
 // ---------- bank badges ----------
 
 const BANKS: Record<string, [string, string]> = {
