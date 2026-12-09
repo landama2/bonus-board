@@ -58,7 +58,7 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   const [error, setError] = useState<string | null>(null);
   const now = monthOf(new Date());
 
-  if (id != null && !existing) return <SubScreen title="Goal" back="/goals"><p className="empty">This goal no longer exists.</p></SubScreen>;
+  if (id != null && !existing) return <SubScreen title="Goal" back="/now"><p className="empty">This goal no longer exists.</p></SubScreen>;
 
   const accounts = d.accounts.filter((a) => !a.archived || g.conditions.some((c) => c.accountId === a.id));
   const accountOf = (c: Condition) => d.accounts.find((a) => a.id === c.accountId);
@@ -135,24 +135,24 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
       return { ...x, entries, goals: [...x.goals, { ...next, id: newId, order }] };
     });
     if (!existing) toast(`“${next.title}” added`, 'Open', () => go(`/goal/${newId}`));
-    leave('/goals');
+    leave(existing ? `/goal/${existing.id}` : '/now');
   };
 
   const remove = async () => {
     if (!(await ask(`Delete “${g.title}” and everything logged for it, in every month?`, 'Delete', true))) return;
     const ids = new Set(g.conditions.map((c) => c.id));
     update((x) => ({ ...x, goals: x.goals.filter((y) => y.id !== g.id), entries: x.entries.filter((e) => !ids.has(e.conditionId)) }));
-    go('/goals');
+    location.replace('#/now'); // the detail screen behind it is gone too
   };
   const openEnded = existing?.schedule === 'monthly' && !existing.months;
   const stopped = openEnded && existing.endMonth != null;
   const stop = () => {
     update((x) => ({ ...x, goals: x.goals.map((y) => (y.id === g.id ? { ...y, endMonth: stopped ? undefined : addMonths(now, 1) } : y)) }));
-    leave('/goals');
+    leave(`/goal/${g.id}`);
   };
 
   return (
-    <SubScreen title={existing ? 'Edit goal' : 'New goal'} back="/goals" footer={<button className="primary" onClick={save}>Save</button>}>
+    <SubScreen title={existing ? 'Edit goal' : 'New goal'} back={existing ? `/goal/${existing.id}` : '/now'} footer={<button className="primary" onClick={save}>Save</button>}>
       {accounts.length === 0 && (
         <div className="banner warn"><Icon name="alert" /><span>Add a card or account first, so conditions can point at it. <button className="link" onClick={quickAccount}>Add one</button></span></div>
       )}

@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { ask, notify } from '../Dialog';
 import { type Account, type Data, MAIN_CURRENCIES, accountCurrencies, allCurrencies, conditionCurrency, currencyName, isMoney, nextId } from '../logic';
 import { go, leave } from '../route';
-import { COLORS, COLOR_NAMES, accountColor, SubScreen, TabScreen } from '../Shell';
+import { COLORS, COLOR_NAMES, accountColor, SubScreen } from '../Shell';
 import { update, useData } from '../store';
 
 const usedBy = (d: Data, id: number) => d.goals.filter((g) => g.conditions.some((c) => c.accountId === id));
@@ -51,13 +51,13 @@ export default function Accounts() {
   const active = d.accounts.filter((a) => !a.archived);
   const archived = d.accounts.filter((a) => a.archived);
   return (
-    <TabScreen tab="accounts" title="Accounts">
-      {d.accounts.length === 0 && <p className="empty">No cards or accounts yet. Tap + to add the ones your bank goals are about.</p>}
+    <SubScreen title="Cards & accounts" back="/settings">
+      {d.accounts.length === 0 && <p className="empty">No cards or accounts yet. Add the ones your bank goals are about.</p>}
       {active.map(row)}
       {archived.length > 0 && <h2 className="section-label">Archived</h2>}
       {archived.map(row)}
-      <button className="fab" aria-label="Add a card or account" onClick={() => go('/account/new')}><Icon name="plus" size={28} /></button>
-    </TabScreen>
+      <button className="secondary" onClick={() => go('/account/new')}><Icon name="plus" />Add a card or account</button>
+    </SubScreen>
   );
 }
 

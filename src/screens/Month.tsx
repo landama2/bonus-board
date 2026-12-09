@@ -1,18 +1,18 @@
 import { useState } from 'react';
+import Icon, { type IconName } from '../Icon';
+import { askNumber, toast } from '../Dialog';
+import {
+  type Condition, type Data, type Goal, type Money, type Status, BEHIND_DAYS, URGENCY, moneyText, stakes, sumMoney, toCzk, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
+  dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, isActive, monthLabel, scheduleText, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft, periodOf,
+} from '../logic';
+import { go } from '../route';
+import { accountColor, TabScreen } from '../Shell';
+import { update, useData } from '../store';
 
 const CHIP: Record<Status, [string, string, IconName]> = {
   met: ['Met', 'ok', 'check'], missed: ['Missed', 'bad', 'close'], unlogged: ['Not logged', 'neutral', 'help'],
   'at-risk': ['At risk', 'bad', 'alert'], behind: ['Behind pace', 'soon', 'alert'], 'on-track': ['On track', 'track', 'clock'], open: ['Open', 'neutral', 'clock'],
 };
-import Icon, { type IconName } from '../Icon';
-import { askNumber, toast } from '../Dialog';
-import {
-  type Condition, type Data, type Goal, type Money, type Status, BEHIND_DAYS, URGENCY, moneyText, stakes, sumMoney, toCzk, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
-  dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft, periodOf,
-} from '../logic';
-import { go } from '../route';
-import { accountColor, TabScreen } from '../Shell';
-import { update, useData } from '../store';
 
 // Today; logged into a past or future month, it is dated on that month's last day. A window goal's entry stays inside the window.
 const entryDate = (m: string, g: Goal) => {
@@ -31,8 +31,8 @@ function addEntry(m: string, g: Goal, c: Condition, value: number) {
 const removeEntries = (pred: (e: Data['entries'][number]) => boolean) => update((d) => ({ ...d, entries: d.entries.filter((e) => !pred(e)) }));
 
 /** `share`: how much of the period is gone, for the pace tick (null when the period isn't running). */
-function ConditionRow({ d, g, c, m, share, days }: { d: Data; g: Goal; c: Condition; m: string; share: number | null; days: number }) {
-  const [open, setOpen] = useState(false);
+function ConditionRow({ d, g, c, m, share, days, expanded }: { d: Data; g: Goal; c: Condition; m: string; share: number | null; days: number; expanded?: boolean }) {
+  const [open, setOpen] = useState(!!expanded);
   const p = progress(d, g, c, m);
   const acc = d.accounts.find((a) => a.id === c.accountId);
   const entries = entriesFor(d, g, c, m).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
@@ -130,7 +130,8 @@ function scheduleTag(d: Data, g: Goal, m: string, now: Date): string | null {
   return `Month ${r.index} of ${r.months} · needs ${need} · ${state}`;
 }
 
-function GoalCard({ d, g, m, st, now }: { d: Data; g: Goal; m: string; st: Status; now: Date }) {
+/** A goal's card on Now; on its detail screen `expanded` opens every condition's entries and drops the title link. */
+export function GoalCard({ d, g, m, st, now, expanded }: { d: Data; g: Goal; m: string; st: Status; now: Date; expanded?: boolean }) {
   const n = g.conditions.filter((c) => progress(d, g, c, m).met).length;
   const tag = [g.conditions.length > 1 ? `${n} of ${g.conditions.length} conditions met` : null, scheduleTag(d, g, m, now)].filter(Boolean).join(' · ');
   const share = st === 'met' || st === 'missed' || st === 'unlogged' || dayOf(now) < periodOf(g, m)[0] ? null : elapsed(g, m, now);
@@ -141,12 +142,12 @@ function GoalCard({ d, g, m, st, now }: { d: Data; g: Goal; m: string; st: Statu
       <header>
         <div className="goal-title">
           {g.reward && <p className="reward">{formatMoney(g.reward.amount, g.reward.currency)}<small>{g.reward.cadence === 'perMonth' ? ' a month' : g.reward.cadence === 'perRun' ? ' for the run' : ''}</small></p>}
-          <h2>{g.title}</h2>
+          <h2>{expanded ? g.title : <button className="goal-link" onClick={() => go(`/goal/${g.id}?m=${m}`)}>{g.title}</button>}</h2>
           {g.benefit && <p className="benefit">{g.benefit}</p>}
         </div>
         <span className={'chip ' + tone}><Icon name={icon} size={14} />{word}</span>
       </header>
-      {g.conditions.map((c) => <ConditionRow key={c.id} d={d} g={g} c={c} m={m} share={share} days={days} />)}
+      {g.conditions.map((c) => <ConditionRow key={c.id} d={d} g={g} c={c} m={m} share={share} days={days} expanded={expanded} />)}
       {tag && <p className="tag">{tag}</p>}
     </article>
   );
@@ -191,16 +192,18 @@ export default function Month({ month }: { month: string }) {
   const current = monthOf(now);
   const goals = activeGoals(d, month);
   const late = behind(d, month, now);
+  // Finished, stopped or not started yet: kept out of the way, one tap from their detail.
+  const others = [...d.goals].filter((g) => !isActive(g, month)).sort((a, b) => a.order - b.order);
   const st = new Map(goals.map((g) => [g.id, status(d, g, month, now)]));
   // Most urgent first, all month (stable, so equal goals keep their order).
   const sorted = [...goals].sort((a, b) => URGENCY.indexOf(st.get(a.id)!) - URGENCY.indexOf(st.get(b.id)!));
   const met = goals.filter((g) => st.get(g.id) === 'met').length;
   const left = daysLeft(now);
-  const nav = (n: number) => go(`/month?m=${addMonths(month, n)}`);
+  const nav = (n: number) => go(`/now?m=${addMonths(month, n)}`);
 
   return (
     <TabScreen
-      tab="month"
+      tab="now"
       title={
         <span className="month-nav">
           <button className="icon-btn small" aria-label="Previous month" onClick={() => nav(-1)}><Icon name="back" /></button>
@@ -213,7 +216,7 @@ export default function Month({ month }: { month: string }) {
       <p className="summary">
         {goals.length ? `${met} of ${goals.length} goals met` : 'No goals this month'}
         {month === current && ` · ${left === 1 ? 'last day' : `${left} days left`}`}
-        {month !== current && <> · <button className="link" onClick={() => go('/month')}>Back to this month</button></>}
+        {month !== current && <> · <button className="link" onClick={() => go('/now')}>Back to this month</button></>}
       </p>
 
       {late.length > 0 && (
@@ -240,6 +243,18 @@ export default function Month({ month }: { month: string }) {
       )}
 
       {sorted.map((g) => <GoalCard key={g.id} d={d} g={g} m={month} st={st.get(g.id)!} now={now} />)}
+
+      {others.length > 0 && (
+        <details className="others">
+          <summary>{others.length} {others.length === 1 ? 'goal' : 'goals'} not running in {monthLabel(month)}</summary>
+          {others.map((g) => (
+            <button className="row-card" key={g.id} onClick={() => go(`/goal/${g.id}`)}>
+              <span className="text"><span className="name">{g.title}</span><span className="sub">{scheduleText(g, now)}</span></span>
+              <Icon name="next" />
+            </button>
+          ))}
+        </details>
+      )}
 
       {goals.length > 0 && (
         <button className="secondary add-more" onClick={() => go(`/goal/new?m=${month}`)}><Icon name="plus" />Add a goal</button>

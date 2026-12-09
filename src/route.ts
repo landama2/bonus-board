@@ -8,7 +8,7 @@ export function useRoute() {
     return () => removeEventListener('hashchange', onChange);
   }, []);
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
-  return { path: path || '/month', params: new URLSearchParams(query) };
+  return { path: path || '/now', params: new URLSearchParams(query) };
 }
 
 let inApp = false; // true once this page has navigated itself, so Back stays inside the app

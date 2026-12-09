@@ -1,6 +1,6 @@
 import Accounts, { AccountEdit } from './screens/Accounts';
 import GoalEdit from './screens/GoalEdit';
-import Goals from './screens/Goals';
+import GoalDetail from './screens/GoalDetail';
 import History from './screens/History';
 import Month from './screens/Month';
 import Offers, { OfferDetail } from './screens/Offers';
@@ -12,14 +12,15 @@ export default function App() {
   const { path, params } = useRoute();
   const m = params.get('m');
   const month = isMonth(m) ? m : monthOf(new Date());
-  const goal = path.match(/^\/goal\/(new|\d+)$/)?.[1];
-  if (goal) return <GoalEdit key={path + (params.get('offer') ?? '')} id={goal === 'new' ? null : Number(goal)} month={month} offer={params.get('offer')} />;
+  // Goal detail at /goal/3, its editor at /goal/3/edit, a new one at /goal/new.
+  const goal = path.match(/^\/goal\/(new|\d+)(\/edit)?$/);
+  if (goal?.[1] === 'new' || goal?.[2]) return <GoalEdit key={path + (params.get('offer') ?? '')} id={goal[1] === 'new' ? null : Number(goal[1])} month={month} offer={params.get('offer')} />;
+  if (goal) return <GoalDetail key={path} id={Number(goal[1])} month={month} />;
   const offer = path.match(/^\/offer\/([a-z0-9-]+)$/)?.[1];
   if (offer) return <OfferDetail key={offer} id={offer} />;
   const account = path.match(/^\/account\/(new|\d+)$/)?.[1];
   if (account) return <AccountEdit key={path} id={account === 'new' ? null : Number(account)} />;
-  if (path === '/history') return <History />;
-  if (path === '/goals') return <Goals />;
+  if (path === '/rewards' || path === '/history') return <History />;
   if (path === '/accounts') return <Accounts />;
   if (path === '/offers') return <Offers />;
   if (path === '/settings') return <Settings />;

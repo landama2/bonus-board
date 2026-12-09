@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Icon from '../Icon';
 import { ask, notify } from '../Dialog';
 import { BEHIND_DAYS, parseBackup } from '../logic';
+import { go } from '../route';
 import { SubScreen } from '../Shell';
 import { exportBackup, lastExport, save, useData } from '../store';
 
@@ -23,7 +24,12 @@ export default function Settings() {
   };
 
   return (
-    <SubScreen title="Settings" back="/month">
+    <SubScreen title="Settings" back="/now">
+      <button className="row-card" onClick={() => go('/accounts')}>
+        <span className="swatch"><Icon name="card" /></span>
+        <span className="text"><span className="name">Cards & accounts</span><span className="sub">{d.accounts.filter((a) => !a.archived).length} in use</span></span>
+        <Icon name="next" />
+      </button>
       <section className="panel">
         <h2>Backup</h2>
         <p>Everything is stored only on this device. Export a backup now and then, to keep it safe or move it to another phone.</p>
@@ -38,7 +44,7 @@ export default function Settings() {
       </section>
       <section className="panel">
         <h2>Reminder</h2>
-        <p>In the last {BEHIND_DAYS} days of each month, the Month screen shows a banner with the goals that are still behind. When the app is installed, its icon also shows that number, where the phone supports it.</p>
+        <p>In the last {BEHIND_DAYS} days of each month, the Now screen shows a banner with the goals that are still behind. When the app is installed, its icon also shows that number, where the phone supports it.</p>
       </section>
     </SubScreen>
   );

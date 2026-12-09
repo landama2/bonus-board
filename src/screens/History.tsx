@@ -16,7 +16,7 @@ export default function History() {
   const goals = [...d.goals].filter((g) => months.some((m) => isActive(g, m))).sort((a, b) => a.order - b.order);
 
   return (
-    <TabScreen tab="history" title="History">
+    <TabScreen tab="rewards" title="Rewards">
       {goals.length === 0 ? <p className="empty">Nothing yet. Your goals show up here month by month.</p> : (
         <>
           <div className="history-wrap">
@@ -26,7 +26,7 @@ export default function History() {
                   <th scope="col" className="goal-col">Goal</th>
                   {months.map((m) => (
                     <th scope="col" key={m}>
-                      <button className="link" onClick={() => go(`/month?m=${m}`)}>{monthLabel(m, true)}{m.endsWith('-01') || m === cur ? <small>{m.slice(2, 4)}</small> : null}</button>
+                      <button className="link" onClick={() => go(`/now?m=${m}`)}>{monthLabel(m, true)}{m.endsWith('-01') || m === cur ? <small>{m.slice(2, 4)}</small> : null}</button>
                     </th>
                   ))}
                 </tr>

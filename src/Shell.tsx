@@ -2,13 +2,11 @@ import type { ReactNode } from 'react';
 import Icon, { type IconName } from './Icon';
 import { go, leave } from './route';
 
-export type Tab = 'month' | 'history' | 'goals' | 'offers' | 'accounts';
+export type Tab = 'now' | 'offers' | 'rewards';
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: 'month', label: 'Month', icon: 'calendar' },
-  { id: 'history', label: 'History', icon: 'history' },
-  { id: 'goals', label: 'Goals', icon: 'target' },
+  { id: 'now', label: 'Now', icon: 'calendar' },
   { id: 'offers', label: 'Offers', icon: 'gift' },
-  { id: 'accounts', label: 'Accounts', icon: 'card' },
+  { id: 'rewards', label: 'Rewards', icon: 'history' },
 ];
 
 /** A top-level screen: big title, optional actions on the right, content, and the tab bar. */
