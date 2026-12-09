@@ -7,6 +7,7 @@ import {
 } from '../offers';
 import { go } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
+import { useData } from '../store';
 
 const KIND_LABEL = { new: 'New', changed: 'Changed', ended: 'Ended' } as const;
 const promoName = (id: string) => { const p = DATA.promos.find((x) => x.id === id); return p ? `${p.bank} · ${p.product}` : id; };
@@ -136,6 +137,7 @@ export default function Offers() {
 
 export function OfferDetail({ id }: { id: string }) {
   const p = DATA.promos.find((x) => x.id === id);
+  const tracked = useData().goals.find((g) => g.offer === id);
   const today = dayOf(new Date());
   if (!p) return <SubScreen title="Offer" back="/offers"><p className="empty">This offer is no longer listed.</p></SubScreen>;
   const history = DATA.changes.filter((c) => c.id === p.id);
@@ -180,7 +182,9 @@ export function OfferDetail({ id }: { id: string }) {
                     : c.kind === 'balance' ? `Balance at least ${c.target?.toLocaleString('cs-CZ')} ${c.currency ?? 'CZK'}`
                       : c.label}</span>
           ))}
-          <button className="primary" onClick={() => go(`/goal/new?offer=${encodeURIComponent(p.id)}`)}>Add as a goal</button>
+          {tracked
+            ? <p className="hint">You’re tracking this as “{tracked.title}”. <button className="link" onClick={() => go(`/goal/${tracked.id}`)}>Open goal</button></p>
+            : <button className="primary" onClick={() => go(`/goal/new?offer=${encodeURIComponent(p.id)}`)}>Add as a goal</button>}
         </section>
       )}
 

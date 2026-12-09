@@ -79,7 +79,7 @@ export function DialogHost() {
           onKeyDown={(e) => { if (e.key === 'Escape') cancel(); }}
         >
           <p>{req.message}</p>
-          {req.input != null && <input ref={field} value={text} onChange={(e) => setText(e.target.value)} autoCapitalize="none" autoCorrect="off" inputMode={req.numeric ? 'decimal' : undefined} />}
+          {req.input != null && <input ref={field} aria-label={req.message} value={text} onChange={(e) => setText(e.target.value)} autoCapitalize="none" autoCorrect="off" inputMode={req.numeric ? 'decimal' : undefined} />}
           <div className="actions">
             {/* A destructive dialog focuses Cancel, so Enter can't confirm it by accident. */}
             {req.cancel && <button type="button" className="secondary" autoFocus={req.danger} onClick={cancel}>Cancel</button>}

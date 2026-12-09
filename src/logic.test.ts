@@ -105,6 +105,7 @@ test('history marks', () => {
   assert.equal(mark(data, data.goals[1]!, '2026-10', now), 'met');
   assert.equal(mark(data, data.goals[1]!, '2026-11', now), 'open');
   assert.equal(mark(data, data.goals[2]!, '2026-10', now), 'none');
+  assert.equal(mark({ ...data, entries: [] }, data.goals[0]!, '2026-10', now), 'unlogged');
 });
 
 test('balance: the latest logged balance counts, negative allowed', () => {

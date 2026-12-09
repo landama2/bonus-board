@@ -23,8 +23,9 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
   The list is bundled with the app from [`research/promos.json`](research/README.md) and refreshed weekly.
 - **Settings:** JSON backup export and import.
 
-Data stays on the device, in the browser's `localStorage` (key `goals.data`). Nothing is sent anywhere: the Offers
-list ships inside the app, and only opening a source link leaves it.
+Data stays on the device, in the browser's `localStorage` (key `goals.data`). Your data is never sent anywhere: the
+Offers list ships inside the app, and only opening a source link leaves it. The fonts (Inter, Manrope) load from Google
+Fonts, so Google sees that the app was opened (IP address and browser), never what's in it.
 
 ## Development
 ```sh

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Icon from '../Icon';
-import { ask } from '../Dialog';
+import { ask, askText, toast } from '../Dialog';
 import {
   type Condition, type ConditionKind, type Goal, type Schedule,
   accountCurrencies, addDays, addMonths, conditionCurrency, currencySymbol, dayLabel, dayOf, daysBetween, goalError,
@@ -39,7 +39,7 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
     const promo = offer ? DATA.promos.find((p) => p.id === offer) : undefined;
     let next = freshId([]);
     const fromOffer = promo && goalFromOffer(promo, new Date(), () => next++);
-    if (fromOffer) return fromOffer;
+    if (fromOffer) return { ...fromOffer, offer: promo!.id };
     return { id: 0, title: '', conditions: [{ id: freshId([]), kind: 'count', target: 5, accountId: d.accounts.find((a) => !a.archived)?.id }], schedule: 'monthly', month, order: 0 };
   });
   const [targets, setTargets] = useState<Record<number, string>>(() =>
@@ -85,7 +85,18 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
 
   const windowEnd = byDays ? (isDay(start) && num(days) != null ? addDays(start, num(days)!) : undefined) : end || undefined;
 
-  const save = () => {
+  // Without accounts, create one here so the draft (often prefilled from an offer) isn't lost.
+  const quickAccount = async () => {
+    const promo = g.offer ? DATA.promos.find((p) => p.id === g.offer) : undefined;
+    const name = (await askText('Name of the card or account, e.g. “ČSOB Visa”', promo?.bank ?? '', 'Add'))?.trim();
+    if (!name) return;
+    const aid = nextId(load().accounts);
+    const currencies = [...new Set(['CZK', ...g.conditions.filter((c) => isMoney(c.kind)).map(conditionCurrency)])]; // ones the offer needs
+    update((x) => ({ ...x, accounts: [...x.accounts, { id: aid, name, bank: promo?.bank, currencies }] }));
+    setG({ ...g, conditions: g.conditions.map((c) => (needsAccount(c.kind) && c.accountId == null ? { ...c, accountId: aid } : c)) });
+  };
+
+  const save = async () => {
     const conditions = g.conditions.map((c) => {
       if (c.kind === 'check') return { ...c, target: undefined, currency: undefined, label: c.label?.trim() };
       const t = targets[c.id] ?? '';
@@ -106,13 +117,19 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
     if (!isMonth(next.month)) return setError('Pick the month.');
     const err = goalError(next);
     if (err) return setError(err);
+    // Entries of conditions removed or re-typed in this edit are deleted on save: say so first.
+    const kept = new Set(conditions.map((c) => c.id));
+    const lost = existing ? load().entries.filter((e) => existing.conditions.some((c) => c.id === e.conditionId && !kept.has(c.id))).length : 0;
+    if (lost && !(await ask(`${lost} logged ${lost === 1 ? 'entry belongs' : 'entries belong'} to conditions you removed or changed (type, currency or account). Saving deletes ${lost === 1 ? 'it' : 'them'}.`, 'Save and delete', true))) return;
+    const newId = nextId(load().goals);
     update((x) => {
       const keep = new Set(x.goals.filter((y) => y.id !== next.id).flatMap((y) => y.conditions.map((c) => c.id)).concat(conditions.map((c) => c.id)));
       const entries = x.entries.filter((e) => keep.has(e.conditionId)); // drop entries of removed conditions
       if (existing) return { ...x, entries, goals: x.goals.map((y) => (y.id === next.id ? next : y)) };
       const order = Math.max(-1, ...x.goals.map((y) => y.order)) + 1;
-      return { ...x, entries, goals: [...x.goals, { ...next, id: nextId(x.goals), order }] };
+      return { ...x, entries, goals: [...x.goals, { ...next, id: newId, order }] };
     });
+    if (!existing) toast(`“${next.title}” added`, 'Open', () => go(`/goal/${newId}`));
     leave('/goals');
   };
 
@@ -132,7 +149,7 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   return (
     <SubScreen title={existing ? 'Edit goal' : 'New goal'} back="/goals" footer={<button className="primary" onClick={save}>Save</button>}>
       {accounts.length === 0 && (
-        <div className="banner warn"><Icon name="alert" /><span>Add a card or account first, so conditions can point at it. <button className="link" onClick={() => go('/account/new')}>Add one</button></span></div>
+        <div className="banner warn"><Icon name="alert" /><span>Add a card or account first, so conditions can point at it. <button className="link" onClick={quickAccount}>Add one</button></span></div>
       )}
       <label className="field">
         <span className="field-label">Name</span>

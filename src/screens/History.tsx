@@ -3,8 +3,8 @@ import { go } from '../route';
 import { TabScreen } from '../Shell';
 import { useData } from '../store';
 
-const SYMBOL: Record<Mark, string> = { met: '✓', missed: '✗', open: '•', span: '…', none: '' };
-const LABEL: Record<Mark, string> = { met: 'met', missed: 'missed', open: 'in progress', span: 'period continues', none: 'not active' };
+const SYMBOL: Record<Mark, string> = { met: '✓', missed: '✗', open: '•', unlogged: '?', span: '…', none: '' };
+const LABEL: Record<Mark, string> = { met: 'met', missed: 'missed', open: 'in progress', unlogged: 'nothing logged', span: 'period continues', none: 'not active' };
 
 export default function History() {
   const d = useData();
@@ -45,14 +45,14 @@ export default function History() {
                   <th scope="row" className="goal-col">Met</th>
                   {months.map((m) => {
                     // Only goals with a verdict that month: a window counts in the month it ends.
-                    const ks = goals.map((g) => mark(d, g, m, now)).filter((k) => k !== 'none' && k !== 'span');
+                    const ks = goals.map((g) => mark(d, g, m, now)).filter((k) => k !== 'none' && k !== 'span' && k !== 'unlogged');
                     return <td key={m}>{ks.length ? `${ks.filter((k) => k === 'met').length}/${ks.length}` : ''}</td>;
                   })}
                 </tr>
               </tbody>
             </table>
           </div>
-          <p className="legend">✓ met · ✗ missed · • still open · … a date range that ends later. Tap a month to open it.</p>
+          <p className="legend">✓ met · ✗ missed · ? nothing logged · • still open · … a date range that ends later. Tap a month to open it.</p>
         </>
       )}
     </TabScreen>

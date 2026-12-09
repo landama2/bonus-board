@@ -41,6 +41,7 @@ export type Goal = {
   perMonth?: boolean;      // monthly: every month met pays out on its own (e.g. 500 Kč per month), so no month is "required"
   start?: string;          // window: 'YYYY-MM-DD'
   end?: string;            // window: 'YYYY-MM-DD', included
+  offer?: string;          // id of the offer (research/promos.json) it was added from
   order: number;
 };
 
@@ -252,16 +253,19 @@ export function runStatus(d: Data, g: Goal, m: string, now: Date): Run | null {
 }
 
 /** History cell: met, missed, still open, part of a window that ends later, or not active. */
-export type Mark = 'met' | 'missed' | 'open' | 'span' | 'none';
+export type Mark = 'met' | 'missed' | 'open' | 'unlogged' | 'span' | 'none';
+// A past month with nothing logged for the goal: we can't tell a miss from not using the app.
+const nothingLogged = (d: Data, g: Goal, m: string) => g.conditions.every((c) => !entriesFor(d, g, c, m).length);
+
 export function mark(d: Data, g: Goal, m: string, now: Date): Mark {
   if (!isActive(g, m)) return 'none';
   if (g.schedule === 'window') {
     if (m < g.end!.slice(0, 7)) return 'span'; // the verdict is shown in the window's last month
     if (goalMet(d, g, m)) return 'met';
-    return g.end! >= dayOf(now) ? 'open' : 'missed';
+    return g.end! >= dayOf(now) ? 'open' : nothingLogged(d, g, m) ? 'unlogged' : 'missed';
   }
   if (goalMet(d, g, m)) return 'met';
-  return m >= monthOf(now) ? 'open' : 'missed';
+  return m >= monthOf(now) ? 'open' : nothingLogged(d, g, m) ? 'unlogged' : 'missed';
 }
 
 // ---------- text ----------

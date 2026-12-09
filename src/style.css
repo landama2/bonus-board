@@ -50,6 +50,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: 0.35; cursor: default; }
 h1, h2 { font-family: var(--display); margin: 0; }
+html { scroll-padding-bottom: calc(var(--tabbar) + 24px); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -159,7 +160,7 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .history .goal-col { position: sticky; left: 0; background: var(--surface); text-align: left; padding-left: 14px; min-width: 120px; max-width: 160px; font-weight: 600; font-size: 13px; }
 .history td.met { color: var(--ok-ink); font-weight: 700; }
 .history td.missed { color: var(--danger); font-weight: 700; }
-.history td.open { color: var(--muted); }
+.history td.open, .history td.unlogged { color: var(--muted); }
 .history .totals td, .history .totals th { border-bottom: none; color: var(--muted); font-size: 12px; }
 .legend { margin: 0; font-size: 13px; color: var(--muted); }
 
