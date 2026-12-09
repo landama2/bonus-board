@@ -37,7 +37,7 @@ export default function History() {
                     <th scope="row" className="goal-col">{g.title}</th>
                     {months.map((m) => {
                       const k = mark(d, g, m, now);
-                      return <td key={m} className={k} title={`${monthLabel(m)}: ${LABEL[k]}`}><span aria-label={LABEL[k]}>{SYMBOL[k]}</span></td>;
+                      return <td key={m} className={k} title={`${monthLabel(m)}: ${LABEL[k]}`}><span aria-hidden>{SYMBOL[k]}</span><span className="sr-only">{LABEL[k]}</span></td>;
                     })}
                   </tr>
                 ))}

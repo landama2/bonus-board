@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { ask, notify } from '../Dialog';
 import { type Account, type Data, MAIN_CURRENCIES, accountCurrencies, allCurrencies, conditionCurrency, currencyName, isMoney, nextId } from '../logic';
 import { go, leave } from '../route';
-import { COLORS, accountColor, SubScreen, TabScreen } from '../Shell';
+import { COLORS, COLOR_NAMES, accountColor, SubScreen, TabScreen } from '../Shell';
 import { update, useData } from '../store';
 
 const usedBy = (d: Data, id: number) => d.goals.filter((g) => g.conditions.some((c) => c.accountId === id));
@@ -108,9 +108,9 @@ export function AccountEdit({ id }: { id: number | null }) {
       <div className="field">
         <span className="field-label">Colour</span>
         <div className="colors" role="radiogroup" aria-label="Colour">
-          {COLORS.map((c) => (
-            <button key={c} role="radio" aria-checked={a.color === c} aria-label={c} style={{ background: c }} onClick={() => setA({ ...a, color: c })}>
-              {a.color === c && <Icon name="check" size={18} />}
+          {COLORS.map((c, i) => (
+            <button key={c} role="radio" aria-checked={accountColor(a.color) === c} aria-label={COLOR_NAMES[i]} style={{ background: c }} onClick={() => setA({ ...a, color: c })}>
+              {accountColor(a.color) === c && <Icon name="check" size={18} />}
             </button>
           ))}
         </div>

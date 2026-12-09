@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   type Data, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
-  goalError, goalMet, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus,
+  elapsed, goalError, goalMet, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, status,
 } from './logic';
 
 const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [], schedule: 'monthly', month: '2026-01', order: 0, ...o });
@@ -201,4 +201,24 @@ test('backup round trip, version 1 upgrade, and rejection', () => {
   assert.throws(() => parseBackup('{"version":2}'), /isn't a goals backup/);
   assert.throws(() => parseBackup('{"version":3,"accounts":[],"goals":[],"entries":[]}'), /isn't a goals backup/);
   assert.throws(() => parseBackup('nope'), /isn't a goals backup/);
+});
+
+test('pace: share of the period gone, and goal status all month', () => {
+  const g = goal({ id: 1, month: '2026-11', conditions: [{ id: 1, kind: 'count', accountId: 1, target: 10 }] });
+  assert.equal(elapsed(g, '2026-11', new Date(2026, 10, 1)), 0);
+  assert.equal(elapsed(g, '2026-11', new Date(2026, 10, 16)), 0.5);
+  assert.equal(elapsed(g, '2026-11', new Date(2026, 11, 1)), 1);
+  const e = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1, month: '2026-11', conditionId: 1, value: 1, date: '2026-11-02' }));
+  const d = (n: number): Data => ({ ...data, goals: [g], entries: e(n) });
+  const mid = new Date(2026, 10, 16); // half gone: the line is 5, behind below 5 - 1.5
+  assert.equal(status(d(4), g, '2026-11', mid), 'on-track');
+  assert.equal(status(d(3), g, '2026-11', mid), 'behind');
+  assert.equal(status(d(9), g, '2026-11', new Date(2026, 10, 26)), 'at-risk');
+  assert.equal(status(d(10), g, '2026-11', mid), 'met');
+  assert.equal(status(d(0), g, '2026-11', new Date(2026, 11, 3)), 'unlogged');
+  assert.equal(status(d(2), g, '2026-11', new Date(2026, 11, 3)), 'missed');
+  assert.equal(status(d(0), g, '2026-12', mid), 'open'); // not started
+  // A deposit has no pace: open until the last days.
+  const dep = goal({ id: 2, month: '2026-11', conditions: [{ id: 2, kind: 'deposit', accountId: 2, target: 15000 }] });
+  assert.equal(status({ ...data, goals: [dep], entries: [] }, dep, '2026-11', mid), 'open');
 });

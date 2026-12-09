@@ -1,9 +1,14 @@
 import { useState } from 'react';
-import Icon from '../Icon';
-import { askNumber, notify, toast } from '../Dialog';
+
+const CHIP: Record<Status, [string, string, IconName]> = {
+  met: ['Met', 'ok', 'check'], missed: ['Missed', 'bad', 'close'], unlogged: ['Not logged', 'neutral', 'help'],
+  'at-risk': ['At risk', 'bad', 'alert'], behind: ['Behind pace', 'soon', 'alert'], 'on-track': ['On track', 'track', 'clock'], open: ['Open', 'neutral', 'clock'],
+};
+import Icon, { type IconName } from '../Icon';
+import { askNumber, toast } from '../Dialog';
 import {
-  type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
-  dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft,
+  type Condition, type Data, type Goal, type Status, BEHIND_DAYS, URGENCY, elapsed, hasPace, status, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
+  dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft, periodOf,
 } from '../logic';
 import { go } from '../route';
 import { accountColor, TabScreen } from '../Shell';
@@ -25,7 +30,8 @@ function addEntry(m: string, g: Goal, c: Condition, value: number) {
 }
 const removeEntries = (pred: (e: Data['entries'][number]) => boolean) => update((d) => ({ ...d, entries: d.entries.filter((e) => !pred(e)) }));
 
-function ConditionRow({ d, g, c, m }: { d: Data; g: Goal; c: Condition; m: string }) {
+/** `share`: how much of the period is gone, for the pace tick (null when the period isn't running). */
+function ConditionRow({ d, g, c, m, share, days }: { d: Data; g: Goal; c: Condition; m: string; share: number | null; days: number }) {
   const [open, setOpen] = useState(false);
   const p = progress(d, g, c, m);
   const acc = d.accounts.find((a) => a.id === c.accountId);
@@ -35,24 +41,30 @@ function ConditionRow({ d, g, c, m }: { d: Data; g: Goal; c: Condition; m: strin
   const cur = conditionCurrency(c);
   const sym = currencySymbol(cur);
   const scope = g.schedule === 'window' ? 'in this period' : 'this month';
+  const tick = share != null && share > 0 && hasPace(c) && !p.met ? share * 100 : null;
+  // "3 to go · ≈ 1 a week" while the period runs.
+  const left = p.target - p.done;
+  const togo = share == null || p.met || !hasPace(c) ? null
+    : `${c.kind === 'count' ? left : formatMoney(left, cur)} to go` + (days >= 14 && c.kind === 'count' ? ` · ≈ ${Math.ceil(left / (days / 7))} a week` : '');
+  const metNow = (add: number) => (p.done + add >= p.target ? ' · condition met' : '');
 
   const plusOne = () => {
     const id = addEntry(m, g, c, 1);
-    toast(`Payment ${p.done + 1} of ${p.target} logged`, 'Undo', () => removeEntries((e) => e.id === id));
+    toast(`Payment ${p.done + 1} of ${p.target} logged${metNow(1)}`, 'Undo', () => removeEntries((e) => e.id === id));
   };
   const addAmount = async () => {
-    const s = await askNumber(c.kind === 'spend' ? `Amount spent with ${acc?.name ?? 'card'} (${cur})` : `Amount received to ${acc?.name ?? 'account'} (${cur})`);
+    const s = await askNumber(c.kind === 'spend' ? `Amount spent with ${acc?.name ?? 'card'} (${cur})` : `Amount received to ${acc?.name ?? 'account'} (${cur})`, 'Add',
+      (x) => (parseAmount(x) == null ? `Enter an amount in ${cur}, e.g. 1 250 or 99,90.` : null));
     if (s == null) return;
-    const n = parseAmount(s);
-    if (n == null) return notify(`Enter an amount in ${cur}, e.g. 1 250 or 99,90.`);
+    const n = parseAmount(s)!;
     const id = addEntry(m, g, c, n);
-    toast(`${formatMoney(n, cur)} added`, 'Undo', () => removeEntries((e) => e.id === id));
+    toast(`${formatMoney(n, cur)} added${metNow(n)}`, 'Undo', () => removeEntries((e) => e.id === id));
   };
   const setBalance = async () => {
-    const s = await askNumber(`Current balance of ${acc?.name ?? 'account'} (${cur})`, 'Save');
+    const s = await askNumber(`Current balance of ${acc?.name ?? 'account'} (${cur})`, 'Save',
+      (x) => (parseAmount(x, true) == null ? `Enter the balance in ${cur}, e.g. 25 000 or -150,50.` : null));
     if (s == null) return;
-    const n = parseAmount(s, true);
-    if (n == null) return notify(`Enter the balance in ${cur}, e.g. 25 000 or -150,50.`);
+    const n = parseAmount(s, true)!;
     const id = addEntry(m, g, c, n);
     toast(`Balance ${formatMoney(n, cur)} saved`, 'Undo', () => removeEntries((e) => e.id === id));
   };
@@ -61,24 +73,26 @@ function ConditionRow({ d, g, c, m }: { d: Data; g: Goal; c: Condition; m: strin
   return (
     <div className={'cond' + (p.met ? ' met' : '')}>
       <div className="cond-main">
-        {c.kind === 'check' ? (
-          <button className={'checkbox' + (p.done ? ' on' : '')} role="checkbox" aria-checked={!!p.done} onClick={toggle}>
-            {p.done ? <Icon name="check" size={18} /> : null}
-            <span className="sr-only">{conditionText(c, d.accounts)}</span>
-          </button>
-        ) : null}
-        <button className="cond-text" aria-expanded={c.kind === 'check' ? undefined : open} onClick={() => (c.kind === 'check' ? toggle() : setOpen(!open))}>
+        {/* A checkbox condition is one control: the whole row, with the box drawn inside. */}
+        <button className="cond-text" role={c.kind === 'check' ? 'checkbox' : undefined} aria-checked={c.kind === 'check' ? !!p.done : undefined}
+          aria-expanded={c.kind === 'check' ? undefined : open} onClick={() => (c.kind === 'check' ? toggle() : setOpen(!open))}>
           <span className="cond-label">
+            {c.kind === 'check' && <span className={'checkbox' + (p.done ? ' on' : '')} aria-hidden>{p.done ? <Icon name="check" size={18} /> : null}</span>}
             {acc && <span className="dot" style={{ background: accountColor(acc.color) }} />}
             {conditionText(c, d.accounts)}
           </span>
-          {c.kind !== 'check' && <span className="cond-progress">{progressText(c, p)}{p.met ? ' ✓' : ''}</span>}
+          {c.kind !== 'check' && <span className="cond-progress">{progressText(c, p)}{p.met ? ' ✓' : ''}{togo && <span className="togo"> · {togo}</span>}</span>}
         </button>
         {c.kind === 'count' && <button className="quick" onClick={plusOne} aria-label={`Log a payment with ${acc?.name}`}>+1</button>}
         {(c.kind === 'spend' || c.kind === 'deposit') && <button className="quick" onClick={addAmount} aria-label={`Add an amount for ${acc?.name}`}>+ {sym}</button>}
         {c.kind === 'balance' && <button className="quick" onClick={setBalance} aria-label={`Log the balance of ${acc?.name}`}>= {sym}</button>}
       </div>
-      {c.kind !== 'check' && <div className="bar" aria-hidden><span style={{ width: `${pct}%` }} /></div>}
+      {c.kind !== 'check' && (
+        <div className="bar" aria-hidden>
+          <span style={{ width: `${pct}%` }} />
+          {tick != null && <i className="pace" style={{ left: `${tick}%` }} title="Where you should be today" />}
+        </div>
+      )}
       {open && (
         <ul className="entries">
           {entries.length === 0 && <li className="muted">Nothing logged {scope}.</li>}
@@ -116,22 +130,22 @@ function scheduleTag(d: Data, g: Goal, m: string, now: Date): string | null {
   return `Month ${r.index} of ${r.months} · needs ${need} · ${state}`;
 }
 
-function GoalCard({ d, g, m, late, now }: { d: Data; g: Goal; m: string; late: boolean; now: Date }) {
-  const met = goalMet(d, g, m);
+function GoalCard({ d, g, m, st, now }: { d: Data; g: Goal; m: string; st: Status; now: Date }) {
   const n = g.conditions.filter((c) => progress(d, g, c, m).met).length;
-  const tag = scheduleTag(d, g, m, now);
+  const tag = [g.conditions.length > 1 ? `${n} of ${g.conditions.length} conditions met` : null, scheduleTag(d, g, m, now)].filter(Boolean).join(' · ');
+  const share = st === 'met' || st === 'missed' || st === 'unlogged' || dayOf(now) < periodOf(g, m)[0] ? null : elapsed(g, m, now);
+  const days = g.schedule === 'window' ? windowDaysLeft(g, now) : daysLeft(now);
+  const [word, tone, icon] = CHIP[st];
   return (
-    <article className={'goal' + (met ? ' met' : late ? ' late' : '')}>
+    <article className={'goal' + (st === 'met' ? ' met' : st === 'at-risk' ? ' late' : '')}>
       <header>
         <div className="goal-title">
           <h2>{g.title}</h2>
           {g.benefit && <p className="benefit">{g.benefit}</p>}
         </div>
-        <span className={'chip ' + (met ? 'ok' : late ? 'soon' : 'neutral')}>
-          {met ? 'Met' : g.conditions.length > 1 ? `${n} of ${g.conditions.length}` : late ? 'Behind' : 'Open'}
-        </span>
+        <span className={'chip ' + tone}><Icon name={icon} size={14} />{word}</span>
       </header>
-      {g.conditions.map((c) => <ConditionRow key={c.id} d={d} g={g} c={c} m={m} />)}
+      {g.conditions.map((c) => <ConditionRow key={c.id} d={d} g={g} c={c} m={m} share={share} days={days} />)}
       {tag && <p className="tag">{tag}</p>}
     </article>
   );
@@ -143,10 +157,10 @@ export default function Month({ month }: { month: string }) {
   const current = monthOf(now);
   const goals = activeGoals(d, month);
   const late = behind(d, month, now);
-  const lateIds = new Set(late.map((g) => g.id));
-  // In the reminder window, the goals that are behind come first.
-  const sorted = late.length ? [...goals].sort((a, b) => Number(lateIds.has(b.id)) - Number(lateIds.has(a.id))) : goals;
-  const met = goals.filter((g) => goalMet(d, g, month)).length;
+  const st = new Map(goals.map((g) => [g.id, status(d, g, month, now)]));
+  // Most urgent first, all month (stable, so equal goals keep their order).
+  const sorted = [...goals].sort((a, b) => URGENCY.indexOf(st.get(a.id)!) - URGENCY.indexOf(st.get(b.id)!));
+  const met = goals.filter((g) => st.get(g.id) === 'met').length;
   const left = daysLeft(now);
   const nav = (n: number) => go(`/month?m=${addMonths(month, n)}`);
 
@@ -170,7 +184,7 @@ export default function Month({ month }: { month: string }) {
       {late.length > 0 && (
         <div className="banner warn" role="status">
           <Icon name="alert" />
-          <span><strong>{left === 1 ? 'Last day' : `${left} days left`}:</strong> {late.length === 1 ? '1 goal is' : `${late.length} goals are`} behind.</span>
+          <span><strong>At risk:</strong> {late.length === 1 ? '1 goal ends' : `${late.length} goals end`} within {BEHIND_DAYS} days and {late.length === 1 ? 'isn’t' : 'aren’t'} met yet.</span>
         </div>
       )}
 
@@ -190,7 +204,7 @@ export default function Month({ month }: { month: string }) {
         </div>
       )}
 
-      {sorted.map((g) => <GoalCard key={g.id} d={d} g={g} m={month} late={lateIds.has(g.id)} now={now} />)}
+      {sorted.map((g) => <GoalCard key={g.id} d={d} g={g} m={month} st={st.get(g.id)!} now={now} />)}
 
       {goals.length > 0 && (
         <button className="secondary add-more" onClick={() => go(`/goal/new?m=${month}`)}><Icon name="plus" />Add a goal</button>

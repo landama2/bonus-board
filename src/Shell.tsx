@@ -48,5 +48,9 @@ export function SubScreen({ title, back, children, footer }: { title: string; ba
   );
 }
 
-export const COLORS = ['#1f4fd1', '#0f8a5f', '#c2410c', '#b42318', '#7c3aed', '#0e7490', '#a16207', '#475467'];
-export const accountColor = (c?: string) => c ?? COLORS[7]!;
+// Account colours stay clear of the status hues (blue = accent, green = met, amber = behind, red = missed).
+export const COLORS = ['#0f766e', '#6b7a1f', '#86198f', '#475569', '#be185d', '#4338ca', '#0369a1', '#7c4a2d'];
+export const COLOR_NAMES = ['Teal', 'Olive', 'Plum', 'Slate', 'Rose', 'Indigo', 'Sky', 'Brown'];
+// The palette before December 2026, same order: stored accounts map onto the new one.
+const OLD = ['#1f4fd1', '#0f8a5f', '#c2410c', '#b42318', '#7c3aed', '#0e7490', '#a16207', '#475467'];
+export const accountColor = (c?: string) => COLORS[OLD.indexOf(c ?? '')] ?? c ?? COLORS[3]!;

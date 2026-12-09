@@ -240,6 +240,47 @@ export function behind(d: Data, m: string, now: Date): Goal[] {
   });
 }
 
+// ---------- pace and status ----------
+
+/** First and last day of goal `g`'s period in month `m`: the month, or the whole window. */
+export const periodOf = (g: Goal, m: string): [string, string] =>
+  g.schedule === 'window' && g.start && g.end ? [g.start, g.end] : [`${m}-01`, `${m}-${daysInMonth(m)}`];
+
+/** Share of the period gone by before today: 0 on its first day, 1 once it is over. */
+export function elapsed(g: Goal, m: string, now: Date): number {
+  const [a, b] = periodOf(g, m);
+  const t = dayOf(now);
+  return t <= a ? 0 : t > b ? 1 : daysBetween(a, t) / (daysBetween(a, b) + 1);
+}
+
+/** How far below the straight line (as a share of the target) still counts as on track. */
+export const GRACE = 0.15;
+
+/** Payments and spend build up over the period, so they have a pace; the other kinds are a one-off. */
+export const hasPace = (c: Condition) => c.kind === 'count' || c.kind === 'spend';
+
+/**
+ * met · missed / unlogged (period over) · at-risk (last BEHIND_DAYS days, not met) ·
+ * behind (under the pace line minus GRACE) · on-track · open (not started, or nothing with a pace).
+ */
+export type Status = 'met' | 'missed' | 'unlogged' | 'at-risk' | 'behind' | 'on-track' | 'open';
+
+export function status(d: Data, g: Goal, m: string, now: Date): Status {
+  if (goalMet(d, g, m)) return 'met';
+  const [a, b] = periodOf(g, m);
+  const today = dayOf(now);
+  if (today > b) return nothingLogged(d, g, m) ? 'unlogged' : 'missed';
+  if (today < a) return 'open';
+  if (behind(d, m, now).some((x) => x.id === g.id)) return 'at-risk';
+  const share = elapsed(g, m, now);
+  const open = g.conditions.filter((c) => !progress(d, g, c, m).met);
+  if (open.some((c) => hasPace(c) && progress(d, g, c, m).done < (c.target ?? 0) * (share - GRACE))) return 'behind';
+  return open.every(hasPace) ? 'on-track' : 'open';
+}
+
+/** Most urgent first; used to order the Month screen all month long. */
+export const URGENCY: Status[] = ['at-risk', 'behind', 'missed', 'unlogged', 'open', 'on-track', 'met'];
+
 /** Fixed monthly run: months met so far vs. needed, and whether the reward is still reachable. */
 export type Run = { index: number; months: number; required: number; met: number; reachable: boolean; earned: boolean; perMonth: boolean };
 export function runStatus(d: Data, g: Goal, m: string, now: Date): Run | null {
