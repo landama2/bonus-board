@@ -2,6 +2,7 @@ import Accounts, { AccountEdit } from './screens/Accounts';
 import GoalEdit from './screens/GoalEdit';
 import GoalDetail from './screens/GoalDetail';
 import Log from './screens/Log';
+import OfferTrack from './screens/OfferTrack';
 import History from './screens/History';
 import Month from './screens/Month';
 import Offers, { OfferDetail } from './screens/Offers';
@@ -17,6 +18,8 @@ export default function App() {
   const goal = path.match(/^\/goal\/(new|\d+)(\/edit)?$/);
   if (goal?.[1] === 'new' || goal?.[2]) return <GoalEdit key={path + (params.get('offer') ?? '')} id={goal[1] === 'new' ? null : Number(goal[1])} month={month} offer={params.get('offer')} />;
   if (goal) return <GoalDetail key={path} id={Number(goal[1])} month={month} />;
+  const track = path.match(/^\/offer\/([a-z0-9-]+)\/track$/)?.[1];
+  if (track) return <OfferTrack key={track} id={track} />;
   const offer = path.match(/^\/offer\/([a-z0-9-]+)$/)?.[1];
   if (offer) return <OfferDetail key={offer} id={offer} />;
   const account = path.match(/^\/account\/(new|\d+)$/)?.[1];

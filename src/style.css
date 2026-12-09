@@ -292,3 +292,4 @@ html { scroll-padding-bottom: calc(var(--tabbar) + 24px); }
 .counts { align-items: flex-start; }
 .counts .sub { display: block; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .counts.off strong { color: var(--muted); }
+.banner.info { background: var(--accent-soft); color: var(--accent-soft-ink); } .banner .toggle { color: inherit; margin-top: 6px; }

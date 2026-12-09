@@ -8,20 +8,23 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
 **Add to Home screen** / **Install app**.
 
 ## What it does
-- **Accounts:** the bank cards and accounts your goals are about, each holding one or more currencies
-  (CZK, EUR and USD offered first, every other currency listed after them).
 - **Goals:** one or more conditions that must all be met (payments, minimum spend, minimum deposit,
-  balance at the end, checkbox), a note on what the goal earns you, and when it applies:
+  balance at the end, checkbox), the reward it pays (an amount a month, for a run, or once), and when it applies:
   - every month, until stopped or for a fixed number of months (optionally "10 of 12 months must be met");
   - one month only;
   - a date range, e.g. "within 30 days of signing up", where everything logged in the range adds up.
-- **Month:** progress per goal; log with **+1**, **+ Kč / + €**, **= balance** or a tick. In the last 5 days of the month
-  (or of a date range), goals that are behind are flagged, and the installed app's icon shows how many.
-- **History:** met / missed for the last 12 months.
+  Changing a target of a recurring goal applies from the current month on; earlier months keep their result.
+- **Now** (home): the money at stake this month and how much is secured (≈ Kč, or per currency), then every goal
+  with its state (Met / On track / Behind pace / At risk / Open), a "where you should be today" tick, and what's left
+  to do. Most urgent first. Log with **+1**, **+ Kč / + €**, **= balance** or a tick, or with **Log payment**, which
+  counts one real payment for every goal on that card (also a shortcut on the installed app's icon).
+  Tap a goal for its detail: every entry, the run of months, earned so far, dates and its offer.
 - **Offers:** the current Czech bank promotions (accounts, savings, referrals, building savings…), what changed in the
-  last weekly update, and each offer's terms and sources. An offer can be added as a goal in one tap.
+  last weekly update, and each offer's terms and sources. **Track this offer** turns one into a goal in three
+  questions (opened yet, which card, what it pays), with a sign-up to-do until the offer's deadline.
   The list is bundled with the app from [`research/promos.json`](research/README.md) and refreshed weekly.
-- **Settings:** JSON backup export and import.
+- **Rewards:** met / missed / nothing logged for the last 12 months.
+- **Settings:** cards & accounts (each holding one or more currencies), JSON backup export and import.
 
 Data stays on the device, in the browser's `localStorage` (key `goals.data`). Your data is never sent anywhere: the
 Offers list ships inside the app, and only opening a source link leaves it. The fonts (Inter, Manrope) load from Google

@@ -184,7 +184,7 @@ export function OfferDetail({ id }: { id: string }) {
           ))}
           {tracked
             ? <p className="hint">You’re tracking this as “{tracked.title}”. <button className="link" onClick={() => go(`/goal/${tracked.id}`)}>Open goal</button></p>
-            : <button className="primary" onClick={() => go(`/goal/new?offer=${encodeURIComponent(p.id)}`)}>Add as a goal</button>}
+            : <button className="primary" onClick={() => go(`/offer/${encodeURIComponent(p.id)}/track`)}>Track this offer</button>}
         </section>
       )}
 

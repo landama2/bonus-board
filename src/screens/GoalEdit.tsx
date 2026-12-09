@@ -85,6 +85,17 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
     setTargets({ ...targets, [nid]: '5' });
   };
 
+  // A recurring goal that ran before this month: a changed target applies from this month on unless asked otherwise.
+  const [alsoPast, setAlsoPast] = useState(false);
+  const parsedTarget = (c: Condition) => (c.kind === 'count' ? num(targets[c.id] ?? '') : parseAmount(targets[c.id] ?? '', c.kind === 'balance') ?? undefined);
+  const retargeted = existing && existing.schedule === 'monthly' && existing.month < now
+    ? existing.conditions.flatMap((old) => {
+      const c = g.conditions.find((x) => x.id === old.id);
+      const t = c && c.kind !== 'check' ? parsedTarget(c) : undefined;
+      return c && t != null && t !== old.target ? [{ c, from: old.target, to: t }] : [];
+    })
+    : [];
+
   const windowEnd = byDays ? (isDay(start) && num(days) != null ? addDays(start, num(days)!) : undefined) : end || undefined;
 
   // Without accounts, create one here so the draft (often prefilled from an offer) isn't lost.
@@ -126,6 +137,16 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
     const kept = new Set(conditions.map((c) => c.id));
     const lost = existing ? load().entries.filter((e) => existing.conditions.some((c) => c.id === e.conditionId && !kept.has(c.id))).length : 0;
     if (lost && !(await ask(`${lost} logged ${lost === 1 ? 'entry belongs' : 'entries belong'} to conditions you removed or changed (type, currency or account). Saving deletes ${lost === 1 ? 'it' : 'them'}.`, 'Save and delete', true))) return;
+    if (retargeted.length && !alsoPast) {
+      // Months before this one keep counting against the old targets (an earlier change for this month is kept).
+      const prev = (next.pastTargets ?? []).filter((v) => v.until !== now);
+      const kept = next.pastTargets?.find((v) => v.until === now)?.targets ?? {};
+      next = { ...next, pastTargets: [...prev, { until: now, targets: { ...Object.fromEntries(retargeted.map((r) => [r.c.id, r.from])), ...kept } }] };
+    }
+    if (retargeted.length && alsoPast && next.pastTargets) {
+      const ids = new Set(retargeted.map((r) => String(r.c.id)));
+      next = { ...next, pastTargets: next.pastTargets.map((v) => ({ ...v, targets: Object.fromEntries(Object.entries(v.targets).filter(([k]) => !ids.has(k))) })) };
+    }
     const newId = nextId(load().goals);
     update((x) => {
       const keep = new Set(x.goals.filter((y) => y.id !== next.id).flatMap((y) => y.conditions.map((c) => c.id)).concat(conditions.map((c) => c.id)));
@@ -296,6 +317,16 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
         );
       })}
       <button className="secondary" onClick={addCond}><Icon name="plus" />Add condition</button>
+      {retargeted.length > 0 && (
+        <div className="banner info" role="status">
+          <Icon name="history" />
+          <span>
+            {retargeted.map((r) => `${r.c.kind === 'count' ? 'Payments' : 'Target'} changed ${r.from ?? '–'} → ${r.to}`).join('; ')}.{' '}
+            {alsoPast ? 'Applies to every month, so earlier results may change.' : `Applies from ${monthLabel(now)}; earlier months keep their result.`}
+            <label className="toggle"><input type="checkbox" checked={alsoPast} onChange={(e) => setAlsoPast(e.target.checked)} /><span>Also change earlier months</span></label>
+          </span>
+        </div>
+      )}
       {error && <p className="field-error" role="alert">{error}</p>}
 
       {existing && (
