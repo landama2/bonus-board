@@ -89,8 +89,8 @@ export function AccountEdit({ id }: { id: number | null }) {
   const remove = async () => {
     const goals = usedBy(d, a.id);
     if (goals.length) return notify(`“${a.name}” is used by ${goals.map((g) => `“${g.title}”`).join(', ')}. Change or delete those goals first, or archive the account instead.`);
-    if (!(await ask(`Delete “${a.name}”?`, 'Delete', true))) return;
-    update((x) => ({ ...x, accounts: x.accounts.filter((y) => y.id !== a.id) }));
+    if (!(await ask(`Delete “${a.name}” and everything logged on it?`, 'Delete', true))) return;
+    update((x) => ({ ...x, accounts: x.accounts.filter((y) => y.id !== a.id), entries: x.entries.filter((e) => e.accountId !== a.id) }));
     go('/accounts');
   };
 

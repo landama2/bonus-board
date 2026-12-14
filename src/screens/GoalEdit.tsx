@@ -25,7 +25,7 @@ const SCHEDULES: { id: Schedule; label: string }[] = [
   { id: 'window', label: 'Date range' },
 ];
 
-// Condition ids are unique across all goals, since entries point at them.
+// Condition ids are unique across all goals, since checkbox entries point at them.
 const freshId = (draft: Condition[]) => nextId([...load().goals.flatMap((g) => g.conditions), ...draft]);
 
 const num = (s: string) => { const t = s.replace(/\s/g, ''); return /^\d+$/.test(t) ? Number(t) : undefined; };
@@ -61,7 +61,7 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   const accounts = d.accounts.filter((a) => !a.archived || g.conditions.some((c) => c.accountId === a.id));
   const accountOf = (c: Condition) => d.accounts.find((a) => a.id === c.accountId);
   const setCond = (cid: number, patch: Partial<Condition>) => setG({ ...g, conditions: g.conditions.map((c) => (c.id === cid ? { ...c, ...patch } : c)) });
-  // A new kind or currency gets a new id, so entries logged under the old meaning don't count towards it.
+  // A new kind or currency gets a new id, so a checkbox's ticks don't carry over to what it became.
   const renew = (c: Condition, patch: Partial<Condition>, target?: string) => {
     const nid = freshId(g.conditions);
     setG({ ...g, conditions: g.conditions.map((x) => (x.id === c.id ? { ...x, ...patch, id: nid } : x)) });
@@ -108,7 +108,8 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
     if (err) return setError(err);
     update((x) => {
       const keep = new Set(x.goals.filter((y) => y.id !== next.id).flatMap((y) => y.conditions.map((c) => c.id)).concat(conditions.map((c) => c.id)));
-      const entries = x.entries.filter((e) => keep.has(e.conditionId)); // drop entries of removed conditions
+      // Drop the ticks of removed checkboxes. Account activity stays: it belongs to the account, not to a goal.
+      const entries = x.entries.filter((e) => e.conditionId == null || keep.has(e.conditionId));
       if (existing) return { ...x, entries, goals: x.goals.map((y) => (y.id === next.id ? next : y)) };
       const order = Math.max(-1, ...x.goals.map((y) => y.order)) + 1;
       return { ...x, entries, goals: [...x.goals, { ...next, id: nextId(x.goals), order }] };
@@ -117,9 +118,9 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   };
 
   const remove = async () => {
-    if (!(await ask(`Delete “${g.title}” and everything logged for it, in every month?`, 'Delete', true))) return;
+    if (!(await ask(`Delete “${g.title}”? Payments and amounts logged on its accounts are kept for other goals.`, 'Delete', true))) return;
     const ids = new Set(g.conditions.map((c) => c.id));
-    update((x) => ({ ...x, goals: x.goals.filter((y) => y.id !== g.id), entries: x.entries.filter((e) => !ids.has(e.conditionId)) }));
+    update((x) => ({ ...x, goals: x.goals.filter((y) => y.id !== g.id), entries: x.entries.filter((e) => e.conditionId == null || !ids.has(e.conditionId)) }));
     go('/goals');
   };
   const openEnded = existing?.schedule === 'monthly' && !existing.months;

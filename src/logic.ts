@@ -44,11 +44,27 @@ export type Goal = {
   order: number;
 };
 
-export type Entry = { id: number; month: string; conditionId: number; value: number; date: string };
+/** Kinds of condition that are about activity on an account; their entries are shared between goals. */
+export type AccountKind = Exclude<ConditionKind, 'check'>;
 
-export type Data = { version: 2; accounts: Account[]; goals: Goal[]; entries: Entry[] };
+/**
+ * One logged event. Either activity on an account (a payment, an amount spent or received, a balance), which counts
+ * for every condition with the same account, kind and currency, in any goal; or a ticked checkbox of one condition.
+ */
+export type Entry = {
+  id: number;
+  month: string;          // 'YYYY-MM', the month of `date`
+  date: string;           // 'YYYY-MM-DD'
+  value: number;          // count and check: 1; otherwise the amount or balance
+  accountId?: number;     // account activity
+  kind?: AccountKind;     // account activity
+  currency?: string;      // account activity of spend, deposit and balance. Missing = 'CZK'.
+  conditionId?: number;   // checkbox
+};
 
-export const EMPTY: Data = { version: 2, accounts: [], goals: [], entries: [] };
+export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[] };
+
+export const EMPTY: Data = { version: 3, accounts: [], goals: [], entries: [] };
 
 /** Days before a month or a window ends (today included) when unmet goals count as "behind". */
 export const BEHIND_DAYS = 5;
@@ -196,9 +212,31 @@ export const activeGoals = (d: Data, m: string) =>
 
 export const needsAccount = (k: ConditionKind) => k !== 'check';
 
-/** The entries that count for a condition of `g` in month `m`: that month's, or the whole window's. */
+/** What a new entry for condition `c` is about: its account, kind and currency, or (checkbox) the condition itself. */
+export function entrySubject(c: Condition): Pick<Entry, 'accountId' | 'kind' | 'currency' | 'conditionId'> {
+  if (c.kind === 'check') return { conditionId: c.id };
+  return { accountId: c.accountId, kind: c.kind, ...(isMoney(c.kind) ? { currency: conditionCurrency(c) } : {}) };
+}
+
+/** Whether entry `e` is about what condition `c` measures. */
+export function countsFor(e: Entry, c: Condition): boolean {
+  if (c.kind === 'check') return e.conditionId === c.id;
+  return e.kind === c.kind && e.accountId === c.accountId && (!isMoney(c.kind) || (e.currency ?? 'CZK') === conditionCurrency(c));
+}
+
+/** The entries that count for a condition of `g` in month `m`: that month's, or those dated inside the window. */
 export function entriesFor(d: Data, g: Goal, c: Condition, m: string): Entry[] {
-  return d.entries.filter((e) => e.conditionId === c.id && (g.schedule === 'window' || e.month === m));
+  const inPeriod = g.schedule === 'window'
+    ? (e: Entry) => (!g.start || e.date >= g.start) && (!g.end || e.date <= g.end)
+    : (e: Entry) => e.month === m;
+  return d.entries.filter((e) => countsFor(e, c) && inPeriod(e));
+}
+
+/** Other goals active in `m` whose conditions read the same entries as `c` (none for a checkbox). */
+export function sharedWith(d: Data, g: Goal, c: Condition, m: string): Goal[] {
+  if (c.kind === 'check') return [];
+  const probe = { id: 0, month: m, date: '', value: 0, ...entrySubject(c) };
+  return activeGoals(d, m).filter((x) => x.id !== g.id && x.conditions.some((y) => countsFor(probe, y)));
 }
 
 /** Latest entry by date, then by when it was logged. */
@@ -333,16 +371,44 @@ export const nextId = (xs: { id: number }[]) => Math.max(0, ...xs.map((x) => x.i
 // ---------- stored data and backup ----------
 
 type GoalV1 = Omit<Goal, 'schedule'> & { recurring?: boolean; schedule?: Schedule };
+type EntryV2 = { id: number; month: string; conditionId: number; value: number; date: string };
+
+/**
+ * v2 → v3: entries pointed at one condition; account activity now points at the account, kind and currency.
+ * The same payment was often logged once per goal, so within each account, kind, currency, date and value,
+ * only as many entries are kept as the one condition that has the most of them (copies under other goals go).
+ * Checkbox entries and entries of conditions that no longer exist are kept as they were / dropped.
+ */
+function shareEntries(goals: Goal[], entries: EntryV2[]): Entry[] {
+  const conds = new Map(goals.flatMap((g) => g.conditions.map((c) => [c.id, c] as const)));
+  const out: Entry[] = [];
+  const groups = new Map<string, Map<number, Entry[]>>();
+  for (const e of entries) {
+    const c = conds.get(e.conditionId);
+    if (!c) continue;
+    if (c.kind === 'check') { out.push(e); continue; }
+    const next: Entry = { id: e.id, month: e.month, date: e.date, value: e.value, ...entrySubject(c) };
+    const key = JSON.stringify([next.accountId, next.kind, next.currency, next.date, next.value]);
+    const byCond = groups.get(key) ?? new Map<number, Entry[]>();
+    groups.set(key, byCond);
+    byCond.set(c.id, [...(byCond.get(c.id) ?? []), next]);
+  }
+  for (const byCond of groups.values()) {
+    out.push(...[...byCond.values()].reduce((a, b) => (b.length > a.length ? b : a)));
+  }
+  return out.sort((a, b) => a.id - b.id);
+}
 
 /** Brings stored data or a backup of any version up to the current one. Throws when it isn't ours. */
 export function migrate(o: unknown): Data {
   const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown } | null;
-  if (!d || (d.version !== 1 && d.version !== 2) || !Array.isArray(d.accounts) || !Array.isArray(d.goals) || !Array.isArray(d.entries)) {
+  if (!d || (d.version !== 1 && d.version !== 2 && d.version !== 3) || !Array.isArray(d.accounts) || !Array.isArray(d.goals) || !Array.isArray(d.entries)) {
     throw new Error("That file isn't a goals backup.");
   }
   // v1 → v2: `recurring: boolean` became `schedule`; accounts and conditions without a currency are CZK.
   const goals = (d.goals as GoalV1[]).map(({ recurring, ...g }) => ({ ...g, schedule: g.schedule ?? (recurring === false ? 'once' : 'monthly') }) as Goal);
-  return { version: 2, accounts: d.accounts as Account[], goals, entries: d.entries as Entry[] };
+  const entries = d.version === 3 ? (d.entries as Entry[]) : shareEntries(goals, d.entries as EntryV2[]);
+  return { version: 3, accounts: d.accounts as Account[], goals, entries };
 }
 
 /** Parses a backup; throws an Error with a user-facing message when it isn't one. */

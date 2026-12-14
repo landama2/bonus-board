@@ -15,7 +15,8 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
   - every month, until stopped or for a fixed number of months (optionally "10 of 12 months must be met");
   - one month only;
   - a date range, e.g. "within 30 days of signing up", where everything logged in the range adds up.
-- **Month:** progress per goal; log with **+1**, **+ Kč / + €**, **= balance** or a tick. In the last 5 days of the month
+- **Month:** progress per goal; log with **+1**, **+ Kč / + €**, **= balance** or a tick. What you log on an account counts
+  for every goal with the same kind of condition on it (e.g. one salary for two ČSOB benefits). In the last 5 days of the month
   (or of a date range), goals that are behind are flagged, and the installed app's icon shows how many.
 - **History:** met / missed for the last 12 months.
 - **Offers:** the current Czech bank promotions (accounts, savings, referrals, building savings…), what changed in the

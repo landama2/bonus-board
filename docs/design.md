@@ -114,7 +114,7 @@ whether a combined goal is met, the end-of-month "behind" rule, and month arithm
 3. **Calendar month** is enough for now.
 
 ## Notes from implementation
-- Changing a condition's type gives it a new id, so entries logged under the old type no longer count. Removing a condition, or deleting a goal, deletes its entries.
+- Changing a condition's type gives it a new id, so entries logged under the old type no longer count. Removing a condition, or deleting a goal, deletes its entries. *(Changed in version 3: see below.)*
 - A recurring goal can be stopped after the current month (`endMonth` = next month) and resumed later; stopped and past one-off goals are listed under "Finished".
 - History shows at most 12 months, never earlier than the first goal's start month.
 - All `landama2.github.io` sites share one origin, and so one `localStorage`; this app's keys are prefixed `goals.`, so they don't collide with the Card Wallet's.
@@ -156,3 +156,24 @@ Designed in Claude Design (canvas "Bonus Board – Offers page"). A fifth tab, `
 - Goals gained `perMonth`: every month met pays out on its own (e.g. 500 Kč for each month with 10 payments), so the
   Month card says "each month pays · N met so far" instead of counting towards a required number.
 - The data is `research/promos.json`, imported at build time; the app still makes no network requests.
+
+## Version 3 (2026-12-14): goals share what is logged
+Data `version: 3`. One account often carries several benefits with the same kind of condition, e.g. ČSOB: receive
+15 000 Kč for a better rate, and 60 000 Kč for free Premium. Before, each condition had its own entries, so the same
+salary had to be logged once per goal.
+
+- **Entries are account activity.** An entry for a payment, spend, deposit or balance records `accountId`, `kind` and
+  (for money) `currency` instead of `conditionId`. Every condition with the same account, kind and currency, in any goal,
+  reads it: logging 25 000 Kč on either ČSOB card moves both bars. Checkbox entries still point at their condition.
+- Kinds stay separate: a payment (+1) is not an amount spent, and logging spend does not count as a payment. Any money
+  received counts for every deposit condition on the account (no salary-only distinction for now).
+- Monthly and one-month goals count the entries of their month; a date-range goal counts the entries dated inside
+  its range, wherever they were logged.
+- A condition's entry list says which other active goals the entries also count for, since deleting one removes it
+  for all of them.
+- Deleting a goal or removing a condition deletes only checkbox ticks; account activity stays and keeps counting for
+  other goals (and for goals added later). Deleting an account deletes everything logged on it.
+- **Upgrade from version 2** (stored data and imported backups): each entry moves to its condition's account, kind and
+  currency. The same thing was often logged under several goals, so per account, kind, currency, date and amount only
+  as many entries are kept as the single condition with the most of them; the copies logged under other goals are
+  dropped. Entries of conditions that no longer exist are dropped.

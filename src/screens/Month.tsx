@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { askNumber, notify, toast } from '../Dialog';
 import {
   type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
-  dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, formatMoney, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, windowDaysLeft,
+  dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, entrySubject, formatMoney, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, sharedWith, windowDaysLeft,
 } from '../logic';
 import { go } from '../route';
 import { accountColor, TabScreen } from '../Shell';
@@ -17,10 +17,11 @@ const entryDate = (m: string, g: Goal) => {
   return day;
 };
 
+// Account activity is logged once, against the account, and counts for every goal that measures the same thing.
 function addEntry(m: string, g: Goal, c: Condition, value: number) {
   let id = 0;
   const date = entryDate(m, g);
-  update((d) => { id = nextId(d.entries); return { ...d, entries: [...d.entries, { id, month: date.slice(0, 7), conditionId: c.id, value, date }] }; });
+  update((d) => { id = nextId(d.entries); return { ...d, entries: [...d.entries, { id, month: date.slice(0, 7), date, value, ...entrySubject(c) }] }; });
   return id;
 }
 const removeEntries = (pred: (e: Data['entries'][number]) => boolean) => update((d) => ({ ...d, entries: d.entries.filter((e) => !pred(e)) }));
@@ -35,6 +36,7 @@ function ConditionRow({ d, g, c, m }: { d: Data; g: Goal; c: Condition; m: strin
   const cur = conditionCurrency(c);
   const sym = currencySymbol(cur);
   const scope = g.schedule === 'window' ? 'in this period' : 'this month';
+  const shared = open ? sharedWith(d, g, c, m) : [];
 
   const plusOne = () => {
     const id = addEntry(m, g, c, 1);
@@ -90,6 +92,7 @@ function ConditionRow({ d, g, c, m }: { d: Data; g: Goal; c: Condition; m: strin
               <button className="icon-btn small" aria-label="Delete entry" onClick={() => removeEntries((x) => x.id === e.id)}><Icon name="trash" size={18} /></button>
             </li>
           ))}
+          {shared.length > 0 && <li className="muted">Also counts for {shared.map((x) => `“${x.title}”`).join(', ')}.</li>}
         </ul>
       )}
     </div>
