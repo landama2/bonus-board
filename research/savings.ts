@@ -18,6 +18,7 @@ export function checkSavings(d: SavingsData, offerIds: Set<string>): string[] {
     if (!a.bank?.trim() || !a.product?.trim()) errs.push(`${at} bank and product are required.`);
     if (a.offerId && !offerIds.has(a.offerId)) errs.push(`${at} no promotion has the id "${a.offerId}".`);
     if (!['confirmed', 'aggregator-only'].includes(a.confidence)) errs.push(`${at} unknown confidence "${a.confidence}".`);
+    for (const k of ['product', 'rates'] as const) if (!/^https:\/\//.test(a.links?.[k] ?? '')) errs.push(`${at} links.${k} must be an https link to the bank.`);
     if (!a.sources?.length) errs.push(`${at} needs at least one source.`);
     for (const s of a.sources ?? []) if (!/^https?:\/\//.test(s.url) || !isDay(s.checked)) errs.push(`${at} each source needs a link and a checked date.`);
     if (a.confidence === 'confirmed' && !a.sources?.some((s) => s.kind !== 'aggregator')) errs.push(`${at} "confirmed" needs a bank or terms source.`);

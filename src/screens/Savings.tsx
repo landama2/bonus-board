@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { ask, notify, toast } from '../Dialog';
 import Icon from '../Icon';
 import { dayOf, formatKc, nextId, parseAmount } from '../logic';
-import { dayLong, sourceLabel } from '../offers';
+import { dayLong } from '../offers';
 import {
-  type Combo, type ComboResult, type Finder, type Plan, type PlanRow, type RowResult, CUSTOM, EXAMPLE, FINDER, MAX_ACCOUNTS, PERIODS, SAVINGS, SKIP, TAX,
-  bestCombo, comboName, comboResult, findAccount, findBest, findVariant, formatRate, newRowId, parseRate, sameRows, tiersText,
+  type Combo, type ComboResult, type Finder, type OwnRate, type Plan, type PlanRow, type RowResult, CUSTOM, EXAMPLE, FINDER, MAX_ACCOUNTS, PERIODS, SAVINGS, SKIP, TAX,
+  bestCombo, comboName, comboResult, findAccount, findBest, findVariant, formatRate, newRowId, ownRates, parseRate, sameRows, tiersText,
 } from '../savings';
+import RateInfo, { BankLinks } from '../RateInfo';
 import { SubScreen } from '../Shell';
 import { update, useData } from '../store';
 
@@ -78,6 +79,7 @@ function Row({ r, taken, res, left, onChange, onRemove }: {
           {res.phases.map(({ phase, from }, i) => (
             <p key={i}>{res.phases.length > 1 && <strong>{i ? `From ${dayLong(from)}: ` : 'At first: '}</strong>}{tiersText(phase.tiers)}{phase.assumed && <em> {phase.assumed}</em>}</p>
           ))}
+          {a && <RateInfo a={a} links />}
           {v!.conditions.length > 0 && <ul>{v!.conditions.map((c) => <li key={c}>{c}</li>)}</ul>}
         </div>
       )}
@@ -119,8 +121,8 @@ function ComboCard({ c, i, p, res, best, bestNet, onChange, onCopy, onRemove }: 
   );
 }
 
-function FinderPanel({ f, total, onChange, onFind }: { f: Finder; total: number; onChange: (f: Finder) => void; onFind: () => void }) {
-  const skipped = SAVINGS.accounts.filter((a) => f.use[a.id] === SKIP).length;
+function FinderPanel({ f, own, total, onChange, onFind }: { f: Finder; own: OwnRate[]; total: number; onChange: (f: Finder) => void; onFind: () => void }) {
+  const skipped = [...SAVINGS.accounts.map((a) => a.id), ...own.map((o) => o.key)].filter((k) => f.use[k] === SKIP).length;
   return (
     <section className="panel">
       <h2>Find the best split</h2>
@@ -138,15 +140,27 @@ function FinderPanel({ f, total, onChange, onFind }: { f: Finder; total: number;
       <details className="finder-banks">
         <summary>Banks and what you can meet{skipped > 0 && ` · ${skipped} left out`}</summary>
         {SAVINGS.accounts.map((a) => (
-          <label key={a.id} className="field">
-            <span className="field-label">{a.bank} · {a.product}</span>
-            <select className="input" value={f.use[a.id] === SKIP ? SKIP : findVariant(a, f.use[a.id])!.id} onChange={(e) => onChange({ ...f, use: { ...f.use, [a.id]: e.target.value } })}>
+          <div key={a.id} className="field">
+            <RateInfo a={a}><span className="field-label">{a.bank} · {a.product}</span></RateInfo>
+            <select className="input" aria-label={`${a.bank} · ${a.product}`} value={f.use[a.id] === SKIP ? SKIP : findVariant(a, f.use[a.id])!.id} onChange={(e) => onChange({ ...f, use: { ...f.use, [a.id]: e.target.value } })}>
               {a.variants.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
               <option value={SKIP}>Don’t use this account</option>
+            </select>
+          </div>
+        ))}
+        {own.map((o) => (
+          <label key={o.key} className="field">
+            <span className="field-label">{o.label}</span>
+            <select className="input" value={f.use[o.key] === SKIP ? SKIP : 'use'} onChange={(e) => onChange({ ...f, use: { ...f.use, [o.key]: e.target.value } })}>
+              <option value="use">Use my own rate</option>
+              <option value={SKIP}>Don’t use this rate</option>
             </select>
           </label>
         ))}
       </details>
+      <p>{own.length > 0
+        ? `Also considers your own ${own.length === 1 ? 'rate' : `${own.length} rates`} from the combinations below, counted as needing no card payments or income.`
+        : 'To include another bank, add it to a combination with “My own rate…”.'}</p>
       <button className="primary" disabled={!(total > 0)} onClick={onFind}>Find the best split</button>
     </section>
   );
@@ -161,6 +175,7 @@ export default function Savings() {
   const best = bestCombo(results);
   const used = SAVINGS.accounts.filter((a) => p.combos.some((c) => c.rows.some((r) => r.account === a.id)));
   const finder = p.finder ?? FINDER;
+  const own = ownRates(p.combos);
   const [goTo, setGoTo] = useState<number | null>(null); // a combination to scroll to once it is on screen
   useEffect(() => {
     if (goTo == null) return;
@@ -168,7 +183,7 @@ export default function Savings() {
     setGoTo(null);
   }, [goTo]);
   const find = () => {
-    const rows = findBest(p, finder, today);
+    const rows = findBest(p, finder, today, own);
     if (!rows) return notify('No account fits these limits. Allow more card payments or income, or more banks.');
     const same = p.combos.findIndex((c) => sameRows(c.rows, rows));
     if (same >= 0) {
@@ -203,7 +218,7 @@ export default function Savings() {
         </label>
       </section>
 
-      <FinderPanel f={finder} total={p.total} onChange={(f) => set((x) => ({ ...x, finder: f }))} onFind={find} />
+      <FinderPanel f={finder} own={own} total={p.total} onChange={(f) => set((x) => ({ ...x, finder: f }))} onFind={find} />
 
       {p.combos.length > 1 && (
         <section className="panel">
@@ -239,7 +254,7 @@ export default function Savings() {
               <strong>{a.bank} · {a.product}</strong>
               <span className="offer-chips">{a.confidence === 'confirmed' ? <span className="chip ok">Confirmed by the bank</span> : <span className="chip tip">From comparison sites</span>}</span>
               {a.notes && <p>{a.notes}</p>}
-              <p>{a.sources.map((s, i) => <span key={s.url}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer">{sourceLabel(s)}</a></span>)}</p>
+              <BankLinks a={a} />
             </div>
           ))}
         </section>

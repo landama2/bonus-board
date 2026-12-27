@@ -137,15 +137,29 @@
             {
               "tiers": [
                 {
-                  "rate": 0.25
+                  "rate": 0.1
                 }
               ]
             }
           ]
         }
       ],
-      "confidence": "aggregator-only",
+      "links": {
+        "product": "https://www.csob.cz/lide/sporeni/sporeni-s-bonusem",
+        "rates": "https://www.csob.cz/lide/poplatky-a-sazby/sazby"
+      },
+      "confidence": "confirmed",
       "sources": [
+        {
+          "url": "https://www.csob.cz/lide/poplatky-a-sazby/sazby",
+          "kind": "terms",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.csob.cz/documents/10710/958806/oznameni-csob-sporeni-s-bonusem-261201.pdf",
+          "kind": "terms",
+          "checked": "2026-12-27"
+        },
         {
           "url": "https://www.finance.cz/aktuality/csob-od-prosince-zvysuje-uroky-na-sporicich-uctech-nabidne-4-i-na-vyssi-vklady/",
           "kind": "aggregator",
@@ -162,7 +176,7 @@
           "checked": "2026-12-27"
         }
       ],
-      "notes": "ČSOB guarantees these rates until 31 January 2027. Finance.cz reports 0,10 % instead of 0,25 % when the conditions are not met."
+      "notes": "ČSOB’s notice covers 1 December 2026 to 31 January 2027. The 3 months at the top rate are for new accounts opened by 31 January 2027. The rate above 1 000 000 Kč (0,15 %) comes from a comparison site."
     },
     {
       "id": "mbank-msporici-plus",
@@ -229,16 +243,24 @@
             {
               "tiers": [
                 {
-                  "rate": 3.01
+                  "rate": 0
                 }
-              ],
-              "assumed": "The rate without the conditions isn’t clearly stated; 3,01 % is mBank’s ordinary savings rate."
+              ]
             }
           ]
         }
       ],
-      "confidence": "aggregator-only",
+      "links": {
+        "product": "https://www.mbank.cz/osobni/sporeni/msporici-ucet-plus/",
+        "rates": "https://www.mbank.cz/informace-k-produktum/urokovy-listek/osobni-finance/urokovy_listek_aktualni.pdf"
+      },
+      "confidence": "confirmed",
       "sources": [
+        {
+          "url": "https://www.mbank.cz/informace-k-produktum/urokovy-listek/osobni-finance/urokovy_listek_aktualni.pdf",
+          "kind": "terms",
+          "checked": "2026-12-27"
+        },
         {
           "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
           "kind": "aggregator",
@@ -250,7 +272,7 @@
           "checked": "2026-12-27"
         }
       ],
-      "notes": "Rates are guaranteed at least until 31 January 2027. The first 3 calendar months need no conditions. A current account with mBank is required."
+      "notes": "Without the conditions the account earns 0 %. The bonus runs at least until 31 January 2027. The first 3 calendar months need no conditions and the month of opening counts as the first, so an account opened late in a month gets less than 3 full months."
     },
     {
       "id": "kb-sporici-ucet",
@@ -384,6 +406,10 @@
           ]
         }
       ],
+      "links": {
+        "product": "https://www.kb.cz/cs/obcane/sporeni/sporici-ucet",
+        "rates": "https://www.kb.cz/cs/ceny-a-sazby"
+      },
       "confidence": "confirmed",
       "sources": [
         {
@@ -530,15 +556,33 @@
             {
               "tiers": [
                 {
+                  "upTo": 500000,
                   "rate": 0.1
+                },
+                {
+                  "rate": 0.01
                 }
               ]
             }
           ]
         }
       ],
-      "confidence": "aggregator-only",
+      "links": {
+        "product": "https://www.rb.cz/promo/sporici-ucet",
+        "rates": "https://www.rb.cz/attachments/urokove-sazby/ul-depozita-fo.pdf"
+      },
+      "confidence": "confirmed",
       "sources": [
+        {
+          "url": "https://www.rb.cz/attachments/urokove-sazby/ul-depozita-fo.pdf",
+          "kind": "terms",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.rb.cz/podpora/podminky-akci/bonusovy-urok",
+          "kind": "bank",
+          "checked": "2026-12-27"
+        },
         {
           "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
           "kind": "aggregator",
@@ -555,7 +599,7 @@
           "checked": "2026-12-27"
         }
       ],
-      "notes": "Account fees are not included."
+      "notes": "Rates valid from 1 December 2026. Account fees are not included."
     },
     {
       "id": "csas-sporici-ucet",
@@ -735,15 +779,28 @@
             {
               "tiers": [
                 {
+                  "upTo": 400000,
                   "rate": 0.2
+                },
+                {
+                  "rate": 0.01
                 }
               ]
             }
           ]
         }
       ],
-      "confidence": "aggregator-only",
+      "links": {
+        "product": "https://www.csas.cz/cs/osobni-finance/sporeni/sporici-ucet",
+        "rates": "https://www.csas.cz/banka/content/inet/internet/cs/RR_SK.MRK..xml,pdf_IE"
+      },
+      "confidence": "confirmed",
       "sources": [
+        {
+          "url": "https://www.csas.cz/banka/content/inet/internet/cs/RR_SK.MRK..xml,pdf_IE",
+          "kind": "terms",
+          "checked": "2026-12-27"
+        },
         {
           "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
           "kind": "aggregator",
@@ -760,7 +817,7 @@
           "checked": "2026-12-27"
         }
       ],
-      "notes": "Level 2 rose from 2 % (2,50 % with rewards) to 3 % (3,50 %) in December; some sites still list the old rates. The 400 000 Kč limit is reported for levels 2 and 4 and assumed for the others."
+      "notes": "From the rules valid from 3 December 2026; the points needed for each level come from comparison sites. Each rate reward lasts 1 year."
     },
     {
       "id": "moneta-sporeni-i",
@@ -814,6 +871,10 @@
           ]
         }
       ],
+      "links": {
+        "product": "https://www.moneta.cz/sporeni-a-investice/sporici-ucet",
+        "rates": "https://www.moneta.cz/dokumenty-ke-stazeni/sazebniky"
+      },
       "confidence": "aggregator-only",
       "sources": [
         {
@@ -902,6 +963,10 @@
           ]
         }
       ],
+      "links": {
+        "product": "https://www.creditas.cz/",
+        "rates": "https://www.creditas.cz/files/ous-261201.pdf"
+      },
       "confidence": "aggregator-only",
       "sources": [
         {
@@ -977,6 +1042,10 @@
           ]
         }
       ],
+      "links": {
+        "product": "https://www.partnersbanka.cz/sporici-ucty",
+        "rates": "https://www.partnersbanka.cz/cenik-a-urokove-sazby"
+      },
       "confidence": "aggregator-only",
       "sources": [
         {
@@ -990,7 +1059,7 @@
           "checked": "2026-12-27"
         }
       ],
-      "notes": "The first 3 months need no conditions."
+      "notes": "The first 3 months need no conditions. The minimum-balance guard must be set to at least 20 000 Kč."
     },
     {
       "id": "fio-konto",
@@ -1025,12 +1094,16 @@
           ]
         }
       ],
+      "links": {
+        "product": "https://www.fio.cz/bankovni-sluzby/sporeni/sporici-ucet-fio-konto",
+        "rates": "https://www.fio.cz/docs/cz/urokove_sazby_FO.pdf"
+      },
       "confidence": "confirmed",
       "sources": [
         {
-          "url": "https://www.fio.cz/bank-services/savings/fio-konto?lng=2",
-          "kind": "bank",
-          "checked": "2026-12-07"
+          "url": "https://www.fio.cz/docs/cz/urokove_sazby_FO.pdf",
+          "kind": "terms",
+          "checked": "2026-12-27"
         },
         {
           "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
@@ -1063,8 +1136,17 @@
           ]
         }
       ],
-      "confidence": "aggregator-only",
+      "links": {
+        "product": "https://www.vub.cz/sporeni-bez-limitu/",
+        "rates": "https://www.vub.sk/en/ludia/informacny-servis/urokove-sadzby/urokove-sadzby-depozitnych-produktov.html"
+      },
+      "confidence": "confirmed",
       "sources": [
+        {
+          "url": "https://www.vub.cz/sporeni-bez-limitu/",
+          "kind": "bank",
+          "checked": "2026-12-27"
+        },
         {
           "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
           "kind": "aggregator",

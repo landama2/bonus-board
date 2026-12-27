@@ -43,6 +43,8 @@ This is the procedure a run follows. It is written as instructions to Claude.
      people can reach first: it is the default. `payments` and `income` are the monthly card payments and CZK needed.
    - `phases` hold rates that change: `months` from opening or `until` a date. Fill in `assumed` when the sources don't
      state a rate; the app shows that text.
+   - `links` are for the user to check the rate: the bank's own page (`product`) and its rate list (`rates`: sazebník, úrokový lístek).
+     Prefer addresses that stay the same between editions, and check that they still open.
    - Never rename or remove an account's or variant's `id`: saved combinations refer to them.
    - Set `updated` to today only when every account was checked. Keep it consistent with the matching offer in `promos.json`.
 5. **Check and render:** `npm run research`. It fails on bad data; fix and rerun until it passes.

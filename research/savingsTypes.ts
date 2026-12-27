@@ -33,6 +33,7 @@ export type SavingsAccount = {
   product: string;
   offerId?: string;      // the matching promotion in promos.json
   variants: Variant[];   // the first is the default
+  links: { product: string; rates: string }; // the bank's own page about the account, and its rate list (sazebník, úrokový lístek)
   confidence: 'confirmed' | 'aggregator-only';
   sources: Source[];
   notes?: string;

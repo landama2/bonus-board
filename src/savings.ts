@@ -134,16 +134,43 @@ export const SKIP = 'skip';
 export const MAX_ACCOUNTS = 5;
 export const FINDER: Finder = { max: 3, use: {} };
 
+export type OwnRate = { key: string; label: string; custom: NonNullable<PlanRow['custom']> };
+
+/**
+ * The user's own rates in any combination, for the finder. Rates with the same name are one account, and the one entered
+ * furthest down counts, so an account can't be used twice; without a name, the same numbers are one account.
+ */
+export function ownRates(combos: Combo[]): OwnRate[] {
+  const out = new Map<string, OwnRate>();
+  for (const r of combos.flatMap((c) => c.rows)) {
+    const c = r.custom;
+    if (r.account !== CUSTOM || !c || !((c.rate ?? 0) > 0 || (c.upTo && (c.above ?? 0) > 0))) continue;
+    const name = c.name?.trim();
+    const key = `${CUSTOM}:${name ? name.toLocaleLowerCase('cs') : JSON.stringify([c.rate ?? 0, c.upTo ?? 0, c.upTo ? c.above ?? 0 : 0])}`;
+    out.set(key, { key, label: `${name || 'Own rate'} · ${tiersText(rowPhases(r)![0]!.tiers)}`, custom: c });
+  }
+  return [...out.values()];
+}
+
 /**
  * The split of the total with the highest net gain, within the finder's limits; null when no account may be used.
  * Gain is a sum of functions made of straight pieces, so some best split has every account but one exactly at a rate
  * limit: trying those, with each account in turn taking the remainder, finds it. Among splits within about 1 Kč per
  * account it prefers fewer accounts. Interest on interest is ignored here (it moves the best split by very little).
  */
-export function findBest(p: Pick<Plan, 'total' | 'months'>, f: Finder, start: string, accounts = SAVINGS.accounts): PlanRow[] | null {
+export function findBest(p: Pick<Plan, 'total' | 'months'>, f: Finder, start: string, own: OwnRate[] = []): PlanRow[] | null {
   if (!(p.total > 0)) return null;
-  const options = accounts.filter((a) => f.use[a.id] !== SKIP).map((a) => {
-    const v = findVariant(a, f.use[a.id])!;
+  const sources: { row: Omit<PlanRow, 'id' | 'amount'>; phases: Phase[]; payments?: number; income?: number }[] = [
+    ...SAVINGS.accounts.filter((a) => f.use[a.id] !== SKIP).map((a) => {
+      const v = findVariant(a, f.use[a.id])!;
+      return { row: { account: a.id, variant: v.id }, phases: v.phases, payments: v.payments, income: v.income };
+    }),
+    ...own.filter((o) => f.use[o.key] !== SKIP).map((o) => {
+      const row = { account: CUSTOM, custom: o.custom };
+      return { row, phases: rowPhases({ ...row, id: 0, amount: 0 })! };
+    }),
+  ];
+  const options = sources.map((v) => {
     const gain = (x: number) => rowInterest(v.phases, x, p.months, start).net;
     const limits = [...new Set(v.phases.flatMap((ph) => ph.tiers.flatMap((t) => (t.upTo && t.upTo < p.total ? [t.upTo] : []))))].sort((x, y) => x - y);
     // Net gain at every limit and at the total; straight lines in between.
@@ -153,7 +180,7 @@ export function findBest(p: Pick<Plan, 'total' | 'months'>, f: Finder, start: st
       const a0 = points[i - 1]!, b0 = points[i]!;
       return a0.y + ((b0.y - a0.y) * (x - a0.x)) / (b0.x - a0.x);
     };
-    return { a, v, at, fills: points.slice(1, -1), payments: v.payments ?? 0, income: v.income ?? 0 };
+    return { row: v.row, at, fills: points.slice(1, -1), payments: v.payments ?? 0, income: v.income ?? 0 };
   }).filter((o) => o.payments <= (f.payments ?? Infinity) && o.income <= (f.income ?? Infinity));
 
   let best: { score: number; rows: PlanRow[] } | null = null;
@@ -165,7 +192,7 @@ export function findBest(p: Pick<Plan, 'total' | 'months'>, f: Finder, start: st
       const score = y + options[rest]!.at(left) - n;
       if (!best || score > best.score + 1e-6) {
         best = { score, rows: [...picked, { i: rest, amount: left }].sort((a, b) => b.amount - a.amount || a.i - b.i)
-          .map((q, k) => ({ id: k + 1, account: options[q.i]!.a.id, variant: options[q.i]!.v.id, amount: q.amount })) };
+          .map((q, k) => ({ ...options[q.i]!.row, id: k + 1, amount: q.amount })) };
       }
     }
     if (n >= f.max) return;
@@ -187,7 +214,8 @@ export function findBest(p: Pick<Plan, 'total' | 'months'>, f: Finder, start: st
 
 /** Do two combinations hold the same accounts, conditions and amounts? */
 export const sameRows = (a: PlanRow[], b: PlanRow[]) => {
-  const key = (rs: PlanRow[]) => JSON.stringify(rs.map((r) => [r.account, findVariant(findAccount(r.account), r.variant)?.id ?? r.custom ?? null, r.amount]).sort());
+  const kind = (r: PlanRow) => (r.account === CUSTOM ? [r.custom?.name?.trim() ?? '', rowPhases(r)] : findVariant(findAccount(r.account), r.variant)?.id ?? null);
+  const key = (rs: PlanRow[]) => JSON.stringify(rs.map((r) => JSON.stringify([r.account, kind(r), r.amount])).sort());
   return key(a) === key(b);
 };
 
