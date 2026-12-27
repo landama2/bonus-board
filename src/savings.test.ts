@@ -6,7 +6,7 @@ import type { SavingsData } from '../research/savingsTypes.ts';
 import { parseBackup } from './logic';
 import { DATA } from './offers';
 import {
-  type Finder, type Phase, type Plan, EXAMPLE, FINDER, SAVINGS, bestCombo, comboResult, findAccount, findBest, findVariant, ownRates, parseRate, plusMonths, rowInterest, sameRows, tiersText, yearly,
+  type Finder, type Phase, type Plan, EXAMPLE, FINDER, SAVINGS, accountLines, bestCells, bestCombo, comboResult, findAccount, findBest, findVariant, ownRates, parseRate, plusMonths, rowInterest, sameRows, tiersText, yearly,
 } from './savings';
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a} ≠ ${b}`);
@@ -171,4 +171,21 @@ test('best split considers own rates', () => {
   // Banks all left out: the own rate alone still gives an answer.
   const only = findBest(p, { max: 1, use: Object.fromEntries(SAVINGS.accounts.map((a) => [a.id, 'skip'])) }, START, own.slice(1))!;
   assert.deepEqual(only.map((r) => [r.account, r.amount, r.custom!.rate]), [['custom', 1_000_000, 2]]);
+});
+
+test('comparison table: one line per account, best values marked', () => {
+  const [a, b] = [SAVINGS.accounts[0]!.id, SAVINGS.accounts[1]!.id];
+  const mine = (id: number, name: string) => ({ id, account: 'custom', amount: 1, custom: { name, rate: 3 } });
+  const lines = accountLines([
+    { id: 1, rows: [{ id: 1, account: a, amount: 1 }, mine(2, 'Mine')] },
+    { id: 2, rows: [mine(1, ' mine'), { id: 2, account: b, amount: 1 }, { id: 3, account: a, amount: 1 }] },
+    { id: 3, rows: [{ id: 1, account: '', amount: 1 }, { id: 2, account: 'delisted', amount: 1 }] },
+  ]);
+  assert.deepEqual(lines.map((l) => l.cells), [[[0], [2], []], [[1], [0], []], [[], [1], []], [[], [], [0, 1]]]);
+  assert.deepEqual(lines.map((l) => l.bank).slice(1), ['Mine', SAVINGS.accounts[1]!.bank, 'No account chosen']);
+  assert.deepEqual(bestCells([5, null, 9, 9], 'max'), [false, false, true, true]);
+  assert.deepEqual(bestCells([5, 0], 'min'), [false, true]);
+  assert.deepEqual(bestCells([5, 5], 'max'), [false, false]);
+  assert.deepEqual(bestCells([5, null], 'max'), [false, false]);
+  assert.deepEqual(bestCells([null, null], 'min'), [false, false]);
 });

@@ -186,6 +186,8 @@ salary had to be logged once per goal.
   days when the rate changes within it. Accounts are taken as opened today. 15 % tax, withheld by the bank, unrounded.
   Interest is left out of the balance unless the user turns that on.
 - **Comparison:** by net gain, only between combinations that allocate exactly the total to accounts still listed.
+  A table with a column per combination and a line per account used in any of them (`accountLines`); the best value in a line is
+  highlighted. One combination at a time is open for editing below it, so adding one never means scrolling past the others.
   Card payments and income needed are added up over all banks in a combination.
 - **Data:** `research/savings.json`, separate from `promos.json`, whose rewards are free text. Where sources disagree or are silent,
   `notes` and `assumed` say so, and the screen shows both.

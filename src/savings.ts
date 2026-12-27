@@ -29,7 +29,8 @@ export const EXAMPLE: Plan = {
   ],
 };
 
-export const comboName = (i: number) => `Combination ${i < 26 ? String.fromCharCode(65 + i) : i + 1}`;
+export const comboLetter = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : String(i + 1));
+export const comboName = (i: number) => `Combination ${comboLetter(i)}`;
 
 /** One year's gross interest on a balance, slice by slice. */
 export function yearly(tiers: Tier[], balance: number): number {
@@ -136,6 +137,38 @@ export const FINDER: Finder = { max: 3, use: {} };
 
 export type OwnRate = { key: string; label: string; custom: NonNullable<PlanRow['custom']> };
 
+/** Own rates with the same name are one account; without a name, the same numbers are. */
+function ownKey(c: PlanRow['custom'] = {}): string {
+  const name = c.name?.trim();
+  return `${CUSTOM}:${name ? name.toLocaleLowerCase('cs') : JSON.stringify([c.rate ?? 0, c.upTo ?? 0, c.upTo ? c.above ?? 0 : 0])}`;
+}
+
+export type AccountLine = { key: string; bank: string; product?: string; cells: number[][] };
+
+/** The comparison table's account lines: every account used anywhere, and per combination which of its rows hold it. */
+export function accountLines(combos: Combo[]): AccountLine[] {
+  const out = new Map<string, AccountLine>();
+  combos.forEach((c, i) => c.rows.forEach((r, k) => {
+    const a = findAccount(r.account);
+    const own = r.account === CUSTOM;
+    const key = a ? a.id : own ? ownKey(r.custom) : '';
+    let line = out.get(key);
+    if (!line) {
+      line = { key, bank: a?.bank ?? (own ? r.custom?.name?.trim() || 'Own rate' : 'No account chosen'), product: a?.product, cells: combos.map(() => []) };
+      out.set(key, line);
+    }
+    line.cells[i]!.push(k);
+  }));
+  return [...out.values()];
+}
+
+/** Where the best value is, to highlight; nowhere when fewer than two can be compared or all are equal. */
+export function bestCells(values: (number | null)[], pick: 'max' | 'min'): boolean[] {
+  const known = values.filter((v) => v != null);
+  const top = Math[pick](...known);
+  return values.map((v) => v === top && known.some((k) => k !== top));
+}
+
 /**
  * The user's own rates in any combination, for the finder. Rates with the same name are one account, and the one entered
  * furthest down counts, so an account can't be used twice; without a name, the same numbers are one account.
@@ -146,7 +179,7 @@ export function ownRates(combos: Combo[]): OwnRate[] {
     const c = r.custom;
     if (r.account !== CUSTOM || !c || !((c.rate ?? 0) > 0 || (c.upTo && (c.above ?? 0) > 0))) continue;
     const name = c.name?.trim();
-    const key = `${CUSTOM}:${name ? name.toLocaleLowerCase('cs') : JSON.stringify([c.rate ?? 0, c.upTo ?? 0, c.upTo ? c.above ?? 0 : 0])}`;
+    const key = ownKey(c);
     out.set(key, { key, label: `${name || 'Own rate'} · ${tiersText(rowPhases(r)![0]!.tiers)}`, custom: c });
   }
   return [...out.values()];

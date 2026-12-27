@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ask, notify, toast } from '../Dialog';
 import Icon from '../Icon';
 import { dayOf, formatKc, nextId, parseAmount } from '../logic';
 import { dayLong } from '../offers';
 import {
   type Combo, type ComboResult, type Finder, type OwnRate, type Plan, type PlanRow, type RowResult, CUSTOM, EXAMPLE, FINDER, MAX_ACCOUNTS, PERIODS, SAVINGS, SKIP, TAX,
-  bestCombo, comboName, comboResult, findAccount, findBest, findVariant, formatRate, newRowId, ownRates, parseRate, sameRows, tiersText,
+  accountLines, bestCells, bestCombo, comboLetter, comboName, comboResult, findAccount, findBest, findVariant, formatRate, newRowId, ownRates, parseRate, sameRows, tiersText,
 } from '../savings';
 import RateInfo, { BankLinks } from '../RateInfo';
 import { SubScreen } from '../Shell';
@@ -87,9 +87,70 @@ function Row({ r, taken, res, left, onChange, onRemove }: {
   );
 }
 
-function ComboCard({ c, i, p, res, best, bestNet, onChange, onCopy, onRemove }: {
+/** Combinations side by side: one column each, tapped to open it in the editor below. */
+function CompareTable({ combos, results, best, open, onOpen }: {
+  combos: Combo[]; results: ComboResult[]; best: number | null; open: number | undefined; onOpen: (id: number | null) => void;
+}) {
+  const lines = accountLines(combos);
+  const line = (key: string, label: ReactNode, cell: (i: number) => ReactNode, tops?: boolean[]) => (
+    <tr key={key}>
+      <th scope="row">{label}</th>
+      {/* The button in the column's heading does the same for the keyboard. */}
+      {combos.map((c, i) => <td key={c.id} className={[c.id === open && 'open', tops?.[i] && 'top'].filter(Boolean).join(' ') || undefined} onClick={() => onOpen(c.id)}>{cell(i)}</td>)}
+    </tr>
+  );
+  const values = (f: (r: ComboResult) => number, pick: 'max' | 'min') => bestCells(results.map((r) => (r.complete ? f(r) : null)), pick);
+  const net = values((r) => Math.round(r.net), 'max');
+  return (
+    <div className="compare-wrap">
+      <table className="compare">
+        <thead>
+          <tr>
+            <th scope="col"><span className="sr-only">Compared</span></th>
+            {combos.map((c, i) => (
+              <th scope="col" key={c.id} id={`col-${c.id}`} className={c.id === open ? 'open' : undefined}>
+                <button aria-label={`${comboName(i)}${i === best ? ', best' : ''}`} aria-expanded={c.id === open} onClick={() => onOpen(c.id === open ? null : c.id)}>
+                  {comboLetter(i)}{i === best && <span className="chip ok">Best</span>}<Icon name={c.id === open ? 'up' : 'down'} size={16} />
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {line('net', 'Net gain', (i) => {
+            const r = results[i]!;
+            if (r.complete) return <strong>{kc(r.net)}</strong>;
+            return <>Not complete{r.left !== 0 && <small>{formatKc(Math.abs(r.left))} {r.left > 0 ? 'to allocate' : 'too much'}</small>}</>;
+          }, net)}
+          {best != null && line('diff', 'Against the best', (i) => {
+            const less = Math.round(results[best]!.net - results[i]!.net);
+            return !results[i]!.complete || i === best ? '–' : less ? `−${formatKc(less)}` : 'Same';
+          })}
+          {line('rate', '% p.a. after tax', (i) => (results[i]!.complete ? formatRate(results[i]!.rate) : '–'), net)}
+          {line('payments', 'Card payments a month', (i) => results[i]!.payments || 'None', values((r) => r.payments, 'min'))}
+          {line('income', 'Income a month', (i) => (results[i]!.income ? formatKc(results[i]!.income) : 'None'), values((r) => r.income, 'min'))}
+          {lines.map((l) => line(`account-${l.key}`, <>{l.bank}{l.product && <small>{l.product}</small>}</>, (i) => (l.cells[i]!.length === 0 ? '–' : l.cells[i]!.map((k) => {
+            const r = combos[i]!.rows[k]!;
+            const a = findAccount(r.account);
+            const change = r.amount > 0 ? results[i]!.rows[k]?.phases[1] : undefined;
+            return (
+              <div key={r.id}>
+                {formatKc(r.amount)}
+                {a && a.variants.length > 1 && <small>{findVariant(a, r.variant)!.label}</small>}
+                {r.account === CUSTOM && <small>{formatRate(r.custom?.rate ?? 0)}</small>}
+                {change && <small className="rate-change">Rate changes {dayLong(change.from)}</small>}
+              </div>
+            );
+          }))))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ComboCard({ c, i, p, res, best, bestNet, onChange, onCopy, onRemove, onClose }: {
   c: Combo; i: number; p: Plan; res: ComboResult; best: boolean; bestNet: number | null;
-  onChange: (c: Combo) => void; onCopy: () => void; onRemove?: () => void;
+  onChange: (c: Combo) => void; onCopy: () => void; onRemove?: () => void; onClose: () => void;
 }) {
   const setRow = (r: PlanRow) => onChange({ ...c, rows: c.rows.map((x) => (x.id === r.id ? r : x)) });
   const effort = [res.payments && `${res.payments} card payments`, res.income && `${formatKc(res.income)} received`].filter(Boolean).join(' and ');
@@ -99,6 +160,7 @@ function ComboCard({ c, i, p, res, best, bestNet, onChange, onCopy, onRemove }: 
         <h2>{comboName(i)}</h2>
         {best ? <span className="chip ok">Earns the most</span>
           : res.complete && bestNet != null && res.net < bestNet ? <span className="chip neutral">{kc(bestNet - res.net)} less than the best</span> : null}
+        <button className="icon-btn small" aria-label={`Close ${comboName(i)}`} onClick={onClose}><Icon name="close" size={18} /></button>
       </div>
       <div className="facts">
         <div className="fact"><span>Net gain</span><strong>{kc(res.net)}</strong><small>{formatRate(res.rate)} p.a. after tax</small></div>
@@ -176,27 +238,35 @@ export default function Savings() {
   const used = SAVINGS.accounts.filter((a) => p.combos.some((c) => c.rows.some((r) => r.account === a.id)));
   const finder = p.finder ?? FINDER;
   const own = ownRates(p.combos);
+  const [openId, setOpenId] = useState(p.combos.length === 1 ? p.combos[0]!.id : null); // the one combination being edited
+  const open = p.combos.findIndex((c) => c.id === openId);
   const [goTo, setGoTo] = useState<number | null>(null); // a combination to scroll to once it is on screen
   useEffect(() => {
     if (goTo == null) return;
+    document.getElementById(`col-${goTo}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     document.getElementById(`combo-${goTo}`)?.scrollIntoView({ block: 'start' });
     setGoTo(null);
   }, [goTo]);
+  const show = (id: number | null) => { setOpenId(id); setGoTo(id); };
   const find = () => {
     const rows = findBest(p, finder, today, own);
     if (!rows) return notify('No account fits these limits. Allow more card payments or income, or more banks.');
     const same = p.combos.findIndex((c) => sameRows(c.rows, rows));
     if (same >= 0) {
-      setGoTo(p.combos[same]!.id);
+      show(p.combos[same]!.id);
       return toast(`${comboName(same)} is already the best split.`, 'OK', () => {});
     }
     const id = nextId(p.combos);
     set((x) => ({ ...x, combos: [...x.combos, { id, rows }] }));
-    setGoTo(id);
+    show(id);
     toast(`Added as ${comboName(p.combos.length)}.`, 'Undo', () => set((x) => ({ ...x, combos: x.combos.filter((c) => c.id !== id) })));
   };
   const setCombo = (c: Combo) => set((x) => ({ ...x, combos: x.combos.map((y) => (y.id === c.id ? c : y)) }));
-  const add = (rows: PlanRow[]) => set((x) => ({ ...x, combos: [...x.combos, { id: nextId(x.combos), rows }] }));
+  const add = (rows: PlanRow[]) => {
+    const id = nextId(p.combos);
+    set((x) => ({ ...x, combos: [...x.combos, { id, rows }] }));
+    show(id);
+  };
   const remove = async (c: Combo, i: number) => {
     if (await ask(`Delete ${comboName(i)}?`, 'Delete', true)) set((x) => ({ ...x, combos: x.combos.filter((y) => y.id !== c.id) }));
   };
@@ -220,30 +290,19 @@ export default function Savings() {
 
       <FinderPanel f={finder} own={own} total={p.total} onChange={(f) => set((x) => ({ ...x, finder: f }))} onFind={find} />
 
-      {p.combos.length > 1 && (
-        <section className="panel">
-          <h2>Comparison</h2>
-          <ul className="plain compare">
-            {p.combos.map((c, i) => {
-              const r = results[i]!;
-              return (
-                <li key={c.id} className={i === best ? 'best' : undefined}>
-                  <span className="compare-text"><strong>{comboName(i)}</strong>
-                    <span className="muted">{c.rows.map((x) => (x.account === CUSTOM ? x.custom?.name || 'Own rate' : findAccount(x.account)?.bank ?? '?')).join(' + ')}</span></span>
-                  <span className="compare-value">{r.complete ? <strong>{kc(r.net)}</strong> : <span className="muted">Not complete</span>}
-                    {i === best && <span className="chip ok">Best</span>}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Combinations</h2>
+          <button className="secondary flat" onClick={() => add([{ id: 1, account: '', amount: p.total }])}><Icon name="plus" />New</button>
+        </div>
+        <CompareTable combos={p.combos} results={results} best={best} open={p.combos[open]?.id} onOpen={show} />
+        <p>Tap a combination to change it.</p>
+      </section>
 
-      {p.combos.map((c, i) => (
-        <ComboCard key={c.id} c={c} i={i} p={p} res={results[i]!} best={i === best} bestNet={best == null ? null : results[best]!.net}
-          onChange={setCombo} onCopy={() => add(c.rows)} onRemove={p.combos.length > 1 ? () => remove(c, i) : undefined} />
-      ))}
-      <button className="primary" onClick={() => add([{ id: 1, account: '', amount: p.total }])}>Add a combination</button>
+      {open >= 0 && (
+        <ComboCard key={openId} c={p.combos[open]!} i={open} p={p} res={results[open]!} best={open === best} bestNet={best == null ? null : results[best]!.net}
+          onChange={setCombo} onCopy={() => add(p.combos[open]!.rows)} onRemove={p.combos.length > 1 ? () => remove(p.combos[open]!, open) : undefined} onClose={() => show(null)} />
+      )}
 
       {used.length > 0 && (
         <section className="panel">
