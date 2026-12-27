@@ -72,7 +72,14 @@ export type PlanRow = {
 };
 export type Combo = { id: number; rows: PlanRow[] };
 /** The savings calculator's inputs. */
-export type Plan = { total: number; months: number; reinvest?: boolean; combos: Combo[] };
+export type Plan = { total: number; months: number; reinvest?: boolean; combos: Combo[]; finder?: Finder };
+/** What "Find the best split" may use. */
+export type Finder = {
+  max: number;                 // accounts at most
+  payments?: number;           // card payments a month at most, all banks together; missing = any
+  income?: number;             // CZK received a month at most, all banks together; missing = any
+  use: Record<string, string>; // account id → variant id, or 'skip'; missing = the account's first variant
+};
 
 export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; savings?: Plan };
 
@@ -430,7 +437,11 @@ function readPlan(o: unknown): Plan | undefined {
   const num = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
   const ok = p && num(p.total) && Number.isInteger(p.months) && p.months > 0 && p.months <= 120 && Array.isArray(p.combos)
     && p.combos.every((c) => num(c?.id) && Array.isArray(c.rows) && c.rows.every((r) => num(r?.id) && typeof r.account === 'string' && num(r.amount)));
-  return ok ? p : undefined;
+  if (!ok) return undefined;
+  const { finder: f, ...rest } = p;
+  const fine = f && Number.isInteger(f.max) && f.max > 0 && typeof f.use === 'object' && f.use
+    && (f.payments == null || num(f.payments)) && (f.income == null || num(f.income));
+  return fine ? p : rest;
 }
 
 /** Parses a backup; throws an Error with a user-facing message when it isn't one. */

@@ -190,4 +190,7 @@ salary had to be logged once per goal.
 - **Data:** `research/savings.json`, separate from `promos.json`, whose rewards are free text. Where sources disagree or are silent,
   `notes` and `assumed` say so, and the screen shows both.
 - **Storage:** `Data.savings`, optional, so the data stays `version: 3`. It is included in backups; a damaged one is dropped on import.
-- **Not included:** account fees, investment returns, building savings and term deposits, and finding the best split automatically.
+- **Not included:** account fees, investment returns, building savings and term deposits.
+- **Find the best split** (`findBest`): the user sets the most accounts (1 to 5), card payments and income a month, and per bank
+  what they can meet, or leaves it out; kept in `Plan.finder`. The result is exact for simple interest: some best split has every
+  account but one at a rate limit, so those are all tried. It is added as a new combination. Own rates are not considered.

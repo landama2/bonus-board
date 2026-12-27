@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { ask } from '../Dialog';
+import { useEffect, useState } from 'react';
+import { ask, notify, toast } from '../Dialog';
 import Icon from '../Icon';
 import { dayOf, formatKc, nextId, parseAmount } from '../logic';
 import { dayLong, sourceLabel } from '../offers';
 import {
-  type Combo, type ComboResult, type Plan, type PlanRow, type RowResult, CUSTOM, EXAMPLE, PERIODS, SAVINGS, TAX,
-  bestCombo, comboName, comboResult, findAccount, findVariant, formatRate, newRowId, parseRate, tiersText,
+  type Combo, type ComboResult, type Finder, type Plan, type PlanRow, type RowResult, CUSTOM, EXAMPLE, FINDER, MAX_ACCOUNTS, PERIODS, SAVINGS, SKIP, TAX,
+  bestCombo, comboName, comboResult, findAccount, findBest, findVariant, formatRate, newRowId, parseRate, sameRows, tiersText,
 } from '../savings';
 import { SubScreen } from '../Shell';
 import { update, useData } from '../store';
@@ -92,7 +92,7 @@ function ComboCard({ c, i, p, res, best, bestNet, onChange, onCopy, onRemove }: 
   const setRow = (r: PlanRow) => onChange({ ...c, rows: c.rows.map((x) => (x.id === r.id ? r : x)) });
   const effort = [res.payments && `${res.payments} card payments`, res.income && `${formatKc(res.income)} received`].filter(Boolean).join(' and ');
   return (
-    <section className={'panel combo' + (best ? ' best' : '')} aria-label={comboName(i)}>
+    <section id={`combo-${c.id}`} className={'panel combo' + (best ? ' best' : '')} aria-label={comboName(i)}>
       <div className="panel-head">
         <h2>{comboName(i)}</h2>
         {best ? <span className="chip ok">Earns the most</span>
@@ -119,6 +119,39 @@ function ComboCard({ c, i, p, res, best, bestNet, onChange, onCopy, onRemove }: 
   );
 }
 
+function FinderPanel({ f, total, onChange, onFind }: { f: Finder; total: number; onChange: (f: Finder) => void; onFind: () => void }) {
+  const skipped = SAVINGS.accounts.filter((a) => f.use[a.id] === SKIP).length;
+  return (
+    <section className="panel">
+      <h2>Find the best split</h2>
+      <div className="field">
+        <span className="field-label">Accounts at most</span>
+        <div className="segmented" role="group" aria-label="Accounts at most">
+          {Array.from({ length: MAX_ACCOUNTS }, (_, i) => i + 1).map((n) => <button key={n} aria-pressed={f.max === n} onClick={() => onChange({ ...f, max: n })}>{n}</button>)}
+        </div>
+      </div>
+      <div className="row two">
+        <NumField label="Card payments a month" value={f.payments} parse={amount} placeholder="Any number" onChange={(payments) => onChange({ ...f, payments })} />
+        <NumField label="Income a month (Kč)" value={f.income} parse={amount} placeholder="Any amount" onChange={(income) => onChange({ ...f, income })} />
+      </div>
+      <p>The most you can spread over all the banks. Leave empty for no limit.</p>
+      <details className="finder-banks">
+        <summary>Banks and what you can meet{skipped > 0 && ` · ${skipped} left out`}</summary>
+        {SAVINGS.accounts.map((a) => (
+          <label key={a.id} className="field">
+            <span className="field-label">{a.bank} · {a.product}</span>
+            <select className="input" value={f.use[a.id] === SKIP ? SKIP : findVariant(a, f.use[a.id])!.id} onChange={(e) => onChange({ ...f, use: { ...f.use, [a.id]: e.target.value } })}>
+              {a.variants.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+              <option value={SKIP}>Don’t use this account</option>
+            </select>
+          </label>
+        ))}
+      </details>
+      <button className="primary" disabled={!(total > 0)} onClick={onFind}>Find the best split</button>
+    </section>
+  );
+}
+
 export default function Savings() {
   const d = useData();
   const p = d.savings ?? EXAMPLE;
@@ -127,6 +160,26 @@ export default function Savings() {
   const results = p.combos.map((c) => comboResult(c, p, today));
   const best = bestCombo(results);
   const used = SAVINGS.accounts.filter((a) => p.combos.some((c) => c.rows.some((r) => r.account === a.id)));
+  const finder = p.finder ?? FINDER;
+  const [goTo, setGoTo] = useState<number | null>(null); // a combination to scroll to once it is on screen
+  useEffect(() => {
+    if (goTo == null) return;
+    document.getElementById(`combo-${goTo}`)?.scrollIntoView({ block: 'start' });
+    setGoTo(null);
+  }, [goTo]);
+  const find = () => {
+    const rows = findBest(p, finder, today);
+    if (!rows) return notify('No account fits these limits. Allow more card payments or income, or more banks.');
+    const same = p.combos.findIndex((c) => sameRows(c.rows, rows));
+    if (same >= 0) {
+      setGoTo(p.combos[same]!.id);
+      return toast(`${comboName(same)} is already the best split.`, 'OK', () => {});
+    }
+    const id = nextId(p.combos);
+    set((x) => ({ ...x, combos: [...x.combos, { id, rows }] }));
+    setGoTo(id);
+    toast(`Added as ${comboName(p.combos.length)}.`, 'Undo', () => set((x) => ({ ...x, combos: x.combos.filter((c) => c.id !== id) })));
+  };
   const setCombo = (c: Combo) => set((x) => ({ ...x, combos: x.combos.map((y) => (y.id === c.id ? c : y)) }));
   const add = (rows: PlanRow[]) => set((x) => ({ ...x, combos: [...x.combos, { id: nextId(x.combos), rows }] }));
   const remove = async (c: Combo, i: number) => {
@@ -149,6 +202,8 @@ export default function Savings() {
           <span>Leave the interest on the account, so it earns interest too</span>
         </label>
       </section>
+
+      <FinderPanel f={finder} total={p.total} onChange={(f) => set((x) => ({ ...x, finder: f }))} onFind={find} />
 
       {p.combos.length > 1 && (
         <section className="panel">

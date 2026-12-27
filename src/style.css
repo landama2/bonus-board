@@ -264,3 +264,6 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .compare-value { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; font-variant-numeric: tabular-nums; }
 .rate-source { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 .rate-source p, .rate-source a { font-size: 13px; }
+.combo { scroll-margin-top: 12px; }
+.finder-banks summary { min-height: 44px; display: list-item; padding: 11px 0; color: var(--accent); font-weight: 600; font-size: 14px; cursor: pointer; }
+.finder-banks .field { margin-bottom: 10px; }

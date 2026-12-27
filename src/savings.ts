@@ -3,9 +3,9 @@
 
 import raw from '../research/savings.json';
 import type { Phase, SavingsAccount, SavingsData, Tier, Variant } from '../research/savingsTypes.ts';
-import { type Combo, type Plan, type PlanRow, daysBetween, nextId, parseAmount } from './logic';
+import { type Combo, type Finder, type Plan, type PlanRow, daysBetween, nextId, parseAmount } from './logic';
 
-export type { Combo, Phase, Plan, PlanRow, SavingsAccount, Tier, Variant };
+export type { Combo, Finder, Phase, Plan, PlanRow, SavingsAccount, Tier, Variant };
 export const SAVINGS = raw as unknown as SavingsData;
 
 /** Withheld by the bank from interest paid to a person. */
@@ -129,6 +129,67 @@ export function bestCombo(rs: ComboResult[]): number | null {
   const done = rs.flatMap((r, i) => (r.complete ? [i] : []));
   return done.length < 2 ? null : done.reduce((b, i) => (rs[i]!.net > rs[b]!.net ? i : b));
 }
+
+export const SKIP = 'skip';
+export const MAX_ACCOUNTS = 5;
+export const FINDER: Finder = { max: 3, use: {} };
+
+/**
+ * The split of the total with the highest net gain, within the finder's limits; null when no account may be used.
+ * Gain is a sum of functions made of straight pieces, so some best split has every account but one exactly at a rate
+ * limit: trying those, with each account in turn taking the remainder, finds it. Among splits within about 1 Kč per
+ * account it prefers fewer accounts. Interest on interest is ignored here (it moves the best split by very little).
+ */
+export function findBest(p: Pick<Plan, 'total' | 'months'>, f: Finder, start: string, accounts = SAVINGS.accounts): PlanRow[] | null {
+  if (!(p.total > 0)) return null;
+  const options = accounts.filter((a) => f.use[a.id] !== SKIP).map((a) => {
+    const v = findVariant(a, f.use[a.id])!;
+    const gain = (x: number) => rowInterest(v.phases, x, p.months, start).net;
+    const limits = [...new Set(v.phases.flatMap((ph) => ph.tiers.flatMap((t) => (t.upTo && t.upTo < p.total ? [t.upTo] : []))))].sort((x, y) => x - y);
+    // Net gain at every limit and at the total; straight lines in between.
+    const points = [0, ...limits, p.total].map((x) => ({ x, y: gain(x) }));
+    const at = (x: number) => {
+      const i = Math.max(1, points.findIndex((q) => q.x >= x));
+      const a0 = points[i - 1]!, b0 = points[i]!;
+      return a0.y + ((b0.y - a0.y) * (x - a0.x)) / (b0.x - a0.x);
+    };
+    return { a, v, at, fills: points.slice(1, -1), payments: v.payments ?? 0, income: v.income ?? 0 };
+  }).filter((o) => o.payments <= (f.payments ?? Infinity) && o.income <= (f.income ?? Infinity));
+
+  let best: { score: number; rows: PlanRow[] } | null = null;
+  const picked: { i: number; amount: number }[] = [];
+  /** `rest`: which account takes the remainder; -1 = none yet. */
+  const walk = (i: number, left: number, y: number, rest: number, payments: number, income: number) => {
+    const n = picked.length + (rest >= 0 ? 1 : 0);
+    if (rest >= 0) {
+      const score = y + options[rest]!.at(left) - n;
+      if (!best || score > best.score + 1e-6) {
+        best = { score, rows: [...picked, { i: rest, amount: left }].sort((a, b) => b.amount - a.amount || a.i - b.i)
+          .map((q, k) => ({ id: k + 1, account: options[q.i]!.a.id, variant: options[q.i]!.v.id, amount: q.amount })) };
+      }
+    }
+    if (n >= f.max) return;
+    for (let j = i; j < options.length; j++) {
+      const o = options[j]!;
+      if (o.payments > payments || o.income > income) continue;
+      if (rest < 0) walk(j + 1, left, y, j, payments - o.payments, income - o.income);
+      for (const q of o.fills) {
+        if (q.x >= left) break; // something must remain for the account that takes the remainder
+        picked.push({ i: j, amount: q.x });
+        walk(j + 1, left - q.x, y + q.y, rest, payments - o.payments, income - o.income);
+        picked.pop();
+      }
+    }
+  };
+  walk(0, p.total, 0, -1, f.payments ?? Infinity, f.income ?? Infinity);
+  return (best as { rows: PlanRow[] } | null)?.rows ?? null;
+}
+
+/** Do two combinations hold the same accounts, conditions and amounts? */
+export const sameRows = (a: PlanRow[], b: PlanRow[]) => {
+  const key = (rs: PlanRow[]) => JSON.stringify(rs.map((r) => [r.account, findVariant(findAccount(r.account), r.variant)?.id ?? r.custom ?? null, r.amount]).sort());
+  return key(a) === key(b);
+};
 
 /** A rate typed by the user: '4,5' → 4.5. 0 is allowed; null when it isn't a rate. */
 export function parseRate(s: string): number | null {
