@@ -238,3 +238,29 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .muted { color: var(--muted); font-size: 13px; flex: none; }
 .toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--soft-ink); min-height: 44px; padding-top: 4px; }
 .toggle input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
+
+/* Savings calculator (src/screens/Savings.tsx) */
+.swatch.calc { background: var(--accent); color: var(--on-accent); }
+.combo { border: 1.5px solid transparent; }
+.combo.best { border-color: var(--ok-ink); }
+.combo .panel-head { align-items: center; }
+.combo .panel-head .chip, .compare .chip { font-size: 12px; }
+.combo .panel-head .chip.ok, .compare .chip.ok { color: var(--ok-ink); }
+.combo .banner.warn { color: var(--soon-ink); }
+.combo-row { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.combo-pick { display: flex; align-items: center; gap: 4px; }
+.combo-pick .input { flex: 1; font-weight: 600; }
+.combo-net { display: flex; justify-content: space-between; }
+.combo-net strong { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.combo-info { display: flex; flex-direction: column; gap: 4px; }
+.combo-info p, .combo-info ul { margin: 0; font-size: 13px; color: var(--muted); }
+.combo-info ul { padding-left: 18px; }
+.rest { align-self: flex-start; min-height: 32px; font-size: 14px; }
+.row.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.secondary.flat { background: var(--bg); box-shadow: none; }
+.compare li { padding: 8px 0; }
+.compare-text { display: flex; flex-direction: column; min-width: 0; }
+.compare-text .muted { flex: initial; }
+.compare-value { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; font-variant-numeric: tabular-nums; }
+.rate-source { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.rate-source p, .rate-source a { font-size: 13px; }

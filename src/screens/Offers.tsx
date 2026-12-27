@@ -69,6 +69,12 @@ export default function Offers() {
         <div className="stat"><strong className="ok-ink">{current.filter((p) => p.confidence === 'confirmed').length}</strong><span>confirmed</span></div>
       </div>
 
+      <button className="row-card" onClick={() => go('/savings')}>
+        <span className="swatch calc"><Icon name="calculator" /></span>
+        <span className="text"><span className="name">Savings calculator</span><span className="sub">Compare how much different banks would earn you</span></span>
+        <Icon name="next" />
+      </button>
+
       {latest && (
         <section className="panel changes">
           <div className="panel-head"><h2>What changed</h2>{!allChanges && <span>{dayLong(latest.date)}</span>}</div>

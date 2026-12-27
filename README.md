@@ -22,6 +22,9 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
 - **Offers:** the current Czech bank promotions (accounts, savings, referrals, building savings…), what changed in the
   last weekly update, and each offer's terms and sources. An offer can be added as a goal in one tap.
   The list is bundled with the app from [`research/promos.json`](research/README.md) and refreshed weekly.
+- **Savings calculator** (opened from Offers): split an amount between savings accounts and compare combinations by net gain after
+  tax, with balance limits, conditions and rates that change. Rates come from [`research/savings.json`](research/README.md);
+  you can also enter your own.
 - **Settings:** JSON backup export and import.
 
 Data stays on the device, in the browser's `localStorage` (key `goals.data`). Nothing is sent anywhere: the Offers
@@ -31,8 +34,8 @@ list ships inside the app, and only opening a source link leaves it.
 ```sh
 npm install
 npm run dev     # local dev server
-npm test        # unit tests for src/logic.ts and research/promos.ts
-npm run research  # check research/promos.json, regenerate research/report.md
+npm test        # unit tests for src/ and research/
+npm run research  # check research/promos.json and savings.json, regenerate research/report.md
 npm run build   # production build into dist/
 ```
 

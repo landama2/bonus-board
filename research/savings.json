@@ -1,0 +1,1087 @@
+{
+  "updated": "2026-12-27",
+  "accounts": [
+    {
+      "id": "csob-sporeni-s-bonusem",
+      "bank": "ČSOB",
+      "product": "Spoření s bonusem",
+      "variants": [
+        {
+          "id": "active",
+          "label": "Active, without investing",
+          "conditions": [
+            "5 card payments a month",
+            "At least 15 000 Kč received a month"
+          ],
+          "payments": 5,
+          "income": 15000,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 3
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 1
+                },
+                {
+                  "rate": 0.15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "invest",
+          "label": "Active and investing",
+          "conditions": [
+            "5 card payments a month",
+            "At least 15 000 Kč received a month",
+            "At least 1 500 Kč a month into investments, a pension or building savings"
+          ],
+          "payments": 5,
+          "income": 15000,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 4
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 2
+                },
+                {
+                  "rate": 0.15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "label": "New client: top rate for 3 months, then active",
+          "conditions": [
+            "5 card payments a month from month 4",
+            "At least 15 000 Kč received a month from month 4"
+          ],
+          "payments": 5,
+          "income": 15000,
+          "phases": [
+            {
+              "months": 3,
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 4
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 2
+                },
+                {
+                  "rate": 0.15
+                }
+              ]
+            },
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 3
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 1
+                },
+                {
+                  "rate": 0.15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "young",
+          "label": "Aged 18–26",
+          "conditions": [
+            "5 card payments a month"
+          ],
+          "payments": 5,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 4
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 2
+                },
+                {
+                  "rate": 0.15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "none",
+          "label": "Conditions not met",
+          "conditions": [],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "rate": 0.25
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finance.cz/aktuality/csob-od-prosince-zvysuje-uroky-na-sporicich-uctech-nabidne-4-i-na-vyssi-vklady/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "ČSOB guarantees these rates until 31 January 2027. Finance.cz reports 0,10 % instead of 0,25 % when the conditions are not met."
+    },
+    {
+      "id": "mbank-msporici-plus",
+      "bank": "mBank",
+      "product": "mSpořicí účet Plus",
+      "offerId": "mbank-msporici-plus-4-41",
+      "variants": [
+        {
+          "id": "active",
+          "label": "Active",
+          "conditions": [
+            "5 card payments a month",
+            "At least 15 000 Kč received a month"
+          ],
+          "payments": 5,
+          "income": 15000,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.41
+                },
+                {
+                  "upTo": 500000,
+                  "rate": 4.11
+                },
+                {
+                  "upTo": 3000000,
+                  "rate": 3.51
+                },
+                {
+                  "rate": 3.41
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "label": "First 3 months only, then conditions not met",
+          "conditions": [],
+          "phases": [
+            {
+              "months": 3,
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.41
+                },
+                {
+                  "upTo": 500000,
+                  "rate": 4.11
+                },
+                {
+                  "upTo": 3000000,
+                  "rate": 3.51
+                },
+                {
+                  "rate": 3.41
+                }
+              ]
+            },
+            {
+              "tiers": [
+                {
+                  "rate": 3.01
+                }
+              ],
+              "assumed": "The rate without the conditions isn’t clearly stated; 3,01 % is mBank’s ordinary savings rate."
+            }
+          ]
+        }
+      ],
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "Rates are guaranteed at least until 31 January 2027. The first 3 calendar months need no conditions. A current account with mBank is required."
+    },
+    {
+      "id": "kb-sporici-ucet",
+      "bank": "Komerční banka",
+      "product": "Spořicí účet",
+      "offerId": "kb-sporici-ucet-4-2",
+      "variants": [
+        {
+          "id": "bonus",
+          "label": "Welcome bonus, then “Odměna”",
+          "conditions": [
+            "New clients: open any tariff within 3 months (the free Start counts)",
+            "Existing clients: activate the bonus in KB+ and send at least 100 000 Kč in one payment from another bank within 30 days"
+          ],
+          "phases": [
+            {
+              "months": 3,
+              "tiers": [
+                {
+                  "upTo": 1000000,
+                  "rate": 4.2
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            },
+            {
+              "months": 12,
+              "tiers": [
+                {
+                  "upTo": 1000000,
+                  "rate": 3
+                },
+                {
+                  "rate": 0.01
+                }
+              ],
+              "assumed": "KB sets the “Odměna” rate month by month; 3 % is December’s."
+            },
+            {
+              "tiers": [
+                {
+                  "upTo": 200000,
+                  "rate": 1
+                },
+                {
+                  "rate": 0.01
+                }
+              ],
+              "assumed": "Assumes the ordinary Start tariff rate once “Odměna” ends."
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "label": "No bonus, Start tariff",
+          "conditions": [],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 200000,
+                  "rate": 1
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "standard",
+          "label": "No bonus, Standard tariff",
+          "conditions": [
+            "Standard tariff"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 200000,
+                  "rate": 1.5
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "komfort",
+          "label": "No bonus, Komfort or Exclusive tariff",
+          "conditions": [
+            "Komfort or Exclusive tariff"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 200000,
+                  "rate": 2.5
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "premium",
+          "label": "Premium service",
+          "conditions": [
+            "Premium extra service"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 1000000,
+                  "rate": 3.5
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.kb.cz/cs/ceny-a-sazby",
+          "kind": "terms",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.kb.cz/cs/obcane/sporeni/sporici-ucet",
+          "kind": "bank",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "From KB’s rate notice valid from 1 December 2026; it announces the bonus rates month by month. Tariff fees are not included."
+    },
+    {
+      "id": "rb-bonusovy-sporici",
+      "bank": "Raiffeisenbank",
+      "product": "Bonusový spořicí účet",
+      "offerId": "rb-bonusovy-sporici-ucet",
+      "variants": [
+        {
+          "id": "active",
+          "label": "Chytrý account, active",
+          "conditions": [
+            "10 card payments a month"
+          ],
+          "payments": 10,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.2
+                },
+                {
+                  "upTo": 500000,
+                  "rate": 3.9
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "invest",
+          "label": "Chytrý account, active and investing",
+          "conditions": [
+            "10 card payments a month",
+            "Invest at least 500 Kč a month, or hold investments of at least 400 000 Kč"
+          ],
+          "payments": 10,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.5
+                },
+                {
+                  "upTo": 500000,
+                  "rate": 4.2
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aktivni",
+          "label": "Aktivní account, active",
+          "conditions": [
+            "10 card payments a month",
+            "Aktivní account"
+          ],
+          "payments": 10,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.2
+                },
+                {
+                  "upTo": 500000,
+                  "rate": 3.9
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 3
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aktivni-invest",
+          "label": "Aktivní account, active and investing",
+          "conditions": [
+            "10 card payments a month",
+            "Aktivní account",
+            "Invest at least 500 Kč a month, or hold investments of at least 400 000 Kč"
+          ],
+          "payments": 10,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.5
+                },
+                {
+                  "upTo": 500000,
+                  "rate": 4.2
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 3
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "none",
+          "label": "Conditions not met",
+          "conditions": [],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "rate": 0.1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "Account fees are not included."
+    },
+    {
+      "id": "csas-sporici-ucet",
+      "bank": "Česká spořitelna",
+      "product": "Spořicí účet (Level Up)",
+      "offerId": "csas-level-up-5-2",
+      "variants": [
+        {
+          "id": "level-2",
+          "label": "Level 2",
+          "conditions": [
+            "Level Up level 2: 7 or more points, e.g. 75 000 Kč on the account and 2 000 Kč a month invested"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 3
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level-2-max",
+          "label": "Level 2, all rate rewards",
+          "conditions": [
+            "Level Up level 2: 7 or more points",
+            "The rate increase chosen as the reward at every level"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 3.5
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level-3",
+          "label": "Level 3",
+          "conditions": [
+            "Level Up level 3"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 3.8
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level-3-max",
+          "label": "Level 3, all rate rewards",
+          "conditions": [
+            "Level Up level 3",
+            "The rate increase chosen as the reward at every level"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 4.7
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level-4",
+          "label": "Level 4",
+          "conditions": [
+            "Level Up level 4: 18 or more points"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 3.8
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level-4-max",
+          "label": "Level 4, all rate rewards",
+          "conditions": [
+            "Level Up level 4: 18 or more points",
+            "The rate increase chosen as the reward at every level"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 5.2
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level-1",
+          "label": "Level 1",
+          "conditions": [
+            "Level Up level 1"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 0.55
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "level-1-max",
+          "label": "Level 1 with the rate reward",
+          "conditions": [
+            "Level Up level 1",
+            "The rate increase chosen as the reward"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 400000,
+                  "rate": 0.75
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "none",
+          "label": "No level",
+          "conditions": [],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "rate": 0.2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.finance.cz/aktuality/ceska-sporitelna-od-1-rijna-2026-nabizi-sporici-ucet-s-urokovou-sazbou-az-5-20-co-pro-ni-musite-udelat/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.arecenze.cz/clanky/ceska-sporitelna-zveda-uroky-na-sporacich-prosinec-2026-pridava-ale-jen-detem-investorum-a-urovni-level-up/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "Level 2 rose from 2 % (2,50 % with rewards) to 3 % (3,50 %) in December; some sites still list the old rates. The 400 000 Kč limit is reported for levels 2 and 4 and assumed for the others."
+    },
+    {
+      "id": "moneta-sporeni-i",
+      "bank": "MONETA Money Bank",
+      "product": "Spoření I",
+      "offerId": "moneta-sporici-4-5",
+      "variants": [
+        {
+          "id": "active",
+          "label": "Active",
+          "conditions": [
+            "5 card payments a month",
+            "At least 20 000 Kč received a month"
+          ],
+          "payments": 5,
+          "income": 20000,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.5
+                },
+                {
+                  "upTo": 500000,
+                  "rate": 3.7
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 3.5
+                },
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "none",
+          "label": "Conditions not met",
+          "conditions": [],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "rate": 0.01
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.mesec.cz/aktuality/moneta-bank-nabizi-na-sporeni-4-5-meni-se-i-podminky-pro-ucty-gold/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://finex.cz/banka/moneta-money-bank/sporici-ucet-moneta/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "A new account opened since late November; older MONETA savings accounts don’t switch to it. Sources differ on the rate above 1 000 000 Kč (0,01 % or 0,50 %) and without the conditions (0,01 % or 2,60 %); the lower one is used."
+    },
+    {
+      "id": "creditas-top",
+      "bank": "CREDITAS",
+      "product": "Spořicí účet TOP",
+      "offerId": "creditas-vyplatni-ucet-4-6",
+      "variants": [
+        {
+          "id": "active",
+          "label": "Active",
+          "conditions": [
+            "10 card payments a month",
+            "At least 20 000 Kč received a month"
+          ],
+          "payments": 10,
+          "income": 20000,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 500000,
+                  "rate": 4.6
+                },
+                {
+                  "rate": 3.3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "invest",
+          "label": "Investing instead of card payments",
+          "conditions": [
+            "Invest at least 3 000 Kč a month, or hold investments of at least 300 000 Kč"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 500000,
+                  "rate": 4.6
+                },
+                {
+                  "rate": 3.3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "none",
+          "label": "No conditions",
+          "conditions": [],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 500000,
+                  "rate": 3.25
+                },
+                {
+                  "rate": 3.3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://finex.cz/banka/creditas/sporici-ucet-creditas/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "The bonus is a promotion that may end. Top.cz reports 4,25 % instead of 4,60 %."
+    },
+    {
+      "id": "partners-rezerva",
+      "bank": "Partners Banka",
+      "product": "Spořicí účet Rezerva",
+      "offerId": "partners-rezerva-4-43",
+      "variants": [
+        {
+          "id": "active",
+          "label": "Active",
+          "conditions": [
+            "5 card payments a month",
+            "Minimum-balance guard switched on for the whole month"
+          ],
+          "payments": 5,
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.43
+                },
+                {
+                  "rate": 3.2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "label": "First 3 months only, then conditions not met",
+          "conditions": [],
+          "phases": [
+            {
+              "months": 3,
+              "tiers": [
+                {
+                  "upTo": 250000,
+                  "rate": 4.43
+                },
+                {
+                  "rate": 3.2
+                }
+              ]
+            },
+            {
+              "tiers": [
+                {
+                  "rate": 2.03
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "The first 3 months need no conditions."
+    },
+    {
+      "id": "fio-konto",
+      "bank": "Fio banka",
+      "product": "Fio konto",
+      "offerId": "fio-konto-4-02",
+      "variants": [
+        {
+          "id": "standard",
+          "label": "No conditions",
+          "conditions": [],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 200000,
+                  "rate": 4.02
+                },
+                {
+                  "upTo": 1000000,
+                  "rate": 0.1
+                },
+                {
+                  "upTo": 10000000,
+                  "rate": 0.15
+                },
+                {
+                  "rate": 0.2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.fio.cz/bank-services/savings/fio-konto?lng=2",
+          "kind": "bank",
+          "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "id": "vub-sporeni",
+      "bank": "VÚB banka",
+      "product": "Spoření bez limitů",
+      "offerId": "vub-sporeni-4-1",
+      "variants": [
+        {
+          "id": "standard",
+          "label": "No conditions",
+          "conditions": [
+            "Declare the interest in your own Czech tax return",
+            "Give the bank a tax-residence certificate (100 Kč), or it withholds Slovak tax"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "rate": 4.1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "confidence": "aggregator-only",
+      "sources": [
+        {
+          "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        }
+      ],
+      "notes": "A Slovak bank’s branch: without the certificate it withholds Slovak tax (19 or 20 %, sources differ). The calculator uses the Czech 15 %."
+    }
+  ]
+}

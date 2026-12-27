@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-27 · savings rates
+`savings.json` added for the savings calculator: 10 accounts with tiers, conditions and variants. Not a full survey of promotions.
+
+**New:** none.
+
+**Changed:** KB Spořicí účet: 4,2 % lasts 3 months, then 3 % (read in KB's rate notice from 1 Dec 2026), and existing clients need
+100 000 Kč from another bank. Raiffeisenbank Bonusový spořicí účet: 4,5 % needs investing, 4,2 % otherwise.
+
+**Ended:** XTB Nike share (sign-up closed 15 Dec).
+
+**Couldn't check:** the banks' own terms for ČSOB, mBank, Raiffeisenbank, Česká spořitelna, MONETA, CREDITAS, Partners and VÚB; those rates
+come from comparison sites, and `notes` in `savings.json` says where they disagree.
+
 ## 2026-12-07 · remaining banks
 8 promotions added (50 in all), CREDITAS savings terms read.
 

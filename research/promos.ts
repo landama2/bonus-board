@@ -5,6 +5,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { checkSavings } from './savings.ts';
+import type { SavingsData } from './savingsTypes.ts';
 import { type Dataset, type Promo, CATEGORIES } from './types.ts';
 export * from './types.ts';
 
@@ -113,6 +115,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`promos.json has ${errs.length} problem(s):\n- ${errs.join('\n- ')}`);
     process.exit(1);
   }
+  const savings = JSON.parse(readFileSync(new URL('savings.json', dir), 'utf8')) as SavingsData;
+  const savingsErrs = checkSavings(savings, new Set(data.promos.map((p) => p.id)));
+  if (savingsErrs.length) {
+    console.error(`savings.json has ${savingsErrs.length} problem(s):\n- ${savingsErrs.join('\n- ')}`);
+    process.exit(1);
+  }
   writeFileSync(new URL('report.md', dir), render(data, today));
-  console.log(`OK: ${data.promos.length} ${data.promos.length === 1 ? "promotion" : "promotions"}, report.md written.`);
+  console.log(`OK: ${data.promos.length} ${data.promos.length === 1 ? "promotion" : "promotions"}, ${savings.accounts.length} savings accounts, report.md written.`);
 }
