@@ -196,3 +196,6 @@ salary had to be logged once per goal.
   account but one at a rate limit, so those are all tried. It is added as a new combination. Own rates entered in any
   combination are considered too (`ownRates`): one per name, the last one entered further down winning; they count as needing
   no payments or income, and can be left out like a bank.
+- **Checking a rate** (`src/RateInfo.tsx`): under each rate are links to the bank's own page and its rate list (`links` in
+  `savings.json`), and an (i) button opens a tooltip with who confirmed the rate, when, and the sources. It opens on hover with a
+  mouse and stays open after a tap or Enter; Escape or a tap elsewhere closes it. The same button is on each bank in the finder.

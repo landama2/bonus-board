@@ -10,8 +10,11 @@
 
 **Ended:** XTB Nike share (sign-up closed 15 Dec).
 
-**Couldn't check:** the banks' own terms for ČSOB, mBank, Raiffeisenbank, Česká spořitelna, MONETA, CREDITAS, Partners and VÚB; those rates
-come from comparison sites, and `notes` in `savings.json` says where they disagree.
+**Savings rates read in the banks' own documents:** ČSOB, mBank, KB, Raiffeisenbank, Česká spořitelna, Fio, VÚB. Without the conditions ČSOB pays 0,10 %
+and mBank 0 %. Every account now links to the bank's page and rate list.
+
+**Couldn't check:** MONETA, Partners and CREDITAS refuse automated access; their rates come from
+comparison sites, and `notes` in `savings.json` says where they disagree.
 
 ## 2026-12-07 · remaining banks
 8 promotions added (50 in all), CREDITAS savings terms read.

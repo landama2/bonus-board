@@ -267,3 +267,14 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .combo { scroll-margin-top: 12px; }
 .finder-banks summary { min-height: 44px; display: list-item; padding: 11px 0; color: var(--accent); font-weight: 600; font-size: 14px; cursor: pointer; }
 .finder-banks .field { margin-bottom: 10px; }
+
+/* Where a rate comes from (src/RateInfo.tsx) */
+.rate-info { position: relative; }
+.rate-line { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.info-btn { flex: none; width: 44px; height: 36px; margin-right: -10px; border: none; background: none; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
+.ext { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--accent); font-size: 13px; font-weight: 600; }
+.bank-links { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.tooltip { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 8px 28px rgba(20, 22, 26, 0.25); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.tooltip p { margin: 0; font-size: 13px; color: var(--soft-ink); }
+.tooltip ul { list-style: none; margin: 0; padding: 0; }
+.tooltip-label { font-size: 12px; font-weight: 600; color: var(--muted); }

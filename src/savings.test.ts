@@ -17,9 +17,10 @@ test('the committed rates are valid, and the checker catches bad ones', () => {
   assert.deepEqual(checkSavings(JSON.parse(readFileSync(new URL('../research/savings.json', import.meta.url), 'utf8')) as SavingsData, offers), []);
   const a = structuredClone(SAVINGS.accounts[0]!);
   a.offerId = 'nope';
+  a.links = { product: '', rates: 'http://x' };
   a.variants[0]!.phases = [{ tiers: [{ upTo: 100, rate: 4 }, { upTo: 50, rate: 1 }, { upTo: 200, rate: 1 }] }, { months: 3, tiers: [{ rate: 40 }] }];
   const errs = checkSavings({ updated: '2026-12-27', accounts: [a, a] }, offers).join('\n');
-  for (const s of ['duplicate id', 'no promotion', 'rising upTo', 'last tier must have no upTo', 'needs either months or until', 'last phase must run on', 'sensible']) assert.ok(errs.includes(s), s);
+  for (const s of ['duplicate id', 'links.product', 'links.rates', 'no promotion', 'rising upTo', 'last tier must have no upTo', 'needs either months or until', 'last phase must run on', 'sensible']) assert.ok(errs.includes(s), s);
 });
 
 test('each slice of the balance earns its own rate', () => {
