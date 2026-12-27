@@ -177,3 +177,17 @@ salary had to be logged once per goal.
   currency. The same thing was often logged under several goals, so per account, kind, currency, date and amount only
   as many entries are kept as the single condition with the most of them; the copies logged under other goals are
   dropped. Entries of conditions that no longer exist are dropped.
+
+## Savings calculator (2026-12-27)
+`#/savings`, a sub-screen opened from a card at the top of Offers (the tab bar is full at five).
+- **Inputs:** total in CZK, a period (3, 6, 12 or 24 months), and any number of combinations. Each is a list of accounts with an
+  amount and a variant (conditions met or not, loyalty level, with investing), or an own rate. An account appears once per combination.
+- **Maths** (`src/savings.ts`): each slice of the balance earns its tier's rate; a month earns a twelfth of the yearly rate, split by
+  days when the rate changes within it. Accounts are taken as opened today. 15 % tax, withheld by the bank, unrounded.
+  Interest is left out of the balance unless the user turns that on.
+- **Comparison:** by net gain, only between combinations that allocate exactly the total to accounts still listed.
+  Card payments and income needed are added up over all banks in a combination.
+- **Data:** `research/savings.json`, separate from `promos.json`, whose rewards are free text. Where sources disagree or are silent,
+  `notes` and `assumed` say so, and the screen shows both.
+- **Storage:** `Data.savings`, optional, so the data stays `version: 3`. It is included in backups; a damaged one is dropped on import.
+- **Not included:** account fees, investment returns, building savings and term deposits, and finding the best split automatically.

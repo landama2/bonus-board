@@ -9,9 +9,11 @@ in the repository only.
 | File | What |
 |---|---|
 | `promos.json` | The data: one entry per promotion (type `Promo` in `promos.ts`), and `changes`, the change log. |
+| `savings.json` | Savings rates as numbers (type `SavingsAccount` in `savingsTypes.ts`), for the app's savings calculator. |
 | `report.md` | Readable report, generated from `promos.json`. Don't edit by hand. |
 | `CHANGELOG.md` | One section per run: what was added, changed, ended. Newest first. |
 | `sources.md` | Banks, aggregators and categories to cover. |
+| `savingsTypes.ts`, `savings.ts` | The shape of `savings.json`, and its checker (also run by `npm run research`). |
 | `types.ts` | The data's shape, shared by the checker and the app. |
 | `promos.ts` | Checks `promos.json` and writes `report.md`: `npm run research`. |
 
@@ -35,6 +37,14 @@ This is the procedure a run follows. It is written as instructions to Claude.
      Leave it out when you'd be guessing.
    - `goal`: fill it in when the conditions map cleanly onto the app's goals (see `GoalTemplate` in `promos.ts`).
    - Never invent a number, a date or a URL. When unsure, write `status: "unclear"` and the doubt in `notes`.
+   **Then update `savings.json`** for every account in it, from the banks' rate notices first:
+   - `tiers` hold the whole rate for each slice of the balance, including the slice above the last limit.
+   - One `variant` per way of holding the account (conditions met or not, loyalty level, with investing). Put the one most
+     people can reach first: it is the default. `payments` and `income` are the monthly card payments and CZK needed.
+   - `phases` hold rates that change: `months` from opening or `until` a date. Fill in `assumed` when the sources don't
+     state a rate; the app shows that text.
+   - Never rename or remove an account's or variant's `id`: saved combinations refer to them.
+   - Set `updated` to today only when every account was checked. Keep it consistent with the matching offer in `promos.json`.
 5. **Check and render:** `npm run research`. It fails on bad data; fix and rerun until it passes.
 6. **Log:** add one entry per new, changed or ended promotion at the top of `changes` in `promos.json` (newest first;
    the app's Offers page shows these), and a section at the top of `CHANGELOG.md`: `## YYYY-MM-DD`, then **New**, **Changed**, **Ended**, and

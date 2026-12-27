@@ -503,11 +503,12 @@
       "bank": "Komerční banka",
       "product": "Spořicí účet",
       "category": "savings",
-      "title": "Up to 4,2 % p.a. up to 1 000 000 Kč with any KB tariff",
-      "reward": "up to 4,2 % p.a. up to 1 000 000 Kč",
+      "title": "4,2 % p.a. for 3 months up to 1 000 000 Kč, then 3 % for new clients or 100 000 Kč from another bank",
+      "reward": "4,2 % p.a. for 3 months up to 1 000 000 Kč",
       "conditions": [
-        "Open a savings account and, together or within 3 months, any KB tariff (the free Start tariff counts).",
-        "The bonus rate applies to balances up to 1 000 000 Kč, for new and existing clients."
+        "New clients: open a savings account and, together or within 3 months, any KB tariff (the free Start tariff counts).",
+        "Existing clients: activate the bonus in KB+ and send at least 100 000 Kč in one payment from another bank within 30 days.",
+        "After 3 months the “Odměna” bonus follows automatically for 12 months: 3 % in December 2026, set month by month."
       ],
       "goal": {
         "schedule": "monthly",
@@ -524,13 +525,18 @@
         {
           "url": "https://www.kb.cz/cs/obcane/sporeni/sporici-ucet",
           "kind": "bank",
-          "checked": "2026-12-07"
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.kb.cz/cs/ceny-a-sazby",
+          "kind": "terms",
+          "checked": "2026-12-27"
         }
       ],
       "firstSeen": "2026-12-07",
-      "lastSeen": "2026-12-07",
-      "lastChanged": "2026-12-07",
-      "notes": "The rate can change; KB publishes it in its rate notice."
+      "lastSeen": "2026-12-27",
+      "lastChanged": "2026-12-27",
+      "notes": "From KB’s rate notice valid from 1 Dec 2026. Without a bonus the rate is 1–2,5 % by tariff, up to 200 000 Kč only. Not for clients with the Premium service (3,5 %)."
     },
     {
       "id": "mbank-msporici-plus-4-41",
@@ -582,10 +588,12 @@
       "bank": "Raiffeisenbank",
       "product": "Bonusový spořicí účet",
       "category": "savings",
-      "title": "Bonus savings rate up to 4,5 % p.a. for active clients",
-      "reward": "up to 4,5 % p.a.",
+      "title": "4,2 % p.a. for active clients, 4,5 % only with investing, up to 250 000 Kč",
+      "reward": "4,2 % p.a. up to 250 000 Kč (4,5 % with investing)",
       "conditions": [
-        "Bonus rate for clients who use their RB account actively (card payments each month)."
+        "At least 10 card payments a month.",
+        "For 4,5 %: also invest at least 500 Kč a month, or hold investments of at least 400 000 Kč.",
+        "250 000–500 000 Kč earns 3,9 % (4,2 % with investing); above that 0,01 %, or 3 % up to 1 000 000 Kč with the Aktivní account."
       ],
       "status": "active",
       "confidence": "confirmed",
@@ -599,12 +607,22 @@
           "url": "https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/",
           "kind": "aggregator",
           "checked": "2026-12-07"
+        },
+        {
+          "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-27"
         }
       ],
       "firstSeen": "2026-12-07",
-      "lastSeen": "2026-12-07",
-      "lastChanged": "2026-12-07",
-      "notes": "rb.cz advertises \"až 4,5 %\"; arecenze.cz reports 4,20 % up to 250 000 Kč from 1 Dec 2026. The exact tiers and card-payment count need the terms."
+      "lastSeen": "2026-12-27",
+      "lastChanged": "2026-12-27",
+      "notes": "rb.cz advertises “až 4,5 %”; the tiers and conditions come from comparison sites. Without the card payments the rate is 0,10 %."
     },
     {
       "id": "csas-level-up-5-2",
@@ -1047,7 +1065,7 @@
     {
       "firstSeen": "2026-12-07",
       "lastSeen": "2026-12-07",
-      "lastChanged": "2026-12-07",
+      "lastChanged": "2026-12-27",
       "id": "xtb-akcie-nike-2026",
       "bank": "XTB",
       "product": "Free share for new clients",
@@ -1078,7 +1096,7 @@
       },
       "validFrom": "2026-11-09",
       "validUntil": "2026-12-15",
-      "status": "active",
+      "status": "ended",
       "confidence": "aggregator-only",
       "sources": [
         {
@@ -1732,6 +1750,24 @@
     }
   ],
   "changes": [
+    {
+      "date": "2026-12-27",
+      "id": "kb-sporici-ucet-4-2",
+      "kind": "changed",
+      "text": "Corrected: 4,2 % lasts 3 months, then 3 %; existing clients need 100 000 Kč from another bank."
+    },
+    {
+      "date": "2026-12-27",
+      "id": "rb-bonusovy-sporici-ucet",
+      "kind": "changed",
+      "text": "Corrected: 4,5 % needs investing; 10 card payments a month earn 4,2 %."
+    },
+    {
+      "date": "2026-12-27",
+      "id": "xtb-akcie-nike-2026",
+      "kind": "ended",
+      "text": "Sign-up closed on 15 December."
+    },
     {
       "date": "2026-12-07",
       "id": "csobss-bonus-6x1000-2000-2026",

@@ -2,7 +2,7 @@
 
 Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't edit by hand.
 
-41 active, 0 upcoming, 6 unclear, 3 ended.
+40 active, 0 upcoming, 6 unclear, 4 ended.
 
 ## Changes on 2026-12-07
 
@@ -73,7 +73,6 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | UniCredit Bank | Children’s account | 500 Kč | 500 Kč | 2026-12-31 | aggregator |
 | Patria | Free recurring ETF purchases for ČSOB clients | 100 % off the purchase fee on recurring ETF investments | – | 2026-12-31 | ✓ |
 | Patria | Free recurring ETFs for under-30s | 100 % off recurring ETF purchase fees, 50 % off currency conversion | – | 2026-12-31 | ✓ |
-| XTB | Free share for new clients | 1 Nike share (NKE.US) | – | 2026-12-15 | aggregator |
 
 ## Active, by value
 
@@ -105,7 +104,7 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | CREDITAS | Spořicí účet TOP | 4,60 % p.a. up to 500 000 Kč | – | open | aggregator |
 | Česká spořitelna | Spořicí účet (Level Up) | up to 5,20 % p.a. | – | open | aggregator |
 | Fio banka | Fio konto | 4,02 % p.a. up to 200 000 Kč | – | open | ✓ |
-| Komerční banka | Spořicí účet | up to 4,2 % p.a. up to 1 000 000 Kč | – | open | ✓ |
+| Komerční banka | Spořicí účet | 4,2 % p.a. for 3 months up to 1 000 000 Kč | – | open | ✓ |
 | mBank | mSpořicí účet Plus | 4,41 % p.a. up to 250 000 Kč | – | open | ✓ |
 | Modrá pyramida | Stavební spoření, Moudré spoření (code 501) | 3,5 % p.a. (0,5 % + 3 % bonus) up to 1 000 000 Kč | – | open | ✓ |
 | Modrá pyramida | Stavební spoření, Spoření 2+ (code 601) | +2,5 % p.a. for 24 months up to 500 000 Kč (3 % in total) | – | open | ✓ |
@@ -116,10 +115,9 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | Patria | Free recurring ETFs for under-30s | 100 % off recurring ETF purchase fees, 50 % off currency conversion | – | 2026-12-31 | ✓ |
 | Patria | DIP (long-term investment product) | 50 % off securities purchase fees in a DIP | – | open | ✓ |
 | Portu | Referral: 3 months without fees | 90 days without management fee | – | open | aggregator |
-| Raiffeisenbank | Bonusový spořicí účet | up to 4,5 % p.a. | – | open | ✓ |
+| Raiffeisenbank | Bonusový spořicí účet | 4,2 % p.a. up to 250 000 Kč (4,5 % with investing) | – | open | ✓ |
 | Saxo Bank | Invite a friend | Fee credits (amount shown in the invite) | – | open | ✓ |
 | VÚB banka | Spoření bez limitů | 4,10 % p.a. | – | open | aggregator |
-| XTB | Free share for new clients | 1 Nike share (NKE.US) | – | 2026-12-15 | aggregator |
 
 ## Current accounts
 
@@ -358,14 +356,15 @@ Sources: [bank](https://www.fio.cz/bank-services/savings/fio-konto?lng=2) (2026-
 
 ### Komerční banka: Spořicí účet
 
-**Up to 4,2 % p.a. up to 1 000 000 Kč with any KB tariff.** Reward: up to 4,2 % p.a. up to 1 000 000 Kč.
+**4,2 % p.a. for 3 months up to 1 000 000 Kč, then 3 % for new clients or 100 000 Kč from another bank.** Reward: 4,2 % p.a. for 3 months up to 1 000 000 Kč.
 
-- Open a savings account and, together or within 3 months, any KB tariff (the free Start tariff counts).
-- The bonus rate applies to balances up to 1 000 000 Kč, for new and existing clients.
+- New clients: open a savings account and, together or within 3 months, any KB tariff (the free Start tariff counts).
+- Existing clients: activate the bonus in KB+ and send at least 100 000 Kč in one payment from another bank within 30 days.
+- After 3 months the “Odměna” bonus follows automatically for 12 months: 3 % in December 2026, set month by month.
 
-Note: The rate can change; KB publishes it in its rate notice.
+Note: From KB’s rate notice valid from 1 Dec 2026. Without a bonus the rate is 1–2,5 % by tariff, up to 200 000 Kč only. Not for clients with the Premium service (3,5 %).
 
-Sources: [bank](https://www.kb.cz/cs/obcane/sporeni/sporici-ucet) (2026-12-07)
+Sources: [bank](https://www.kb.cz/cs/obcane/sporeni/sporici-ucet) (2026-12-27), [terms](https://www.kb.cz/cs/ceny-a-sazby) (2026-12-27)
 
 ### mBank: mSpořicí účet Plus
 
@@ -409,13 +408,15 @@ Sources: [aggregator](https://www.banky.cz/clanky/partners-banka-sporici-ucet-re
 
 ### Raiffeisenbank: Bonusový spořicí účet
 
-**Bonus savings rate up to 4,5 % p.a. for active clients.** Reward: up to 4,5 % p.a..
+**4,2 % p.a. for active clients, 4,5 % only with investing, up to 250 000 Kč.** Reward: 4,2 % p.a. up to 250 000 Kč (4,5 % with investing).
 
-- Bonus rate for clients who use their RB account actively (card payments each month).
+- At least 10 card payments a month.
+- For 4,5 %: also invest at least 500 Kč a month, or hold investments of at least 400 000 Kč.
+- 250 000–500 000 Kč earns 3,9 % (4,2 % with investing); above that 0,01 %, or 3 % up to 1 000 000 Kč with the Aktivní account.
 
-Note: rb.cz advertises "až 4,5 %"; arecenze.cz reports 4,20 % up to 250 000 Kč from 1 Dec 2026. The exact tiers and card-payment count need the terms.
+Note: rb.cz advertises “až 4,5 %”; the tiers and conditions come from comparison sites. Without the card payments the rate is 0,10 %.
 
-Sources: [bank](https://www.rb.cz/) (2026-12-07), [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07)
+Sources: [bank](https://www.rb.cz/) (2026-12-07), [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07), [aggregator](https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/) (2026-12-27), [aggregator](https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/) (2026-12-27)
 
 ### VÚB banka: Spoření bez limitů
 
@@ -765,25 +766,9 @@ Note: No CZK value: the saving depends on how much you invest (Portu’s fee is 
 
 Sources: [aggregator](https://www.finhacker.cz/portu-cz-referencni-kod-ziskejte-3-mesice-investovani-zdarma/) (2026-12-07) · not yet confirmed on the bank’s own site
 
-### XTB: Free share for new clients
-
-**One Nike share for a new XTB account with a 500 Kč deposit and one trade.** Reward: 1 Nike share (NKE.US).
-
-Who: new clients 18+ with EU tax residence and no XTB account in the last 12 months; first 3 000 participants.
-
-- Enter a partner referral code on the first registration screen; it cannot be added later.
-- Accept the promotion terms in the XTB mobile app.
-- Within 15 days of opening the account: deposit at least 500 Kč and make one stock or ETF trade of any size (fractions count).
-- The share is credited within 3 working days; it cannot be paid out as cash.
-
-Sign up from 2026-11-09 until 2026-12-15.
-
-Note: Ends early once 3 000 shares are handed out. Terms PDF (akcie.xtb.com) and xtb.com help pages could not be fetched; read on finex.cz, which quotes the rules. No CZK value given because the share price moves; a Nike share was roughly 1 500 to 2 000 Kč during 2026 (a guess).
-
-Sources: [aggregator](https://finex.cz/akce-je-zpet-xtb-rozdava-akcie-nike-odmena-ceka-nejvyse-na-prvnich-3-000-ucastniku/) (2026-12-07), [aggregator](https://www.finhacker.cz/xtb-uvitaci-bonus/) (2026-12-07) · not yet confirmed on the bank’s own site
-
 ## Ended
 
+- XTB: Free share for new clients, 1 Nike share (NKE.US) (until 2026-12-15)
 - Komerční banka: KB+ account, up to 3 000 Kč + 1 000 Kč for moving an account (until 2026-11-30)
 - Česká spořitelna: Children’s account (8–17), 5 × 100 Kč (until 2026-11-13)
 - Raiffeisenbank: Kreditní karta STYLE, up to 3 000 Kč (until 2026-08-31)

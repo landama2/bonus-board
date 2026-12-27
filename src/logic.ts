@@ -62,7 +62,19 @@ export type Entry = {
   conditionId?: number;   // checkbox
 };
 
-export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[] };
+/** One account in a savings combination (see src/savings.ts). */
+export type PlanRow = {
+  id: number;
+  account: string;        // id in research/savings.json, or 'custom'
+  variant?: string;       // missing = the account's first
+  amount: number;         // CZK
+  custom?: { name?: string; rate?: number; upTo?: number; above?: number }; // own rate: % p.a. up to a limit, and above it
+};
+export type Combo = { id: number; rows: PlanRow[] };
+/** The savings calculator's inputs. */
+export type Plan = { total: number; months: number; reinvest?: boolean; combos: Combo[] };
+
+export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; savings?: Plan };
 
 export const EMPTY: Data = { version: 3, accounts: [], goals: [], entries: [] };
 
@@ -401,14 +413,24 @@ function shareEntries(goals: Goal[], entries: EntryV2[]): Entry[] {
 
 /** Brings stored data or a backup of any version up to the current one. Throws when it isn't ours. */
 export function migrate(o: unknown): Data {
-  const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown } | null;
+  const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown; savings?: unknown } | null;
   if (!d || (d.version !== 1 && d.version !== 2 && d.version !== 3) || !Array.isArray(d.accounts) || !Array.isArray(d.goals) || !Array.isArray(d.entries)) {
     throw new Error("That file isn't a goals backup.");
   }
   // v1 → v2: `recurring: boolean` became `schedule`; accounts and conditions without a currency are CZK.
   const goals = (d.goals as GoalV1[]).map(({ recurring, ...g }) => ({ ...g, schedule: g.schedule ?? (recurring === false ? 'once' : 'monthly') }) as Goal);
   const entries = d.version === 3 ? (d.entries as Entry[]) : shareEntries(goals, d.entries as EntryV2[]);
-  return { version: 3, accounts: d.accounts as Account[], goals, entries };
+  const savings = readPlan(d.savings);
+  return { version: 3, accounts: d.accounts as Account[], goals, entries, ...(savings && { savings }) };
+}
+
+/** The calculator's saved inputs, or undefined when missing or damaged (they are easy to enter again). */
+function readPlan(o: unknown): Plan | undefined {
+  const p = o as Plan | undefined;
+  const num = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  const ok = p && num(p.total) && Number.isInteger(p.months) && p.months > 0 && p.months <= 120 && Array.isArray(p.combos)
+    && p.combos.every((c) => num(c?.id) && Array.isArray(c.rows) && c.rows.every((r) => num(r?.id) && typeof r.account === 'string' && num(r.amount)));
+  return ok ? p : undefined;
 }
 
 /** Parses a backup; throws an Error with a user-facing message when it isn't one. */
