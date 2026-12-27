@@ -5,12 +5,22 @@ export const CATEGORIES = {
   'current-account': 'Current accounts',
   'savings': 'Savings accounts and term deposits',
   'credit-card': 'Credit cards',
-  'referral': 'Referral bonuses',
   'building-savings': 'Building savings (stavební spoření)',
-  'investment': 'Investment platforms',
+  'investment': 'Brokers and investment platforms',
+  'crypto': 'Crypto exchanges',
+  'fintech': 'Fintech (cards, wallets, transfers)',
   'other': 'Other',
 } as const;
 export type Category = keyof typeof CATEGORIES;
+
+/** Groups an offer can be limited to; the app can hide them. */
+export const AUDIENCES = {
+  'children': 'Children',
+  'young': 'Students and under-30s',
+  'seniors': '65+',
+  'business': 'Business',
+} as const;
+export type Audience = keyof typeof AUDIENCES;
 
 export type Status = 'active' | 'upcoming' | 'ended' | 'unclear';
 
@@ -30,7 +40,9 @@ export type Promo = {
   id: string;              // stable slug, e.g. 'rb-novy-ucet-6x500-2026'; never reused for a different offer
   bank: string;            // 'Raiffeisenbank'
   product: string;         // 'Chytrý účet'
-  category: Category;
+  category: Category;      // what you open, also for referrals
+  referral?: true;         // only through an existing customer's invite link or code
+  only?: Audience;         // only for this group; leave out when any adult can get it
   title: string;           // one-line English summary
   reward: string;          // as the bank states it: '6 × 500 Kč', '5,5 % p.a. up to 250 000 Kč'
   rewardCzk?: number;      // best-case value in CZK, for sorting; leave out when it can't be estimated honestly

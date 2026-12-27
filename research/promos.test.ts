@@ -20,6 +20,7 @@ test('check catches bad entries', () => {
     promo({ validUntil: '2026-12-01' }),
     promo({ confidence: 'confirmed', sources: [{ url: 'https://a.cz', kind: 'aggregator', checked: '2026-12-07' }] }),
     promo({ id: 'Bad Id', conditions: [] }),
+    promo({ id: 'old-tags', category: 'referral' as never, only: 'pets' as never }),
   ] }, '2026-12-07');
   assert.ok(errs.some((e) => e.includes('set it to ended')));
   assert.ok(errs.some((e) => e.includes('duplicate id')));
@@ -27,6 +28,8 @@ test('check catches bad entries', () => {
   assert.ok(errs.some((e) => e.includes('lowercase slug')));
   assert.ok(errs.some((e) => e.includes('at least one condition')));
   assert.ok(errs.some((e) => e.includes('no promotion has this id')));
+  assert.ok(errs.some((e) => e.includes('unknown category "referral"')));
+  assert.ok(errs.some((e) => e.includes('unknown group "pets"')));
 });
 
 test('report lists active promotions by value, ended ones apart', () => {

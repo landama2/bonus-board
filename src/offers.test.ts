@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { type Promo, DATA, bankBadge, byValue, changesByDate, endingSoon, goalFromOffer, headline, isReferral, untilText } from './offers';
+import {
+  type Promo, DATA, bankBadge, byValue, changesByDate, endingSoon, filterOffers, goalFromOffer, headline, isCurrent, isReferral, parseFilters, rewardKind,
+  filterQuery, typesIn, untilText,
+} from './offers';
 import { goalError } from './logic';
 
 const promo = (o: Partial<Promo>): Promo => ({
@@ -63,6 +66,46 @@ test('offer to goal: schedules map onto the app, accounts still to pick', () => 
 test('referral bonuses are told apart from the banks’ own promotions', () => {
   const refs = DATA.promos.filter(isReferral);
   assert.ok(refs.length > 0);
-  assert.ok(refs.every((p) => p.category === 'referral'));
   assert.ok(DATA.promos.some((p) => !isReferral(p)));
+});
+
+const filters = (q: string) => parseFilters(new URLSearchParams(q));
+
+test('filters survive the address, and junk in it is ignored', () => {
+  assert.equal(filterQuery(filters('')), '');
+  const q = '?view=referrals&type=savings,crypto&hide=children,business&reward=cash&confirmed=1&goal=1&sort=ending';
+  assert.deepEqual(filters(decodeURIComponent(filterQuery(filters(q)))), filters(q));
+  assert.deepEqual(filters(q).types, ['savings', 'crypto']);
+  assert.deepEqual(filters('type=nope,constructor&hide=x&reward=y&view=z&sort=w'), filters(''));
+});
+
+test('filtering: types add up, the other filters narrow', () => {
+  const ps = [
+    promo({ id: 'acc', rewardCzk: 500 }), promo({ id: 'kid', only: 'children', rewardCzk: 900 }), promo({ id: 'sav', category: 'savings', reward: '4 % p.a.' }),
+    promo({ id: 'xtb', category: 'investment', confidence: 'aggregator-only', validUntil: '2026-12-31' }), promo({ id: 'inv', category: 'crypto', referral: true }),
+  ];
+  const ids = (q: string) => filterOffers(ps, filters(q)).map((p) => p.id);
+  assert.deepEqual(ids(''), ['kid', 'acc', 'sav', 'xtb']);
+  assert.deepEqual(ids('view=referrals'), ['inv']);
+  assert.deepEqual(ids('type=savings,investment'), ['sav', 'xtb']);
+  assert.deepEqual(ids('type=crypto'), ['kid', 'acc', 'sav', 'xtb'], 'a type this view has none of is ignored');
+  assert.deepEqual(ids('hide=children&confirmed=1'), ['acc', 'sav']);
+  assert.deepEqual(ids('reward=rate'), ['sav']);
+  assert.deepEqual(ids('sort=ending')[0], 'xtb');
+});
+
+test('reward kinds in the dataset', () => {
+  const kind = (id: string) => rewardKind(DATA.promos.find((p) => p.id === id)!);
+  for (const id of ['unicredit-novy-ucet-4000-2026', 'moneta-tom-plus-cashback-5', 'kb-detsky-sporici-500', 'csobss-odmena-za-aktivitu-stavebko', 'fondee-doporuceni-500']) assert.equal(kind(id), 'cash', id);
+  for (const id of ['fio-konto-4-02', 'xtb-uvitaci-urok-5-2026', 'mpss-sporeni-2plus-3', 'partners-doporuc-a-ziskej']) assert.equal(kind(id), 'rate', id);
+  for (const id of ['trading212-free-share', 'etoro-bonus-akcie-500usd', 'portu-3-mesice-zdarma', 'patria-dip-sleva-50', 'saxo-pozvani-pratel', 'wise-pozvani-pratel']) assert.equal(kind(id), 'perk', id);
+});
+
+test('the type pills cover every current offer', () => {
+  const current = DATA.promos.filter(isCurrent);
+  for (const view of ['promos', 'referrals'] as const) {
+    const all = filterOffers(current, { ...filters(''), view });
+    assert.ok(all.length > 0);
+    assert.ok(all.every((p) => typesIn(current, view).includes(p.category)));
+  }
 });

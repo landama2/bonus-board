@@ -22,7 +22,7 @@ export default function App() {
   if (path === '/history') return <History />;
   if (path === '/goals') return <Goals />;
   if (path === '/accounts') return <Accounts />;
-  if (path === '/offers') return <Offers />;
+  if (path === '/offers') return <Offers params={params} />;
   if (path === '/savings') return <Savings />;
   if (path === '/settings') return <Settings />;
   return <Month month={month} />;

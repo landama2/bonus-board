@@ -145,9 +145,8 @@ Data `version: 2`. Stored data and backups of version 1 are upgraded when read (
 
 ## Offers tab (2026-12-07)
 Designed in Claude Design (canvas "Bonus Board – Offers page"). A fifth tab, `#/offers`, between Goals and Accounts:
-- Counts (active, ending this month, confirmed by the bank), **What changed** (the latest run's `changes`, all on demand,
-  grouped by date), **Sign up before it ends** (active offers closing within 30 days), category chips (plus Ended), and
-  offer cards: bank badge, headline value (CZK, or the rate for savings), title, deadline and a trust chip
+- **What changed** (the latest run's `changes`, all on demand, grouped by date), **Sign up before it ends** (active offers
+  closing within 30 days), filters (see "Offer filters" below), and offer cards: bank badge, headline value (CZK, or the rate for savings), title, deadline and a trust chip
   ("Confirmed by the bank" or "From comparison sites"). Active offers first, then by value.
 - `#/offer/<id>`: reward and deadline, who qualifies, what to do, **As a goal** with *Add as a goal*, notes, the offer's
   own history and its sources with the dates they were checked.
@@ -177,6 +176,17 @@ salary had to be logged once per goal.
   currency. The same thing was often logged under several goals, so per account, kind, currency, date and amount only
   as many entries are kept as the single condition with the most of them; the copies logged under other goals are
   dropped. Entries of conditions that no longer exist are dropped.
+
+## Offer filters (2026-12-27)
+- The list used to start a full phone screen down. The three counts are gone, and the calculator link and *What changed* are one line each.
+- A bar that sticks to the top: Promotions / Referrals, type pills (several can be on; the same row in both views, without types
+  the view has none of), and a button for the filter sheet. The sheet is a native `<dialog>`: sort, reward kind, hide offers only for one
+  group, confirmed by the bank, can be a goal. Ended offers are a closed section under the list, filtered the same way.
+- A type is what the person opens, so a referral has one too: `category` no longer has `referral`, there is a `referral` flag instead.
+  Provider pills (Bank / Broker / Crypto) were considered; "Bank" would have covered most promotions.
+- The filters live in the address (`#/offers?type=savings&hide=children`), replaced rather than pushed, so Back from an offer
+  keeps them and changing them adds no Back steps. The tab bar's Offers button starts clean.
+- *Sign up before it ends* is not filtered: it sits above the filters and is a warning.
 
 ## Savings calculator (2026-12-27)
 `#/savings`, a sub-screen opened from a card at the top of Offers (the tab bar is full at five).

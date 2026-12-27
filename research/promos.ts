@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { checkSavings } from './savings.ts';
 import type { SavingsData } from './savingsTypes.ts';
-import { type Dataset, type Promo, CATEGORIES } from './types.ts';
+import { type Dataset, type Promo, AUDIENCES, CATEGORIES } from './types.ts';
 export * from './types.ts';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -25,6 +25,8 @@ export function check(d: Dataset, today: string): string[] {
     ids.add(p.id);
     for (const k of ['bank', 'product', 'title', 'reward'] as const) if (!p[k]?.trim()) errs.push(`${at} ${k} is empty.`);
     if (!(p.category in CATEGORIES)) errs.push(`${at} unknown category "${p.category}".`);
+    if (p.only != null && !(p.only in AUDIENCES)) errs.push(`${at} unknown group "${p.only}" in only.`);
+    if (p.referral != null && p.referral !== true) errs.push(`${at} referral must be true or left out.`);
     if (!['active', 'upcoming', 'ended', 'unclear'].includes(p.status)) errs.push(`${at} unknown status "${p.status}".`);
     if (!['confirmed', 'aggregator-only'].includes(p.confidence)) errs.push(`${at} unknown confidence "${p.confidence}".`);
     if (!p.conditions?.length) errs.push(`${at} list at least one condition.`);
@@ -92,7 +94,7 @@ export function render(d: Dataset, today: string): string {
     if (!ps.length) continue;
     out.push(`## ${label}`, '');
     for (const p of ps) {
-      out.push(`### ${p.bank}: ${p.product}${p.status !== 'active' ? ` (${p.status})` : ''}`, '', `**${p.title}.** Reward: ${p.reward}.`, '');
+      out.push(`### ${p.bank}: ${p.product}${p.referral ? ' (referral)' : ''}${p.status !== 'active' ? ` (${p.status})` : ''}`, '', `**${p.title}.** Reward: ${p.reward}.`, '');
       if (p.audience) out.push(`Who: ${p.audience}.`, '');
       out.push(...p.conditions.map((c) => `- ${c}`), '');
       const when = [p.validFrom && `from ${p.validFrom}`, p.validUntil && `until ${p.validUntil}`].filter(Boolean).join(' ');

@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
-  type Promo, CATEGORY_LABELS, DATA, bankBadge, byValue, changesByDate, dayLong, dayShort, daysLeft, endingSoon, hasGoal, headline,
-  isCurrent, isReferral, sourceLabel, untilText,
+  type Audience, type Filters, type Promo, type RewardKind, AUDIENCES, CATEGORY_LABELS, DATA, REWARD_LABELS, bankBadge, changesByDate, dayLong,
+  dayShort, daysLeft, endingSoon, filterOffers, filterQuery, hasGoal, headline, isCurrent, isReferral, parseFilters, sourceLabel, typesIn, untilText,
 } from '../offers';
-import { go } from '../route';
+import { go, leave, swap } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
 
 const KIND_LABEL = { new: 'New', changed: 'Changed', ended: 'Ended' } as const;
@@ -35,65 +35,107 @@ function OfferCard({ p, today }: { p: Promo; today: string }) {
   );
 }
 
-export default function Offers() {
-  const today = dayOf(new Date());
-  const [view, setView] = useState<'promos' | 'referrals'>('promos');
-  const [cat, setCat] = useState<string>('all');
-  const [allChanges, setAllChanges] = useState(false);
-  const current = DATA.promos.filter(isCurrent);
-  const ended = DATA.promos.filter((p) => !isCurrent(p));
-  const soon = endingSoon(current, today);
-  const thisMonth = current.filter((p) => p.status === 'active' && p.validUntil && p.validUntil >= today && p.validUntil.slice(0, 7) === today.slice(0, 7));
-  // Referral bonuses get their own view: they run all year and need someone's invite, unlike the banks' own promotions.
-  const inView = (p: Promo) => isReferral(p) === (view === 'referrals');
-  const promoCount = current.filter((p) => !isReferral(p)).length;
-  const referralCount = current.length - promoCount;
-  const cats = (Object.keys(CATEGORY_LABELS) as (keyof typeof CATEGORY_LABELS)[])
-    .filter((k) => k !== 'referral' && current.some((p) => p.category === k));
-  // Active offers first, then upcoming and unclear ones; biggest value first within each.
-  const rank = (p: Promo) => (p.status === 'active' ? 0 : 1);
-  const sorted = (ps: Promo[]) => ps.sort((a, b) => rank(a) - rank(b) || byValue(a, b));
-  const endedHere = ended.filter(inView);
-  const shown = view === 'referrals'
-    ? sorted(current.filter(inView))
-    : sorted(cat === 'ended' ? endedHere : current.filter((p) => inView(p) && (cat === 'all' || p.category === cat)));
+/** One line until opened: the latest run's changes, or all of them. */
+function Changes() {
+  const [all, setAll] = useState(false);
   const groups = changesByDate(DATA.changes);
   const latest = groups[0];
+  if (!latest) return null;
+  return (
+    <details className="panel changes">
+      <summary><h2>What changed</h2><span>{latest.changes.length} on {dayShort(latest.date)}</span><Icon name="down" size={18} /></summary>
+      {(all ? groups : [{ ...latest, changes: latest.changes.slice(0, 5) }]).map((g) => (
+        <div key={g.date}>
+          {all && <h3 className="change-date">{dayLong(g.date)}</h3>}
+          {g.changes.map((c, i) => (
+            <button key={`${c.id}-${i}`} className="change" onClick={() => go(`/offer/${c.id}`)}>
+              <span className={`kind ${c.kind}`}>{KIND_LABEL[c.kind]}</span>
+              <span className="change-text"><strong>{promoName(c.id)}</strong><span>{c.text}</span></span>
+            </button>
+          ))}
+        </div>
+      ))}
+      {DATA.changes.length > 5 && (
+        <button className="panel-more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `All ${DATA.changes.length} changes`}</button>
+      )}
+    </details>
+  );
+}
+
+/** Everything beyond the type pills. A native modal: it keeps the focus inside, and Esc or Android's Back closes it. */
+function FilterSheet({ sheet, f, set, count, clear }: {
+  sheet: RefObject<HTMLDialogElement | null>; f: Filters; set: (patch: Partial<Filters>) => void; count: number; clear: () => void;
+}) {
+  const groups = (Object.keys(AUDIENCES) as Audience[]).filter((k) => DATA.promos.some((p) => isCurrent(p) && p.only === k));
+  const close = () => sheet.current?.close();
+  return (
+    <dialog ref={sheet} className="sheet" aria-label="Filters" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div className="sheet-body">
+        <div className="sheet-head"><h2>Filters</h2><button className="icon-btn small" aria-label="Close" onClick={close}><Icon name="close" /></button></div>
+        <div className="field" role="group" aria-label="Sort by">
+          <span className="field-label">Sort by</span>
+          <div className="segmented">
+            <button aria-pressed={f.sort === 'value'} onClick={() => set({ sort: 'value' })}>Biggest reward</button>
+            <button aria-pressed={f.sort === 'ending'} onClick={() => set({ sort: 'ending' })}>Ending soonest</button>
+          </div>
+        </div>
+        <div className="field" role="group" aria-label="Reward">
+          <span className="field-label">Reward</span>
+          <div className="pills">
+            <button aria-pressed={!f.reward} onClick={() => set({ reward: null })}>Any</button>
+            {(Object.keys(REWARD_LABELS) as RewardKind[]).map((k) => <button key={k} aria-pressed={f.reward === k} onClick={() => set({ reward: k })}>{REWARD_LABELS[k]}</button>)}
+          </div>
+        </div>
+        <div className="field" role="group" aria-label="Hide offers only for">
+          <span className="field-label">Hide offers only for</span>
+          <div className="pills">
+            {groups.map((k) => <button key={k} aria-pressed={f.hide.includes(k)} onClick={() => set({ hide: toggled(f.hide, k) })}>{AUDIENCES[k]}</button>)}
+          </div>
+        </div>
+        <div>
+          <label className="toggle"><input type="checkbox" checked={f.confirmed} onChange={(e) => set({ confirmed: e.target.checked })} />Confirmed by the bank</label>
+          <label className="toggle"><input type="checkbox" checked={f.goal} onChange={(e) => set({ goal: e.target.checked })} />Can be added as a goal</label>
+        </div>
+        <div className="sheet-actions">
+          <button className="secondary flat" onClick={clear}>Clear all</button>
+          <button className="primary" onClick={close}>Show {count} {count === 1 ? 'offer' : 'offers'}</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+const toggled = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
+
+export default function Offers({ params }: { params: URLSearchParams }) {
+  const today = dayOf(new Date());
+  const f = parseFilters(params);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const listTop = useRef<HTMLDivElement>(null);
+  const set = (patch: Partial<Filters>) => {
+    swap(`/offers${filterQuery({ ...f, ...patch })}`);
+    // Scrolled into the list: show the new one from its start.
+    if (listTop.current && listTop.current.getBoundingClientRect().top < 0) listTop.current.scrollIntoView();
+  };
+  const clear = () => set({ types: [], hide: [], reward: null, confirmed: false, goal: false, sort: 'value' });
+  const current = DATA.promos.filter(isCurrent);
+  const soon = endingSoon(current, today);
+  const shown = filterOffers(current, f);
+  const ended = filterOffers(DATA.promos.filter((p) => !isCurrent(p)), f);
+  const countIn = (view: Filters['view']) => filterOffers(current, { ...f, view }).length;
+  const types = typesIn(current, f.view);
+  const noType = !types.some((k) => f.types.includes(k));
+  const inSheet = Number(f.hide.length > 0) + Number(!!f.reward) + Number(f.confirmed) + Number(f.goal);
 
   return (
     <TabScreen tab="offers" title="Offers">
       <p className="summary">Czech bank, broker and fintech promotions · updated {dayLong(DATA.updated)}</p>
-      <div className="stats">
-        <div className="stat"><strong>{current.filter((p) => p.status === 'active').length}</strong><span>active</span></div>
-        <div className="stat"><strong className="soon-ink">{thisMonth.length}</strong><span>end this month</span></div>
-        <div className="stat"><strong className="ok-ink">{current.filter((p) => p.confidence === 'confirmed').length}</strong><span>confirmed</span></div>
-      </div>
-
-      <button className="row-card" onClick={() => go('/savings')}>
-        <span className="swatch calc"><Icon name="calculator" /></span>
-        <span className="text"><span className="name">Savings calculator</span><span className="sub">Compare how much different banks would earn you</span></span>
+      <button className="row-card slim" onClick={() => go('/savings')}>
+        <span className="swatch calc"><Icon name="calculator" size={18} /></span>
+        <span className="text"><span className="name">Savings calculator</span></span>
         <Icon name="next" />
       </button>
-
-      {latest && (
-        <section className="panel changes">
-          <div className="panel-head"><h2>What changed</h2>{!allChanges && <span>{dayLong(latest.date)}</span>}</div>
-          {(allChanges ? groups : [{ ...latest, changes: latest.changes.slice(0, 5) }]).map((g) => (
-            <div key={g.date}>
-              {allChanges && <h3 className="change-date">{dayLong(g.date)}</h3>}
-              {g.changes.map((c, i) => (
-                <button key={`${c.id}-${i}`} className="change" onClick={() => go(`/offer/${c.id}`)}>
-                  <span className={`kind ${c.kind}`}>{KIND_LABEL[c.kind]}</span>
-                  <span className="change-text"><strong>{promoName(c.id)}</strong><span>{c.text}</span></span>
-                </button>
-              ))}
-            </div>
-          ))}
-          {DATA.changes.length > 5 && (
-            <button className="panel-more" onClick={() => setAllChanges(!allChanges)}>{allChanges ? 'Show fewer' : `All ${DATA.changes.length} changes`}</button>
-          )}
-        </section>
-      )}
+      <Changes />
 
       {soon.length > 0 && (
         <>
@@ -113,27 +155,37 @@ export default function Offers() {
         </>
       )}
 
-      {referralCount > 0 && (
+      <div ref={listTop} className="list-top" />
+      <div className="filter-bar">
+        {/* Referral bonuses get their own view: they need someone's invite, unlike the banks' own promotions. */}
         <div className="segmented" role="group" aria-label="Kind of offer">
-          <button aria-pressed={view === 'promos'} onClick={() => setView('promos')}>Promotions {promoCount}</button>
-          <button aria-pressed={view === 'referrals'} onClick={() => setView('referrals')}>Referrals {referralCount}</button>
+          <button aria-pressed={f.view === 'promos'} onClick={() => set({ view: 'promos' })}>Promotions {countIn('promos')}</button>
+          <button aria-pressed={f.view === 'referrals'} onClick={() => set({ view: 'referrals' })}>Referrals {countIn('referrals')}</button>
         </div>
-      )}
-      {view === 'promos' ? (
-        <div className="pills scroll" role="group" aria-label="Category">
-          <button aria-pressed={cat === 'all'} onClick={() => setCat('all')}>All {promoCount}</button>
-          {cats.map((k) => <button key={k} aria-pressed={cat === k} onClick={() => setCat(k)}>{CATEGORY_LABELS[k]}</button>)}
-          {endedHere.length > 0 && <button aria-pressed={cat === 'ended'} onClick={() => setCat('ended')}>Ended</button>}
+        <div className="filter-row">
+          <div className="pills scroll" role="group" aria-label="Type">
+            <button aria-pressed={noType} onClick={() => set({ types: [] })}>All</button>
+            {types.map((k) => (
+              <button key={k} aria-pressed={f.types.includes(k)} onClick={() => set({ types: toggled(f.types, k) })}>
+                {CATEGORY_LABELS[k]} {filterOffers(current, { ...f, types: [k] }).length}
+              </button>
+            ))}
+          </div>
+          <button className={'filter-btn' + (inSheet ? ' on' : '')} aria-haspopup="dialog" aria-label={inSheet ? `Filters, ${inSheet} on` : 'Filters'} onClick={() => sheet.current?.showModal()}>
+            <Icon name="filter" size={20} />{inSheet > 0 && inSheet}
+          </button>
         </div>
-      ) : (
-        <p className="summary">Bonuses for joining through an existing customer’s invite link or code. Most run all year; ask a friend who already uses the service.</p>
-      )}
+      </div>
+      <FilterSheet sheet={sheet} f={f} set={set} count={shown.length} clear={clear} />
+
+      {f.view === 'referrals' && <p className="summary">Bonuses for joining through an existing customer’s invite link or code. Most run all year; ask a friend who already uses the service.</p>}
       {shown.map((p) => <OfferCard key={p.id} p={p} today={today} />)}
-      {view === 'referrals' && endedHere.length > 0 && (
-        <>
-          <h2 className="section-label">Ended</h2>
-          {sorted(endedHere).map((p) => <OfferCard key={p.id} p={p} today={today} />)}
-        </>
+      {shown.length === 0 && <div className="empty"><p>No offers match these filters.</p><button className="link" onClick={clear}>Clear filters</button></div>}
+      {ended.length > 0 && (
+        <details className="ended">
+          <summary>Ended ({ended.length})</summary>
+          {ended.map((p) => <OfferCard key={p.id} p={p} today={today} />)}
+        </details>
       )}
       <p className="legend">Collected weekly from the banks’ sites and comparison sites. Always check the bank’s terms before signing up.</p>
     </TabScreen>
@@ -151,7 +203,7 @@ export function OfferDetail({ id }: { id: string }) {
       <section className="panel">
         <div className="offer-head">
           <Badge bank={p.bank} size={48} />
-          <div><span className="offer-bank">{p.bank} · {CATEGORY_LABELS[p.category]}</span><h2 className="offer-name">{p.product}</h2></div>
+          <div><span className="offer-bank">{p.bank} · {CATEGORY_LABELS[p.category]}{isReferral(p) && ' · Referral'}</span><h2 className="offer-name">{p.product}</h2></div>
         </div>
         <p className="lead">{p.title}.</p>
         <div className="facts">
@@ -206,7 +258,7 @@ export function OfferDetail({ id }: { id: string }) {
           ))}
         </ul>
       </section>
-      <button className="secondary" onClick={() => go('/offers')}><Icon name="back" />All offers</button>
+      <button className="secondary" onClick={() => leave('/offers')}><Icon name="back" />All offers</button>
     </SubScreen>
   );
 }

@@ -2,21 +2,22 @@
 // and the pure helpers that shape it for display. Unit-tested in offers.test.ts.
 
 import raw from '../research/promos.json';
-import { type Category, type Change, type Dataset, type Promo, CATEGORIES } from '../research/types.ts';
+import { type Audience, type Category, type Change, type Dataset, type Promo, AUDIENCES, CATEGORIES } from '../research/types.ts';
 import { type Condition, type Goal, addDays, dayOf, daysBetween, formatKc } from './logic';
 
-export type { Change, Promo };
+export { AUDIENCES };
+export type { Audience, Category, Change, Promo };
 export const DATA = raw as unknown as Dataset;
 
 /** Shown in this order; a category appears only when it has offers. */
 export const CATEGORY_LABELS: Record<Category, string> = {
-  'current-account': 'Accounts', 'savings': 'Savings', 'credit-card': 'Cards', 'referral': 'Referrals',
-  'building-savings': 'Building savings', 'investment': 'Investing', 'other': 'Other',
+  'current-account': 'Bank accounts', 'savings': 'Savings', 'building-savings': 'Building savings', 'credit-card': 'Cards',
+  'investment': 'Brokers', 'crypto': 'Crypto', 'fintech': 'Fintech', 'other': 'Other',
 };
 export const CATEGORY_NAMES = CATEGORIES;
 
 /** Referral bonuses ("invite a friend"), shown in their own view on the Offers screen. */
-export const isReferral = (p: Promo) => p.category === 'referral';
+export const isReferral = (p: Promo) => !!p.referral;
 
 /** Offers worth showing as current: active, upcoming or not yet clear. */
 export const isCurrent = (p: Promo) => p.status !== 'ended';
@@ -54,6 +55,63 @@ export function endingSoon(ps: Promo[], today: string, days = 30): Promo[] {
 export function byValue(a: Promo, b: Promo): number {
   const rate = (p: Promo) => Number(p.reward.match(/(\d+(?:,\d+)?)\s?%/)?.[1]?.replace(',', '.') ?? 0);
   return (b.rewardCzk ?? -1) - (a.rewardCzk ?? -1) || rate(b) - rate(a) || a.bank.localeCompare(b.bank, 'cs');
+}
+
+// ---------- filters ----------
+
+export const REWARD_LABELS = { cash: 'Cash', rate: 'Interest', perk: 'Shares and discounts' } as const;
+export type RewardKind = keyof typeof REWARD_LABELS;
+// ponytail: read from the free-text reward; make it a field in promos.json if the wording ever fools it (offers.test.ts checks today's data).
+export const rewardKind = (p: Promo): RewardKind => (/p\.\s?[ab]\./.test(p.reward) ? 'rate' : /share|fee/i.test(p.reward) ? 'perk' : 'cash');
+
+export type Filters = {
+  view: 'promos' | 'referrals'; types: Category[]; hide: Audience[]; reward: RewardKind | null;
+  confirmed: boolean; goal: boolean; sort: 'value' | 'ending';
+};
+
+/** The filters live in the address (`#/offers?type=savings`), so Back from an offer keeps them. Unknown values are dropped. */
+export function parseFilters(q: URLSearchParams): Filters {
+  const list = <T extends string>(key: string, known: Record<T, string>) => {
+    const vs = (q.get(key) ?? '').split(',');
+    return (Object.keys(known) as T[]).filter((k) => vs.includes(k));
+  };
+  return {
+    view: q.get('view') === 'referrals' ? 'referrals' : 'promos',
+    types: list('type', CATEGORY_LABELS), hide: list('hide', AUDIENCES), reward: list('reward', REWARD_LABELS)[0] ?? null,
+    confirmed: q.has('confirmed'), goal: q.has('goal'), sort: q.get('sort') === 'ending' ? 'ending' : 'value',
+  };
+}
+
+/** The other way round: '' when nothing is set, else '?…'. */
+export function filterQuery(f: Filters): string {
+  const q = new URLSearchParams();
+  if (f.view !== 'promos') q.set('view', f.view);
+  if (f.types.length) q.set('type', f.types.join());
+  if (f.hide.length) q.set('hide', f.hide.join());
+  if (f.reward) q.set('reward', f.reward);
+  if (f.confirmed) q.set('confirmed', '1');
+  if (f.goal) q.set('goal', '1');
+  if (f.sort !== 'value') q.set('sort', f.sort);
+  const s = q.toString();
+  return s && `?${s}`;
+}
+
+/** The types a view has offers of, in display order. */
+export const typesIn = (ps: Promo[], view: Filters['view']) =>
+  (Object.keys(CATEGORY_LABELS) as Category[]).filter((k) => ps.some((p) => p.category === k && isReferral(p) === (view === 'referrals')));
+
+/** The offers to list, sorted: active ones first, then upcoming and unclear. A chosen type the view has none of is ignored. */
+export function filterOffers(ps: Promo[], f: Filters): Promo[] {
+  const types = typesIn(ps, f.view).filter((k) => f.types.includes(k));
+  const rank = (p: Promo) => (p.status === 'active' ? 0 : 1);
+  const end = (p: Promo) => p.validUntil ?? '9999';
+  return ps.filter((p) => isReferral(p) === (f.view === 'referrals')
+    && (!types.length || types.includes(p.category))
+    && !(p.only && f.hide.includes(p.only))
+    && (!f.reward || rewardKind(p) === f.reward)
+    && (!f.confirmed || p.confidence === 'confirmed')
+    && (!f.goal || hasGoal(p)))
+    .sort((a, b) => rank(a) - rank(b) || (f.sort === 'ending' ? end(a).localeCompare(end(b)) : 0) || byValue(a, b));
 }
 
 /** Changes grouped by run date, newest first. */

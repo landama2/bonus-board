@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27 · types for the app's filters
+No terms changed. Referrals now carry the type of what they are for (`category`) plus `referral: true`; `crypto` and `fintech` are new types;
+`only` marks offers for one group (children, students and under-30s, 65+, business). Fondee and Portu need an invite, so they are referrals now.
+
 ## 2026-12-27 · savings rates
 `savings.json` added for the savings calculator: 10 accounts with tiers, conditions and variants. Not a full survey of promotions.
 

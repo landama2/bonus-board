@@ -33,6 +33,9 @@ This is the procedure a run follows. It is written as instructions to Claude.
    - Past `validUntil`, or no longer offered: set `status: "ended"`. Keep the entry; don't delete it.
    - `confidence: "confirmed"` only when read on the bank's own page or terms PDF; otherwise `"aggregator-only"` and say so in `notes`.
      Try to confirm every aggregator-only entry on each run.
+   - `category`: what the person opens (account, savings, broker, crypto…), for referrals too. Add `referral: true` when it can
+     only be had through an existing customer's invite link or code; a promo code anyone can use doesn't count.
+   - `only`: set it when just one group can get the offer (`children`, `young` for students and under-30s, `seniors`, `business`).
    - `rewardCzk`: the best case in CZK, as a plain estimate (a rate bonus: the extra interest a year at the capped amount).
      Leave it out when you'd be guessing.
    - `goal`: fill it in when the conditions map cleanly onto the app's goals (see `GoalTemplate` in `promos.ts`).

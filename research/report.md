@@ -121,6 +121,32 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 
 ## Current accounts
 
+### mBank: Doporučte mBank (referral) (unclear)
+
+**1 000 Kč per referred friend who pays 10× by card, plus 1 000 Kč for every third.** Reward: up to 26 000 Kč.
+
+- Send a promo code from the app to up to 20 friends with no mBank account between 1 Jan 2024 and 1 Jan 2026.
+- The friend makes 10 card payments (phone, watch, ring or bracelet) within 60 days: 100 Kč per payment, 1 000 Kč per friend.
+- Extra 1 000 Kč for every third referred friend who makes at least one payment.
+
+Sign up from 2026-01-30 until 2026-11-30.
+
+Note: The rules were extended several times; the latest end date in them is 30 Nov 2026. top.cz still lists the offer in December, so it may have been extended again.
+
+Sources: [terms](https://www.mbank.cz/informace-k-produktum/dokumenty-ke-stazeni/dokumenty/akce/doporucte-mbank_pravidla-unor2026.pdf) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07)
+
+### Česká spořitelna: Doporučte George (referral) (unclear)
+
+**Up to 6 000 Kč for referring friends: 400 Kč a month to both of you.** Reward: 3 × 400 Kč each, up to 5 friends.
+
+- The friend enters your code when opening a Standard, Plus or Premier account in George.
+- For each of the next 3 months with at least 4 card payments, you and the friend each get 400 Kč.
+- Up to 5 referred friends (6 000 Kč).
+
+Note: top.cz lists it in December 2026, but another overview says it ended on 28 Feb 2026. The rules PDF found is dated 1 Oct 2025.
+
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [terms](https://www.csas.cz/static_grg/cs/MGM/Prilohy/pravidla_marketingove_akce_doporucte_george.pdf) (2026-12-07) · not yet confirmed on the bank’s own site
+
 ### Raiffeisenbank: Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ)
 
 **Up to 3 000 Kč, or up to 6 000 Kč cashback, for a new personal account.** Reward: 6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč.
@@ -258,6 +284,30 @@ Note: Until further notice.
 
 Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
 
+### Raiffeisenbank: Odměna za doporučení (referral)
+
+**1 000 Kč for each friend who opens a personal account or building savings.** Reward: 1 000 Kč (2 000 Kč for some products).
+
+Who: existing RB clients; the friend must be new to the RB group and 18+.
+
+- Send the link from the app (Nabídky); the friend registers a phone number with it and opens and activates a product within 30 days.
+- 1 000 Kč for a personal account or building savings; 2 000 Kč for another product type.
+
+Note: The source text naming the 2 000 Kč product was cut off.
+
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Air Bank: Pozvání přátel (referral)
+
+**500 Kč for the friend who opens an account through your link.** Reward: 500 Kč.
+
+- The friend opens a new framework agreement with a current account through your link within 45 days.
+- The friend gets 500 Kč after activation.
+
+Note: Until further notice. The reward goes to the new client.
+
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+
 ### UniCredit Bank: Children’s account
 
 **500 Kč for a child’s new account with a 500 Kč balance.** Reward: 500 Kč.
@@ -283,7 +333,34 @@ Who: existing Air Bank clients.
 
 Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
 
+### Partners Banka: Doporuč a získej (referral)
+
+**Both sides get +1 percentage point on savings up to 500 000 Kč when a friend opens a Partners account.** Reward: +1 p.b. on savings up to 500 000 Kč (friend 3 months, you 1 month per friend).
+
+Who: referrer: client with a main current account; friend: adult with no Partners main account in the last 12 months.
+
+- Share the code from the Partners app; the friend opens a main current account with it.
+- The friend gets the bank’s base savings rate + 1 percentage point for 3 calendar months from opening; you get 1 month for each friend.
+- Applies to the oldest savings account linked to the main account, up to 500 000 Kč; children’s accounts don’t count.
+
+Sign up from 2025-09-10.
+
+Note: Runs until withdrawn (terms amended 1 Dec 2025 and 1 Apr 2026). The terms also quote 4,06 % p.a., which may be out of date. The bonus replaces, not adds to, the base rate on that account.
+
+Sources: [terms](https://www.partnersbanka.cz/userfiles/podminky-doporuc-a-ziskej-72a9a36c.pdf) (2026-12-07)
+
 ## Savings accounts and term deposits
+
+### Trinity Bank: Doporučení (referral)
+
+**Up to 1 500 Kč each for referring a friend who saves new money.** Reward: up to 1 500 Kč each.
+
+- The friend names you when opening a savings account online or at a branch.
+- Paid monthly for up to 5 months; the amount depends on the friend’s average daily balance of new money.
+
+Note: Outside the core list of banks.
+
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
 
 ### Komerční banka: Children’s savings account
 
@@ -428,133 +505,6 @@ Note: Outside the core list of banks, included as the best unconditional rate re
 
 Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
 
-## Referral bonuses
-
-### mBank: Doporučte mBank (unclear)
-
-**1 000 Kč per referred friend who pays 10× by card, plus 1 000 Kč for every third.** Reward: up to 26 000 Kč.
-
-- Send a promo code from the app to up to 20 friends with no mBank account between 1 Jan 2024 and 1 Jan 2026.
-- The friend makes 10 card payments (phone, watch, ring or bracelet) within 60 days: 100 Kč per payment, 1 000 Kč per friend.
-- Extra 1 000 Kč for every third referred friend who makes at least one payment.
-
-Sign up from 2026-01-30 until 2026-11-30.
-
-Note: The rules were extended several times; the latest end date in them is 30 Nov 2026. top.cz still lists the offer in December, so it may have been extended again.
-
-Sources: [terms](https://www.mbank.cz/informace-k-produktum/dokumenty-ke-stazeni/dokumenty/akce/doporucte-mbank_pravidla-unor2026.pdf) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07)
-
-### Česká spořitelna: Doporučte George (unclear)
-
-**Up to 6 000 Kč for referring friends: 400 Kč a month to both of you.** Reward: 3 × 400 Kč each, up to 5 friends.
-
-- The friend enters your code when opening a Standard, Plus or Premier account in George.
-- For each of the next 3 months with at least 4 card payments, you and the friend each get 400 Kč.
-- Up to 5 referred friends (6 000 Kč).
-
-Note: top.cz lists it in December 2026, but another overview says it ended on 28 Feb 2026. The rules PDF found is dated 1 Oct 2025.
-
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [terms](https://www.csas.cz/static_grg/cs/MGM/Prilohy/pravidla_marketingove_akce_doporucte_george.pdf) (2026-12-07) · not yet confirmed on the bank’s own site
-
-### Trinity Bank: Doporučení
-
-**Up to 1 500 Kč each for referring a friend who saves new money.** Reward: up to 1 500 Kč each.
-
-- The friend names you when opening a savings account online or at a branch.
-- Paid monthly for up to 5 months; the amount depends on the friend’s average daily balance of new money.
-
-Note: Outside the core list of banks.
-
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
-
-### Raiffeisenbank: Odměna za doporučení
-
-**1 000 Kč for each friend who opens a personal account or building savings.** Reward: 1 000 Kč (2 000 Kč for some products).
-
-Who: existing RB clients; the friend must be new to the RB group and 18+.
-
-- Send the link from the app (Nabídky); the friend registers a phone number with it and opens and activates a product within 30 days.
-- 1 000 Kč for a personal account or building savings; 2 000 Kč for another product type.
-
-Note: The source text naming the 2 000 Kč product was cut off.
-
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
-
-### Air Bank: Pozvání přátel
-
-**500 Kč for the friend who opens an account through your link.** Reward: 500 Kč.
-
-- The friend opens a new framework agreement with a current account through your link within 45 days.
-- The friend gets 500 Kč after activation.
-
-Note: Until further notice. The reward goes to the new client.
-
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
-
-### Revolut: Welcome bonus (unclear)
-
-**500 Kč for a new user who spends 500 Kč in the first month.** Reward: 500 Kč.
-
-- Register through a promotional link, add a card and make payments totalling 500 Kč within a month of opening.
-
-Sign up until 2026-12-31.
-
-Note: Reported only by a travel-deals site with its own link; not found in Revolut’s Czech terms.
-
-Sources: [aggregator](https://www.cestujlevne.com/akcni-letenky/ziskej-exkluzivni-bonus-500-kc-za-registraci-do-revolutu) (2026-12-07) · not yet confirmed on the bank’s own site
-
-### Anycoin: Referral bonus
-
-**300 Kč for a new Anycoin user invited by a friend.** Reward: 300 Kč for the new user, 500 Kč for the friend who invited them.
-
-- Register through a verified user’s referral link.
-- Make a transaction of at least 10 000 Kč; the inviting friend gets 500 Kč within a working day.
-
-Note: From finex.cz (updated 24 Nov 2026); it does not state the new user’s conditions for the 300 Kč, so the 10 000 Kč transaction may apply only to the referrer’s reward. anycoin.cz could not be fetched.
-
-Sources: [aggregator](https://finex.cz/recenze/anycoin/) (2026-12-07) · not yet confirmed on the bank’s own site
-
-### Partners Banka: Doporuč a získej
-
-**Both sides get +1 percentage point on savings up to 500 000 Kč when a friend opens a Partners account.** Reward: +1 p.b. on savings up to 500 000 Kč (friend 3 months, you 1 month per friend).
-
-Who: referrer: client with a main current account; friend: adult with no Partners main account in the last 12 months.
-
-- Share the code from the Partners app; the friend opens a main current account with it.
-- The friend gets the bank’s base savings rate + 1 percentage point for 3 calendar months from opening; you get 1 month for each friend.
-- Applies to the oldest savings account linked to the main account, up to 500 000 Kč; children’s accounts don’t count.
-
-Sign up from 2025-09-10.
-
-Note: Runs until withdrawn (terms amended 1 Dec 2025 and 1 Apr 2026). The terms also quote 4,06 % p.a., which may be out of date. The bonus replaces, not adds to, the base rate on that account.
-
-Sources: [terms](https://www.partnersbanka.cz/userfiles/podminky-doporuc-a-ziskej-72a9a36c.pdf) (2026-12-07)
-
-### Saxo Bank: Invite a friend
-
-**Trading fee credits for a new Saxo client invited by a friend.** Reward: Fee credits (amount shown in the invite).
-
-Who: new Saxo clients who join through a referral link.
-
-- Join through a friend’s referral link, get approved and deposit funds.
-- Commissions are refunded at the end of each trading day until the credits run out.
-- Credits expire 90 days after the first deposit.
-
-Note: The page does not state the credit amount or a minimum deposit; those are in the terms PDF, which could not be read.
-
-Sources: [bank](https://www.home.saxo/cs-cz/accounts/referrals) (2026-12-07)
-
-### Wise: Invite a friend (unclear)
-
-**A fee-free first transfer (or free card) for a new Wise user invited by a friend.** Reward: One fee-free transfer, or a free card, depending on region.
-
-- Sign up through a friend’s invite link.
-- The free transfer covers Wise’s own fee only; the amount it covers is shown on the invite page.
-
-Note: Wise says the programme is assigned by region and does not list which one applies to Czechia, nor the fee-free amount. Worth little unless you send a large international transfer.
-
-Sources: [bank](https://wise.com/uk/help/articles/77zvWSO4tKdGobXrgHIJAA/how-does-the-standard-invite-program-work) (2026-12-07)
-
 ## Building savings (stavební spoření)
 
 ### ČSOB Stavební spořitelna: Stavební spoření (Fokus, Spořicí variant)
@@ -647,7 +597,7 @@ Note: Terms version 04/2026, no end date for sign-ups; the bank may end it at an
 
 Sources: [terms](https://www.kb.cz/getmedia/3f1c4048-9434-4b7c-b6a5-973825bad6ab/Podminky-marketingove-akce-Sporeni-2-kod-601.pdf) (2026-12-07), [bank](https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni) (2026-12-07)
 
-## Investment platforms
+## Brokers and investment platforms
 
 ### XTB: Welcome interest on uninvested cash
 
@@ -679,7 +629,7 @@ Note: rewardCzk is the 100 € best case at about 25 Kč/€; the typical share 
 
 Sources: [aggregator](https://www.finhacker.cz/trading-212-promo-code-akcie-zdarma/) (2026-12-07), [terms](https://www.trading212.com/en/Invite-a-Friend-Terms) (2026-12-07) · not yet confirmed on the bank’s own site
 
-### Fondee: Referral bonus
+### Fondee: Referral bonus (referral)
 
 **500 Kč into your Fondee portfolio for signing up with a referral code.** Reward: 500 Kč.
 
@@ -752,7 +702,7 @@ Note: No fixed end: runs until Patria writes the discount into its fee schedule.
 
 Sources: [terms](https://finance.patria.cz/dip/public/Pravidla_kampane_50_sleva_DIP.pdf) (2026-12-07)
 
-### Portu: Referral: 3 months without fees
+### Portu: Referral: 3 months without fees (referral)
 
 **Three months of Portu investing with no management fee via a referral code.** Reward: 90 days without management fee.
 
@@ -765,6 +715,58 @@ Who: people who have never had a Portu account.
 Note: No CZK value: the saving depends on how much you invest (Portu’s fee is a yearly percentage). portu.cz could not be fetched.
 
 Sources: [aggregator](https://www.finhacker.cz/portu-cz-referencni-kod-ziskejte-3-mesice-investovani-zdarma/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Saxo Bank: Invite a friend (referral)
+
+**Trading fee credits for a new Saxo client invited by a friend.** Reward: Fee credits (amount shown in the invite).
+
+Who: new Saxo clients who join through a referral link.
+
+- Join through a friend’s referral link, get approved and deposit funds.
+- Commissions are refunded at the end of each trading day until the credits run out.
+- Credits expire 90 days after the first deposit.
+
+Note: The page does not state the credit amount or a minimum deposit; those are in the terms PDF, which could not be read.
+
+Sources: [bank](https://www.home.saxo/cs-cz/accounts/referrals) (2026-12-07)
+
+## Crypto exchanges
+
+### Anycoin: Referral bonus (referral)
+
+**300 Kč for a new Anycoin user invited by a friend.** Reward: 300 Kč for the new user, 500 Kč for the friend who invited them.
+
+- Register through a verified user’s referral link.
+- Make a transaction of at least 10 000 Kč; the inviting friend gets 500 Kč within a working day.
+
+Note: From finex.cz (updated 24 Nov 2026); it does not state the new user’s conditions for the 300 Kč, so the 10 000 Kč transaction may apply only to the referrer’s reward. anycoin.cz could not be fetched.
+
+Sources: [aggregator](https://finex.cz/recenze/anycoin/) (2026-12-07) · not yet confirmed on the bank’s own site
+
+## Fintech (cards, wallets, transfers)
+
+### Revolut: Welcome bonus (referral) (unclear)
+
+**500 Kč for a new user who spends 500 Kč in the first month.** Reward: 500 Kč.
+
+- Register through a promotional link, add a card and make payments totalling 500 Kč within a month of opening.
+
+Sign up until 2026-12-31.
+
+Note: Reported only by a travel-deals site with its own link; not found in Revolut’s Czech terms.
+
+Sources: [aggregator](https://www.cestujlevne.com/akcni-letenky/ziskej-exkluzivni-bonus-500-kc-za-registraci-do-revolutu) (2026-12-07) · not yet confirmed on the bank’s own site
+
+### Wise: Invite a friend (referral) (unclear)
+
+**A fee-free first transfer (or free card) for a new Wise user invited by a friend.** Reward: One fee-free transfer, or a free card, depending on region.
+
+- Sign up through a friend’s invite link.
+- The free transfer covers Wise’s own fee only; the amount it covers is shown on the invite page.
+
+Note: Wise says the programme is assigned by region and does not list which one applies to Czechia, nor the fee-free amount. Worth little unless you send a large international transfer.
+
+Sources: [bank](https://wise.com/uk/help/articles/77zvWSO4tKdGobXrgHIJAA/how-does-the-standard-invite-program-work) (2026-12-07)
 
 ## Ended
 
