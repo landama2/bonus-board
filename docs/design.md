@@ -146,8 +146,8 @@ Data `version: 2`. Stored data and backups of version 1 are upgraded when read (
 ## Offers tab (2026-12-07)
 Designed in Claude Design (canvas "Bonus Board – Offers page"). A fifth tab, `#/offers`, between Goals and Accounts:
 - **What changed** (the latest run's `changes`, all on demand, grouped by date), **Sign up before it ends** (active offers
-  closing within 30 days), filters (see "Offer filters" below), and offer cards: bank badge, headline value (CZK, or the rate for savings), title, deadline and a trust chip
-  ("Confirmed by the bank" or "From comparison sites"). Active offers first, then by value.
+  closing within 30 days), filters (see "Offer filters" below), and offer cards: bank badge, headline value (CZK, or the rate for savings), title and labels
+  (see "Offer label colours" below). Active offers first, then by value.
 - `#/offer/<id>`: reward and deadline, who qualifies, what to do, **As a goal** with *Add as a goal*, notes, the offer's
   own history and its sources with the dates they were checked.
 - *Add as a goal* opens the goal editor prefilled from the offer's `goal` template (title, reward as the benefit,
@@ -211,3 +211,10 @@ salary had to be logged once per goal.
 - **Checking a rate** (`src/RateInfo.tsx`): under each rate are links to the bank's own page and its rate list (`links` in
   `savings.json`), and an (i) button opens a tooltip with who confirmed the rate, when, and the sources. It opens on hover with a
   mouse and stays open after a tap or Enter; Escape or a tap elsewhere closes it. The same button is on each bank in the finder.
+
+## Offer label colours (2026-12-27)
+Each colour has one meaning, and the words always say the same, so nothing depends on colour alone. Compared in `docs/mockups/offer-labels.html`.
+- **Amount: what you get.** Green cash, blue interest, violet perk (`rewardKind`). Without an amount, only the word.
+- **Deadline: orange.** Filled within 7 days, outlined within 30, the same range as *Sign up before it ends* (`deadlineLevel`); grey otherwise.
+- **Only for a group** (`only`): dark outline. **Confirmed / From comparison sites**: plain grey text, as green now means cash.
+- Not coloured: the type, since the filter pills cover it and up to seven more hues would compete with the bank badges.

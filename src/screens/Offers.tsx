@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
   type Audience, type Filters, type Promo, type RewardKind, AUDIENCES, CATEGORY_LABELS, DATA, REWARD_LABELS, bankBadge, changesByDate, dayLong,
-  dayShort, daysLeft, endingSoon, filterOffers, filterQuery, hasGoal, headline, isCurrent, isReferral, parseFilters, sourceLabel, typesIn, untilText,
+  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, filterQuery, hasGoal, headline, isCurrent, isReferral, parseFilters, rewardKind, sourceLabel, typesIn, untilText,
 } from '../offers';
 import { go, leave, swap } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
@@ -16,10 +16,26 @@ function Badge({ bank, size = 44 }: { bank: string; size?: number }) {
   return <span className={'bank-badge' + (b.initials.length > 2 ? ' long' : '')} aria-hidden="true" style={{ background: b.color, width: size, height: size }}>{b.initials}</span>;
 }
 
-function Trust({ p }: { p: Promo }) {
-  return p.confidence === 'confirmed'
-    ? <span className="chip ok">Confirmed by the bank</span>
-    : <span className="chip tip">From comparison sites</span>;
+const REWARD_WORD: Record<RewardKind, string> = { cash: 'cash', rate: 'interest', perk: 'perk' };
+const DEADLINE_CHIP = { urgent: 'urgent', soon: 'due' } as const;
+
+/** The amount, coloured by what you get. Without an amount, only the kind. */
+function Reward({ p }: { p: Promo }) {
+  const kind = rewardKind(p);
+  const amount = headline(p);
+  return <span className={`offer-value ${kind}`}>{amount !== '–' && `${amount} `}<small>{REWARD_WORD[kind]}</small></span>;
+}
+
+/** Orange is only for deadlines; how sure we are stays plain text. */
+function Labels({ p, today }: { p: Promo; today: string }) {
+  const level = deadlineLevel(p, today);
+  return (
+    <span className="offer-chips">
+      <span className={`chip ${level ? DEADLINE_CHIP[level] : 'neutral'}`}>{untilText(p, today)}</span>
+      <span className="trust">{p.confidence === 'confirmed' ? <><Icon name="check" size={14} />Confirmed</> : 'From comparison sites'}</span>
+      {p.only && <span className="chip only">Only {AUDIENCES[p.only].replace(/^[A-Z]/, (c) => c.toLowerCase())}</span>}
+    </span>
+  );
 }
 
 function OfferCard({ p, today }: { p: Promo; today: string }) {
@@ -27,9 +43,9 @@ function OfferCard({ p, today }: { p: Promo; today: string }) {
     <button className="offer" onClick={() => go(`/offer/${p.id}`)}>
       <Badge bank={p.bank} />
       <span className="offer-text">
-        <span className="offer-top"><span className="offer-bank">{p.bank}</span><span className="offer-value">{headline(p)}</span></span>
+        <span className="offer-top"><span className="offer-bank">{p.bank}</span><Reward p={p} /></span>
         <span className="offer-title">{p.title}</span>
-        <span className="offer-chips"><span className="chip neutral">{untilText(p, today)}</span><Trust p={p} /></span>
+        <Labels p={p} today={today} />
       </span>
     </button>
   );
@@ -208,13 +224,13 @@ export function OfferDetail({ id }: { id: string }) {
         <p className="lead">{p.title}.</p>
         <div className="facts">
           <div className="fact"><span>Reward</span><strong>{headline(p)}</strong><small>{p.reward}</small></div>
-          <div className={'fact' + (p.status === 'active' && p.validUntil ? ' soon' : '')}>
+          <div className={'fact' + (deadlineLevel(p, today) ? ' soon' : '')}>
             <span>{p.status === 'ended' ? 'Ended' : 'Sign up by'}</span>
             <strong>{p.validUntil ? dayShort(p.validUntil) : p.status === 'unclear' ? 'Unclear' : 'No end'}</strong>
             {p.validFrom && <small>from {dayShort(p.validFrom)}</small>}
           </div>
         </div>
-        <div className="offer-chips"><Trust p={p} /><span className="chip neutral">{untilText(p, today)}</span></div>
+        <Labels p={p} today={today} />
       </section>
 
       {p.audience && <section className="panel"><h2>Who can get it</h2><p className="body">{p.audience[0]!.toUpperCase() + p.audience.slice(1)}.</p></section>}

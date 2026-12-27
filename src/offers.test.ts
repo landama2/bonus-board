@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Promo, DATA, bankBadge, byValue, changesByDate, endingSoon, filterOffers, goalFromOffer, headline, isCurrent, isReferral, parseFilters, rewardKind,
+  type Promo, DATA, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, headline, isCurrent, isReferral, parseFilters, rewardKind,
   filterQuery, typesIn, untilText,
 } from './offers';
 import { goalError } from './logic';
@@ -32,6 +32,15 @@ test('until text and ending soon', () => {
   assert.equal(untilText(promo({ status: 'unclear' }), today), 'Unclear');
   const ps = [promo({ id: 'a', validUntil: '2026-12-31' }), promo({ id: 'b', validUntil: '2026-12-10' }), promo({ id: 'c', validUntil: '2027-03-01' }), promo({ id: 'd', validUntil: '2026-12-01' })];
   assert.deepEqual(endingSoon(ps, today).map((p) => p.id), ['b', 'a']);
+});
+
+test('deadline level: urgent up to 7 days, soon up to 30, both ends included', () => {
+  const today = '2026-12-07';
+  const level = (validUntil?: string, status: Promo['status'] = 'active') => deadlineLevel(promo({ validUntil, status }), today);
+  assert.deepEqual(['2026-12-07', '2026-12-13'].map((d) => level(d)), ['urgent', 'urgent']);
+  assert.deepEqual(['2026-12-14', '2027-01-05'].map((d) => level(d)), ['soon', 'soon']);
+  assert.deepEqual([level('2027-01-06'), level('2026-12-06'), level()], [null, null, null]);
+  assert.deepEqual([level('2026-12-09', 'ended'), level('2026-12-09', 'unclear')], [null, null]);
 });
 
 test('sorting and grouping', () => {

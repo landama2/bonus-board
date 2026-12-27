@@ -33,6 +33,13 @@ export function headline(p: Promo): string {
 /** Days from today to the last sign-up day, today included; null when open-ended. */
 export const daysLeft = (p: Promo, today: string) => (p.validUntil ? daysBetween(today, p.validUntil) + 1 : null);
 
+/** How soon sign-up closes, for the colour of the "until" chip: within 7 days, within 30 (as in endingSoon), or neither. */
+export function deadlineLevel(p: Promo, today: string): 'urgent' | 'soon' | null {
+  const left = daysLeft(p, today);
+  if (p.status !== 'active' || left == null || left <= 0 || left > 30) return null;
+  return left <= 7 ? 'urgent' : 'soon';
+}
+
 /** The small "until" chip on a card. */
 export function untilText(p: Promo, today: string): string {
   if (p.status === 'ended') return p.validUntil ? `Ended ${dayShort(p.validUntil)}` : 'Ended';
