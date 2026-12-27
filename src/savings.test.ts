@@ -6,7 +6,7 @@ import type { SavingsData } from '../research/savingsTypes.ts';
 import { parseBackup } from './logic';
 import { DATA } from './offers';
 import {
-  type Phase, type Plan, EXAMPLE, SAVINGS, bestCombo, comboResult, findAccount, findVariant, parseRate, plusMonths, rowInterest, tiersText, yearly,
+  type Finder, type Phase, type Plan, EXAMPLE, FINDER, SAVINGS, bestCombo, comboResult, findAccount, findBest, findVariant, parseRate, plusMonths, rowInterest, sameRows, tiersText, yearly,
 } from './savings';
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a} ≠ ${b}`);
@@ -94,4 +94,56 @@ test('combinations are kept in backups; damaged ones are dropped', () => {
   assert.deepEqual(parseBackup(JSON.stringify({ ...base, savings })), { ...base, savings });
   assert.deepEqual(parseBackup(JSON.stringify(base)), base);
   assert.deepEqual(parseBackup(JSON.stringify({ ...base, savings: { total: 'x', combos: null } })), base);
+});
+
+const START = '2026-12-27';
+const netOf = (rows: Plan['combos'][number]['rows'], total: number, months: number) => comboResult({ id: 1, rows }, { total, months }, START).net;
+
+test('best split: matches brute force over a grid', () => {
+  // Every limit below is a multiple of the step, so the grid contains a best split.
+  const STEP = 50_000;
+  const cases: [number, number, Finder][] = [
+    [1_000_000, 12, { max: 3, use: {} }],
+    [1_000_000, 3, { max: 2, use: { 'csas-sporici-ucet': 'level-4-max', 'vub-sporeni': 'skip' } }],
+    [700_000, 24, { max: 3, payments: 10, income: 20_000, use: { 'vub-sporeni': 'skip', 'creditas-top': 'none' } }],
+    [1_500_000, 6, { max: 2, payments: 0, use: { 'vub-sporeni': 'skip', 'creditas-top': 'none' } }],
+  ];
+  for (const [total, months, f] of cases) {
+    const opts = SAVINGS.accounts.filter((a) => f.use[a.id] !== 'skip').map((a) => {
+      const v = findVariant(a, f.use[a.id])!;
+      return { v, gain: Array.from({ length: total / STEP + 1 }, (_, k) => rowInterest(v.phases, k * STEP, months, START).net) };
+    });
+    let top = 0;
+    const walk = (i: number, k: number, n: number, y: number, pay: number, inc: number) => {
+      if (k === 0) { top = Math.max(top, y); return; }
+      if (i === opts.length || n === 0) return;
+      walk(i + 1, k, n, y, pay, inc);
+      const { v, gain } = opts[i]!;
+      const pp = pay - (v.payments ?? 0), ii = inc - (v.income ?? 0);
+      if (pp >= 0 && ii >= 0) for (let j = 1; j <= k; j++) walk(i + 1, k - j, n - 1, y + gain[j]!, pp, ii);
+    };
+    walk(0, total / STEP, f.max, 0, f.payments ?? Infinity, f.income ?? Infinity);
+    const rows = findBest({ total, months }, f, START)!;
+    const r = comboResult({ id: 1, rows }, { total, months }, START);
+    assert.ok(r.complete && rows.length <= f.max && r.payments <= (f.payments ?? Infinity) && r.income <= (f.income ?? Infinity));
+    assert.ok(r.net >= top - f.max && r.net <= top + 0.01, `${r.net} vs ${top}`); // up to 1 Kč per account is given up for fewer accounts
+  }
+});
+
+test('best split: odd totals, limits that exclude everything, and duplicates', () => {
+  const rows = findBest({ total: 612_345.67, months: 12 }, FINDER, START)!;
+  assert.ok(comboResult({ id: 1, rows }, { total: 612_345.67, months: 12 }, START).complete);
+  assert.ok(netOf(rows, 612_345.67, 12) > 0);
+  assert.ok(netOf(findBest({ total: 1e6, months: 12 }, { max: 5, use: {} }, START)!, 1e6, 12) >= netOf(findBest({ total: 1e6, months: 12 }, { max: 1, use: {} }, START)!, 1e6, 12));
+  assert.equal(findBest({ total: 0, months: 12 }, FINDER, START), null);
+  assert.equal(findBest({ total: 1000, months: 12 }, { max: 3, use: Object.fromEntries(SAVINGS.accounts.map((a) => [a.id, 'skip'])) }, START), null);
+  assert.ok(sameRows(rows, [...rows].reverse()));
+  assert.ok(!sameRows(rows, rows.slice(1)));
+});
+
+test('finder settings survive a backup; damaged ones are dropped on their own', () => {
+  const base = { version: 3 as const, accounts: [], goals: [], entries: [] };
+  const savings: Plan = { ...EXAMPLE, finder: { max: 2, payments: 10, use: { 'vub-sporeni': 'skip' } } };
+  assert.deepEqual(parseBackup(JSON.stringify({ ...base, savings })).savings, savings);
+  assert.deepEqual(parseBackup(JSON.stringify({ ...base, savings: { ...savings, finder: { max: 'x' } } })).savings, EXAMPLE);
 });
