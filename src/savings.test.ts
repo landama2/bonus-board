@@ -6,7 +6,7 @@ import type { SavingsData } from '../research/savingsTypes.ts';
 import { parseBackup } from './logic';
 import { DATA } from './offers';
 import {
-  type Finder, type Phase, type Plan, EXAMPLE, FINDER, SAVINGS, bestCombo, comboResult, findAccount, findBest, findVariant, parseRate, plusMonths, rowInterest, sameRows, tiersText, yearly,
+  type Finder, type Phase, type Plan, EXAMPLE, FINDER, SAVINGS, bestCombo, comboResult, findAccount, findBest, findVariant, ownRates, parseRate, plusMonths, rowInterest, sameRows, tiersText, yearly,
 } from './savings';
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a} ≠ ${b}`);
@@ -146,4 +146,28 @@ test('finder settings survive a backup; damaged ones are dropped on their own', 
   const savings: Plan = { ...EXAMPLE, finder: { max: 2, payments: 10, use: { 'vub-sporeni': 'skip' } } };
   assert.deepEqual(parseBackup(JSON.stringify({ ...base, savings })).savings, savings);
   assert.deepEqual(parseBackup(JSON.stringify({ ...base, savings: { ...savings, finder: { max: 'x' } } })).savings, EXAMPLE);
+});
+
+test('best split considers own rates', () => {
+  const rows = [
+    { id: 1, account: 'custom', amount: 1, custom: { name: 'My bank', rate: 3 } },
+    { id: 2, account: 'custom', amount: 1, custom: { name: 'my bank ', rate: 9, upTo: 300_000, above: 0 } }, // same account, corrected
+    { id: 3, account: 'custom', amount: 1, custom: { rate: 2 } },
+    { id: 4, account: 'custom', amount: 9, custom: { rate: 2 } },   // the same again
+    { id: 5, account: 'custom', amount: 1, custom: { name: 'New' } }, // no rate yet
+    { id: 6, account: 'vub-sporeni', amount: 1 },
+  ];
+  const own = ownRates([{ id: 1, rows }]);
+  assert.deepEqual(own.map((o) => o.custom.rate), [9, 2]);
+  const p = { total: 1_000_000, months: 12 };
+  const best = findBest(p, FINDER, START, own)!;
+  assert.equal(best.find((r) => r.account === 'custom')!.amount, 300_000);
+  assert.ok(netOf(best, p.total, 12) > netOf(findBest(p, FINDER, START)!, p.total, 12));
+  assert.ok(sameRows(best, structuredClone(best).reverse()));
+  // Left out, or worse than the banks: not used.
+  const without = findBest(p, { ...FINDER, use: { [own[0]!.key]: 'skip' } }, START, own)!;
+  assert.ok(sameRows(without, findBest(p, FINDER, START)!));
+  // Banks all left out: the own rate alone still gives an answer.
+  const only = findBest(p, { max: 1, use: Object.fromEntries(SAVINGS.accounts.map((a) => [a.id, 'skip'])) }, START, own.slice(1))!;
+  assert.deepEqual(only.map((r) => [r.account, r.amount, r.custom!.rate]), [['custom', 1_000_000, 2]]);
 });

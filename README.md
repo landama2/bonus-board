@@ -25,7 +25,7 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
 - **Savings calculator** (opened from Offers): split an amount between savings accounts and compare combinations by net gain after
   tax, with balance limits, conditions and rates that change. Rates come from [`research/savings.json`](research/README.md);
   you can also enter your own. **Find the best split** works out the best combination for the number of accounts, card payments
-  and income you allow.
+  and income you allow, including any own rates you entered.
 - **Settings:** JSON backup export and import.
 
 Data stays on the device, in the browser's `localStorage` (key `goals.data`). Nothing is sent anywhere: the Offers

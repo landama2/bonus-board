@@ -193,4 +193,6 @@ salary had to be logged once per goal.
 - **Not included:** account fees, investment returns, building savings and term deposits.
 - **Find the best split** (`findBest`): the user sets the most accounts (1 to 5), card payments and income a month, and per bank
   what they can meet, or leaves it out; kept in `Plan.finder`. The result is exact for simple interest: some best split has every
-  account but one at a rate limit, so those are all tried. It is added as a new combination. Own rates are not considered.
+  account but one at a rate limit, so those are all tried. It is added as a new combination. Own rates entered in any
+  combination are considered too (`ownRates`): one per name, the last one entered further down winning; they count as needing
+  no payments or income, and can be left out like a bank.

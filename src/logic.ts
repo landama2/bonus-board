@@ -78,7 +78,7 @@ export type Finder = {
   max: number;                 // accounts at most
   payments?: number;           // card payments a month at most, all banks together; missing = any
   income?: number;             // CZK received a month at most, all banks together; missing = any
-  use: Record<string, string>; // account id → variant id, or 'skip'; missing = the account's first variant
+  use: Record<string, string>; // account id (or an own rate's key) → variant id, or 'skip'; missing = the account's first variant
 };
 
 export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; savings?: Plan };
