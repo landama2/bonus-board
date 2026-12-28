@@ -5,6 +5,7 @@ import {
   type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, behindText, conditionCurrency, conditionText, currencySymbol,
   dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, entrySubject, formatMoney, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, sharedWith, windowDaysLeft,
 } from '../logic';
+import { dueRewards, total } from '../rewards';
 import { go } from '../route';
 import { accountColor, TabScreen } from '../Shell';
 import { update, useData } from '../store';
@@ -151,6 +152,7 @@ export default function Month({ month }: { month: string }) {
   const sorted = late.length ? [...goals].sort((a, b) => Number(lateIds.has(b.id)) - Number(lateIds.has(a.id))) : goals;
   const met = goals.filter((g) => goalMet(d, g, month)).length;
   const left = daysLeft(now);
+  const overdue = month === current ? dueRewards(d, now).filter((x) => x.overdue) : [];
   const reminder = behindText(late, now);
   const nav = (n: number) => go(`/month?m=${addMonths(month, n)}`);
 
@@ -175,6 +177,13 @@ export default function Month({ month }: { month: string }) {
         <div className="banner warn" role="status">
           <Icon name="alert" />
           <span><strong>{reminder.lead}:</strong> {reminder.text}</span>
+        </div>
+      )}
+
+      {overdue.length > 0 && (
+        <div className="banner warn" role="status">
+          <Icon name="gift" />
+          <span><strong>{overdue.length === 1 ? '1 reward is' : `${overdue.length} rewards are`} overdue:</strong> {formatMoney(total(overdue))}. <button className="link" onClick={() => go('/history')}>Check</button></span>
         </div>
       )}
 

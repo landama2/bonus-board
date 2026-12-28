@@ -174,6 +174,12 @@ export function sourceLabel(s: Promo['sources'][number]): string {
 /** Can this offer be added as a goal? Only when the research mapped it onto the app's goals. */
 export const hasGoal = (p: Promo) => !!p.goal?.conditions.length;
 
+/** The CZK a goal earns, only when the reward is one plain amount ('500 Kč', '10 × 400 Kč', '300 Kč a month'); others are left to the user. */
+export function goalReward(p: Promo): number | undefined {
+  const m = p.reward.match(/^(?:\d+\s×\s)?(\d[\d\s]*)\sKč(?: a month)?$/);
+  return m ? Number(m[1]!.replace(/\s/g, '')) : undefined;
+}
+
 /** A draft goal for the editor; conditions still need their accounts picked. `ids` hands out condition ids. */
 export function goalFromOffer(p: Promo, now: Date, ids: () => number): Goal | null {
   const t = p.goal;
@@ -183,7 +189,7 @@ export function goalFromOffer(p: Promo, now: Date, ids: () => number): Goal | nu
     currency: c.kind === 'spend' || c.kind === 'deposit' || c.kind === 'balance' ? (c.currency ?? 'CZK') : undefined,
     label: c.kind === 'check' ? c.label : undefined,
   }));
-  const base = { id: 0, title: `${p.bank}: ${p.product}`, benefit: p.reward, conditions, order: 0, month: dayOf(now).slice(0, 7) };
+  const base = { id: 0, title: `${p.bank}: ${p.product}`, benefit: p.reward, reward: goalReward(p), conditions, order: 0, month: dayOf(now).slice(0, 7) };
   if (t.schedule === 'window') {
     const start = dayOf(now);
     return { ...base, schedule: 'window', start, end: addDays(start, t.days ?? 30) };

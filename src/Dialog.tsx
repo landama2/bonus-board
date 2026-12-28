@@ -23,8 +23,8 @@ export const ask = (message: string, ok = 'OK', danger = false) =>
 export const askText = (message: string, initial = '', ok = 'Save') =>
   open({ message, ok, cancel: true, danger: false, input: initial }) as Promise<string | null>;
 /** Like askText, with the phone's number keypad. */
-export const askNumber = (message: string, ok = 'Add') =>
-  open({ message, ok, cancel: true, danger: false, input: '', numeric: true }) as Promise<string | null>;
+export const askNumber = (message: string, ok = 'Add', initial = '') =>
+  open({ message, ok, cancel: true, danger: false, input: initial, numeric: true }) as Promise<string | null>;
 
 export function DialogHost() {
   const [queue, setQueue] = useState<Req[]>([]);

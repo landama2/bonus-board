@@ -225,3 +225,16 @@ Each colour has one meaning, and the words always say the same, so nothing depen
 - **Unreadable data:** when the stored data is damaged or from a newer version, the app shows only the Recovery screen (save a copy,
   restore a backup, start over). The stored data stays as it is until the user replaces it; before, the next save overwrote it.
 - **Reminder banner:** counts to the deadlines of the goals that are behind (`behindText`), not always to the month's end.
+
+## Rewards (2026-12-28)
+"Met" said nothing about whether the bank paid. A goal can now have a `reward` in CZK and `payDays` (30 when empty).
+- **Earned is derived, received is stored** (`src/rewards.ts`): only payments that arrived are kept, in `Data.payouts` (optional, so the
+  data stays `version: 3`; damaged ones are dropped on import). "Each month met pays" and goals repeated until stopped earn one per
+  month met; other goals earn one in all. Expected by = the end of the month or period + `payDays`; after that it is overdue.
+- A goal with a balance condition earns its reward only when the period is over, as the balance can still drop.
+- **History** starts with a Rewards panel: received this year and in total, still to come, a *Received* button per reward (the amount
+  can be changed), and what has arrived. *All overdue have arrived* is for past months of a goal whose reward was entered later; those are
+  dated when they were due. The Month screen shows a banner while something is overdue.
+- A payment copies its goal's title and stays when the goal is deleted. From an offer, the amount is prefilled only when its
+  reward is one plain amount, as `rewardCzk` is the best case.
+- **Not included:** rewards in other currencies, partial payments of one reward, and overdue rewards in the icon badge.

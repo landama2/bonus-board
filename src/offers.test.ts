@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Promo, DATA, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, headline, isCurrent, isEnded, isReferral, parseFilters, rewardKind,
+  type Promo, DATA, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, goalReward, headline, isCurrent, isEnded, isReferral, parseFilters, rewardKind,
   filterQuery, typesIn, untilText,
 } from './offers';
 import { goalError } from './logic';
@@ -79,6 +79,12 @@ test('offer to goal: schedules map onto the app, accounts still to pick', () => 
     const withAccounts = { ...g, conditions: g.conditions.map((c) => ({ ...c, accountId: 1 })) };
     assert.equal(goalError(withAccounts), null, p.id);
   }
+});
+
+test('the reward amount is prefilled only when it is one plain amount', () => {
+  const of = (reward: string) => goalReward(promo({ reward }));
+  assert.deepEqual(['500 Kč', '2 500 Kč', '10 × 400 Kč', '300 Kč a month'].map(of), [500, 2500, 400, 300]);
+  assert.deepEqual(['up to 1 500 Kč + up to 1 500 Kč cashback', '6 × up to 1 000 Kč + 2 000 Kč', '4,2 % p.a.', '1 Nike share'].map(of), [undefined, undefined, undefined, undefined]);
 });
 
 test('referral bonuses are told apart from the banks’ own promotions', () => {

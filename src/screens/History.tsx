@@ -2,6 +2,7 @@ import { type Mark, addMonths, isActive, mark, monthLabel, monthOf } from '../lo
 import { go } from '../route';
 import { TabScreen } from '../Shell';
 import { useData } from '../store';
+import Rewards from './Rewards';
 
 const SYMBOL: Record<Mark, string> = { met: '✓', missed: '✗', open: '•', span: '…', none: '' };
 const LABEL: Record<Mark, string> = { met: 'met', missed: 'missed', open: 'in progress', span: 'period continues', none: 'not active' };
@@ -17,6 +18,7 @@ export default function History() {
 
   return (
     <TabScreen tab="history" title="History">
+      <Rewards d={d} now={now} />
       {goals.length === 0 ? <p className="empty">Nothing yet. Your goals show up here month by month.</p> : (
         <>
           <div className="history-wrap">

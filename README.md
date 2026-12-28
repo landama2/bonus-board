@@ -19,6 +19,8 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
   for every goal with the same kind of condition on it (e.g. one salary for two ČSOB benefits). In the last 5 days of the month
   (or of a date range), goals that are behind are flagged, and the installed app's icon shows how many.
 - **History:** met / missed for the last 12 months.
+- **Rewards** (in History): give a goal its reward in Kč, and once the goal is met it is listed as expected, then overdue, until you mark
+  it as received. Shows what arrived this year and what is still to come.
 - **Offers:** the current Czech bank promotions (accounts, savings, referrals, building savings…), what changed in the
   last weekly update, and each offer's terms and sources. An offer can be added as a goal in one tap.
   The list is bundled with the app from [`research/promos.json`](research/README.md) and refreshed weekly.
