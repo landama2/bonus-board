@@ -7,6 +7,7 @@ import {
   isDay, isMoney, isMonth, monthLabel, monthOf, needsAccount, nextId, parseAmount,
 } from '../logic';
 import { DATA, goalFromOffer } from '../offers';
+import { PAY_DAYS, paysMonthly } from '../rewards';
 import { go, leave } from '../route';
 import { SubScreen } from '../Shell';
 import { load, update, useData } from '../store';
@@ -49,6 +50,8 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   const [months, setMonths] = useState(String(g.months ?? 3));
   const [required, setRequired] = useState(g.required != null ? String(g.required) : '');
   const [perMonth, setPerMonth] = useState(!!g.perMonth);
+  const [reward, setReward] = useState(g.reward != null ? String(g.reward).replace('.', ',') : '');
+  const [payDays, setPayDays] = useState(g.payDays != null ? String(g.payDays) : '');
   const [start, setStart] = useState(() => g.start ?? dayOf(new Date()));
   const [byDays, setByDays] = useState(!g.end);
   const [days, setDays] = useState(g.start && g.end ? String(daysBetween(g.start, g.end)) : '30');
@@ -92,7 +95,11 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
       const target = c.kind === 'count' ? num(t) ?? (t.trim() ? NaN : undefined) : parseAmount(t, c.kind === 'balance') ?? (t.trim() ? NaN : undefined);
       return { ...c, target, label: undefined, currency: isMoney(c.kind) ? conditionCurrency(c) : undefined };
     });
-    const base = { ...g, title: g.title.trim(), benefit: g.benefit?.trim() || undefined, conditions };
+    const base = {
+      ...g, title: g.title.trim(), benefit: g.benefit?.trim() || undefined, conditions,
+      reward: reward.trim() ? parseAmount(reward) ?? NaN : undefined,
+      payDays: reward.trim() && payDays.trim() ? num(payDays) ?? NaN : undefined,
+    };
     let next: Goal;
     if (g.schedule === 'window') {
       next = { ...base, start, end: windowEnd, month: isDay(start) ? start.slice(0, 7) : g.month, endMonth: undefined, months: undefined, required: undefined, perMonth: undefined };
@@ -118,9 +125,11 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   };
 
   const remove = async () => {
-    if (!(await ask(`Delete “${g.title}”? Payments and amounts logged on its accounts are kept for other goals.`, 'Delete', true))) return;
+    if (!(await ask(`Delete “${g.title}”? Payments and amounts logged on its accounts are kept for other goals, and rewards received stay in History.`, 'Delete', true))) return;
     const ids = new Set(g.conditions.map((c) => c.id));
-    update((x) => ({ ...x, goals: x.goals.filter((y) => y.id !== g.id), entries: x.entries.filter((e) => e.conditionId == null || !ids.has(e.conditionId)) }));
+    update((x) => ({ ...x, goals: x.goals.filter((y) => y.id !== g.id), entries: x.entries.filter((e) => e.conditionId == null || !ids.has(e.conditionId)),
+      // Ids are reused, so a payment must not point at a goal that is gone.
+      ...(x.payouts && { payouts: x.payouts.map((p) => (p.goalId === g.id ? { ...p, goalId: undefined } : p)) }) }));
     go('/goals');
   };
   const openEnded = existing?.schedule === 'monthly' && !existing.months;
@@ -215,6 +224,18 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
           )}
         </>
       )}
+
+      <div className="row two">
+        <label className="field">
+          <span className="field-label">Reward{paysMonthly({ schedule: g.schedule, perMonth, months: fixed ? 1 : undefined }) ? ' per month' : ''} (Kč)</span>
+          <input className="input" inputMode="decimal" value={reward} placeholder="e.g. 500" onChange={(e) => setReward(e.target.value)} />
+        </label>
+        <label className="field">
+          <span className="field-label">Paid within (days)</span>
+          <input className="input" inputMode="numeric" value={payDays} placeholder={String(PAY_DAYS)} disabled={!reward.trim()} onChange={(e) => setPayDays(e.target.value)} />
+        </label>
+      </div>
+      {reward.trim() && <p className="hint">Days are counted from the end of the {g.schedule === 'window' ? 'period' : g.schedule === 'monthly' && fixed && !perMonth ? 'last month' : 'month'}. Once met, History shows the reward until you mark it as received.</p>}
 
       <h2 className="section-label">Conditions {g.conditions.length > 1 && '· all must be met'}</h2>
       {g.conditions.map((c, i) => {

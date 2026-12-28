@@ -41,7 +41,19 @@ export type Goal = {
   perMonth?: boolean;      // monthly: every month met pays out on its own (e.g. 500 Kč per month), so no month is "required"
   start?: string;          // window: 'YYYY-MM-DD'
   end?: string;            // window: 'YYYY-MM-DD', included
+  reward?: number;         // CZK the bank pays: for each month met (see paysMonthly in rewards.ts), else once
+  payDays?: number;        // days after the month or period ends by which it should arrive. Missing = PAY_DAYS.
   order: number;
+};
+
+/** A reward that arrived. */
+export type Payout = {
+  id: number;
+  goalId?: number;         // missing once the goal is deleted
+  title: string;           // the goal's title at the time
+  month: string;           // the month the reward is for
+  date: string;            // 'YYYY-MM-DD' it was received
+  amount: number;          // CZK
 };
 
 /** Kinds of condition that are about activity on an account; their entries are shared between goals. */
@@ -81,7 +93,7 @@ export type Finder = {
   use: Record<string, string>; // account id (or an own rate's key) → variant id, or 'skip'; missing = the account's first variant
 };
 
-export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; savings?: Plan };
+export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; savings?: Plan; payouts?: Payout[] };
 
 export const EMPTY: Data = { version: 3, accounts: [], goals: [], entries: [] };
 
@@ -382,6 +394,8 @@ export function goalError(g: Pick<Goal, 'title' | 'conditions'> & Partial<Goal>)
     else if (c.kind !== 'check' && !(c.target! > 0)) return 'Each condition needs a target above 0.';
     if (c.kind === 'count' && !Number.isInteger(c.target)) return 'Number of payments must be a whole number.';
   }
+  if (g.reward != null && !(g.reward > 0)) return 'The reward must be an amount above 0, or left empty.';
+  if (g.payDays != null && (!Number.isInteger(g.payDays) || g.payDays < 0)) return 'The days until the reward is paid must be a whole number.';
   if (g.schedule === 'monthly' && g.months != null) {
     if (!Number.isInteger(g.months) || g.months < 1) return 'The number of months must be a whole number, 1 or more.';
     if (g.required != null && (!Number.isInteger(g.required) || g.required < 1 || g.required > g.months)) return `Months that must be met: a whole number from 1 to ${g.months}.`;
@@ -429,7 +443,7 @@ function shareEntries(goals: Goal[], entries: EntryV2[]): Entry[] {
 
 /** Brings stored data or a backup of any version up to the current one. Throws when it isn't ours. */
 export function migrate(o: unknown): Data {
-  const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown; savings?: unknown } | null;
+  const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown; savings?: unknown; payouts?: unknown } | null;
   if (!d || (d.version !== 1 && d.version !== 2 && d.version !== 3) || !Array.isArray(d.accounts) || !Array.isArray(d.goals) || !Array.isArray(d.entries)) {
     throw new Error("That file isn't a goals backup.");
   }
@@ -437,7 +451,9 @@ export function migrate(o: unknown): Data {
   const goals = (d.goals as GoalV1[]).map(({ recurring, ...g }) => ({ ...g, schedule: g.schedule ?? (recurring === false ? 'once' : 'monthly') }) as Goal);
   const entries = d.version === 3 ? (d.entries as Entry[]) : shareEntries(goals, d.entries as EntryV2[]);
   const savings = readPlan(d.savings);
-  return { version: 3, accounts: d.accounts as Account[], goals, entries, ...(savings && { savings }) };
+  const payouts = Array.isArray(d.payouts) ? (d.payouts as (Payout | null)[]).filter((p): p is Payout =>
+    !!p && Number.isInteger(p.id) && typeof p.title === 'string' && isMonth(p.month) && isDay(p.date) && Number.isFinite(p.amount)) : undefined;
+  return { version: 3, accounts: d.accounts as Account[], goals, entries, ...(savings && { savings }), ...(payouts && { payouts }) };
 }
 
 /** The calculator's saved inputs, or undefined when missing or damaged (they are easy to enter again). */

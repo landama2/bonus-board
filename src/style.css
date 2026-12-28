@@ -317,3 +317,8 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .tooltip p { margin: 0; font-size: 13px; color: var(--soft-ink); }
 .tooltip ul { list-style: none; margin: 0; padding: 0; }
 .tooltip-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* Rewards in History */
+.reward-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 0; }
+.reward-text strong { overflow-wrap: anywhere; }
+.reward-text .overdue { color: var(--soon-ink); font-weight: 600; }
