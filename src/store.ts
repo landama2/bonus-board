@@ -66,8 +66,8 @@ export async function exportBackup(): Promise<boolean> {
 }
 
 /** Share sheet where available, else a download. Resolves false when the share sheet was closed. */
-export async function shareFile(text: string, name: string): Promise<boolean> {
-  const file = new File([text], `${name}-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
+export async function shareFile(text: string, name: string, ext = 'json', type = 'application/json'): Promise<boolean> {
+  const file = new File([text], `${name}-${new Date().toISOString().slice(0, 10)}.${ext}`, { type });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return true; }
     catch (e) { if ((e as Error).name === 'AbortError') return false; }

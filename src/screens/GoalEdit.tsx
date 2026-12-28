@@ -4,8 +4,9 @@ import { ask } from '../Dialog';
 import {
   type Condition, type ConditionKind, type Goal, type Schedule,
   accountCurrencies, addDays, addMonths, conditionCurrency, currencySymbol, dayLabel, dayOf, daysBetween, goalError,
-  isDay, isMoney, isMonth, monthLabel, monthOf, needsAccount, nextId, parseAmount,
+  isDay, isFinished, isMoney, isMonth, monthLabel, monthOf, needsAccount, nextId, parseAmount,
 } from '../logic';
+import { addToCalendar } from '../addToCalendar';
 import { DATA, goalFromOffer } from '../offers';
 import { PAY_DAYS, paysMonthly } from '../rewards';
 import { go, leave } from '../route';
@@ -290,6 +291,7 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
 
       {existing && (
         <div className="panel">
+          {!isFinished(existing, new Date()) && <button className="secondary" onClick={() => addToCalendar([existing])}><Icon name="calendar" />Remind me in my calendar</button>}
           {openEnded && (
             <>
               <p>{stopped ? `Stopped after ${monthLabel(addMonths(existing.endMonth!, -1))}.` : 'Stop repeating: it stays in this month and in history, and won’t appear from next month.'}</p>

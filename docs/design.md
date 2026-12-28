@@ -238,3 +238,11 @@ Each colour has one meaning, and the words always say the same, so nothing depen
 - A payment copies its goal's title and stays when the goal is deleted. From an offer, the amount is prefilled only when its
   reward is one plain amount, as `rewardCzk` is the best case.
 - **Not included:** rewards in other currencies, partial payments of one reward, and overdue rewards in the icon badge.
+
+## Calendar reminders (2026-12-28)
+The banner and the icon badge only update when the app is opened. Push needs a server, so the phone's calendar does the reminding instead:
+`src/calendar.ts` writes an `.ics` file, handed over with the share sheet or as a download, for one goal (editor) or all current ones (Settings).
+- One event per goal, at 9:00 local time on the day its last `BEHIND_DAYS` days begin (`BYMONTHDAY=-5` for monthly goals, ending with a fixed run).
+  A date range or single month already inside its last days is reminded tomorrow; a monthly goal starts with the next month.
+- It is a normal timed event with an alarm at its start; a calendar that ignores imported alarms uses its own default notification.
+- The events are a copy: they fire even when the goal is met, and don't follow later edits or a stopped goal. Settings says so.

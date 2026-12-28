@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import Icon from '../Icon';
 import { importBackup } from '../importBackup';
-import { BEHIND_DAYS } from '../logic';
+import { addToCalendar } from '../addToCalendar';
+import { BEHIND_DAYS, isFinished } from '../logic';
 import { SubScreen } from '../Shell';
 import { exportBackup, lastExport, useData } from '../store';
 
@@ -10,6 +11,7 @@ export default function Settings() {
   const [last, setLast] = useState(lastExport);
   const doExport = async () => { if (await exportBackup()) setLast(lastExport()); };
 
+  const goals = d.goals.filter((g) => !isFinished(g, new Date()));
   return (
     <SubScreen title="Settings" back="/month">
       <section className="panel">
@@ -27,6 +29,8 @@ export default function Settings() {
       <section className="panel">
         <h2>Reminder</h2>
         <p>In the last {BEHIND_DAYS} days of each month, the Month screen shows a banner with the goals that are still behind. When the app is installed, its icon also shows that number, where the phone supports it.</p>
+        <p>To be reminded without opening the app, add the goals to your calendar: one event each, at 9:00 when its last {BEHIND_DAYS} days begin. They don’t follow later changes, so after editing or deleting a goal, update the calendar too.</p>
+        <button className="secondary" disabled={!goals.length} onClick={() => addToCalendar(goals)}><Icon name="calendar" />Add {goals.length === 1 ? '1 goal' : `${goals.length} goals`} to calendar</button>
       </section>
     </SubScreen>
   );
