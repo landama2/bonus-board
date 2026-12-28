@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
   type Audience, type Filters, type Promo, type RewardKind, AUDIENCES, CATEGORY_LABELS, DATA, DATA_DATE, REWARD_LABELS, bankBadge, changesByDate, dayLong,
-  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, filterQuery, hasGoal, headline, isCurrent, isEnded, isReferral, offerOf, parseFilters, rewardKind, sourceLabel, typesIn, unseenChange, untilText,
+  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, filterQuery, hasGoal, headline, hiddenBy, isCurrent, isEnded, isReferral, offerOf, offerPrefs, parseFilters, rewardKind, sourceLabel, togglePref, typesIn, unseenChange, untilText,
 } from '../offers';
 import { go, leave, swap } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
@@ -87,6 +87,8 @@ function FilterSheet({ sheet, f, set, count, clear, today }: {
 }) {
   const groups = (Object.keys(AUDIENCES) as Audience[]).filter((k) => DATA.promos.some((p) => isCurrent(p, today) && p.only === k));
   const close = () => sheet.current?.close();
+  const { clientOf } = offerPrefs(useData());
+  const banks = [...new Set(DATA.promos.filter((p) => p.newClients && isCurrent(p, today)).map((p) => p.bank).concat(clientOf))].sort((a, b) => a.localeCompare(b, 'cs'));
   return (
     <dialog ref={sheet} className="sheet" aria-label="Filters" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="sheet-body">
@@ -110,6 +112,13 @@ function FilterSheet({ sheet, f, set, count, clear, today }: {
           <div className="pills">
             {groups.map((k) => <button key={k} aria-pressed={f.hide.includes(k)} onClick={() => set({ hide: toggled(f.hide, k) })}>{AUDIENCES[k]}</button>)}
           </div>
+        </div>
+        <div className="field" role="group" aria-label="Banks I’m already with">
+          <span className="field-label">Banks I’m already with</span>
+          <div className="pills">
+            {banks.map((b) => <button key={b} aria-pressed={clientOf.includes(b)} onClick={() => update((d) => togglePref(d, 'clientOf', b))}>{b}</button>)}
+          </div>
+          <p className="hint">Hides their offers for new clients. Remembered, also after Clear all.</p>
         </div>
         <div>
           <label className="toggle"><input type="checkbox" checked={f.confirmed} onChange={(e) => set({ confirmed: e.target.checked })} />Confirmed by the bank</label>
@@ -137,7 +146,10 @@ export default function Offers({ params }: { params: URLSearchParams }) {
     if (listTop.current && listTop.current.getBoundingClientRect().top < 0) listTop.current.scrollIntoView();
   };
   const clear = () => set({ types: [], hide: [], reward: null, confirmed: false, goal: false, sort: 'value' });
-  const current = DATA.promos.filter((p) => isCurrent(p, today));
+  const d = useData();
+  const listed = DATA.promos.filter((p) => isCurrent(p, today));
+  const current = listed.filter((p) => !hiddenBy(p, d));
+  const hidden = filterOffers(listed.filter((p) => hiddenBy(p, d)), f);
   const soon = endingSoon(current, today);
   const shown = filterOffers(current, f);
   const ended = filterOffers(DATA.promos.filter((p) => isEnded(p, today)), f);
@@ -200,6 +212,12 @@ export default function Offers({ params }: { params: URLSearchParams }) {
       {f.view === 'referrals' && <p className="summary">Bonuses for joining through an existing customer’s invite link or code. Most run all year; ask a friend who already uses the service.</p>}
       {shown.map((p) => <OfferCard key={p.id} p={p} today={today} />)}
       {shown.length === 0 && <div className="empty"><p>No offers match these filters.</p><button className="link" onClick={clear}>Clear filters</button></div>}
+      {hidden.length > 0 && (
+        <details className="ended">
+          <summary>Hidden ({hidden.length})</summary>
+          {hidden.map((p) => <OfferCard key={p.id} p={p} today={today} />)}
+        </details>
+      )}
       {ended.length > 0 && (
         <details className="ended">
           <summary>Ended ({ended.length})</summary>
@@ -214,7 +232,8 @@ export default function Offers({ params }: { params: URLSearchParams }) {
 export function OfferDetail({ id }: { id: string }) {
   const p = DATA.promos.find((x) => x.id === id);
   const today = dayOf(new Date());
-  const goals = useData().goals.filter((g) => p && offerOf(g) === p);
+  const data = useData();
+  const goals = data.goals.filter((g) => p && offerOf(g) === p);
   // Reading the offer is what marks its changes as seen; they stay listed under History.
   const unseen = goals.some((g) => unseenChange(g));
   useEffect(() => {
@@ -223,6 +242,7 @@ export function OfferDetail({ id }: { id: string }) {
   if (!p) return <SubScreen title="Offer" back="/offers"><p className="empty">This offer is no longer listed.</p></SubScreen>;
   const history = DATA.changes.filter((c) => c.id === p.id);
   const t = p.goal;
+  const why = hiddenBy(p, data);
   return (
     <SubScreen title="Offer" back="/offers">
       <section className="panel">
@@ -290,6 +310,15 @@ export function OfferDetail({ id }: { id: string }) {
           ))}
         </ul>
       </section>
+      {!isEnded(p, today) && (
+        <section className="panel">
+          {why && <p>{why === 'hand' ? 'You hid this offer.' : `Hidden, because it is only for new clients and you are with ${p.bank}.`}</p>}
+          {why !== 'client' && <button className="secondary" onClick={() => update((d) => togglePref(d, 'hidden', p.id))}>{why ? 'Show this offer again' : 'Hide this offer'}</button>}
+          {why !== 'hand' && p.newClients && (offerPrefs(data).clientOf.includes(p.bank)
+            ? <button className="secondary" onClick={() => update((d) => togglePref(d, 'clientOf', p.bank))}>I’m not with {p.bank}</button>
+            : <button className="secondary" onClick={() => update((d) => togglePref(d, 'clientOf', p.bank))}>I’m already with {p.bank}</button>)}
+        </section>
+      )}
       <button className="secondary" onClick={() => leave('/offers')}><Icon name="back" />All offers</button>
     </SubScreen>
   );

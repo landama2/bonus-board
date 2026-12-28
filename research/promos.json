@@ -9,6 +9,7 @@
       "title": "Up to 3 000 Kč for a new Plus Konto: 3 × 500 Kč, then 10 % cashback for 3 months",
       "reward": "up to 1 500 Kč + up to 1 500 Kč cashback",
       "rewardCzk": 3000,
+      "newClients": true,
       "audience": "new clients aged 18–64 with no ČSOB account in the last 12 months",
       "conditions": [
         "Open the account online in the ČSOB Smart app.",
@@ -66,6 +67,7 @@
       "title": "Up to 2 500 Kč for new clients aged 65+",
       "reward": "1 000 Kč + 3 × 500 Kč",
       "rewardCzk": 2500,
+      "newClients": true,
       "audience": "new clients aged 65+ with no ČSOB current account in the last year",
       "conditions": [
         "1 000 Kč when a pension of at least 15 000 Kč arrives in one of the first 3 months.",
@@ -93,6 +95,7 @@
       "title": "Up to 3 000 Kč, or up to 6 000 Kč cashback, for a new personal account",
       "reward": "6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč",
       "rewardCzk": 6000,
+      "newClients": true,
       "audience": "new clients 18+ with no personal current account at RB in the 6 months before signing up; students too",
       "conditions": [
         "Pick one of three rewards when opening the account; they exclude each other.",
@@ -144,6 +147,7 @@
       "title": "Up to 4 000 Kč: 400 Kč for every month with 10 card payments, for 10 months",
       "reward": "10 × 400 Kč",
       "rewardCzk": 4000,
+      "newClients": true,
       "audience": "new clients with no UniCredit account in the last 12 months and no other acquisition bonus in the last 3 years",
       "conditions": [
         "Open a START, OPEN or TOP account between 1 Oct and 31 Dec 2026.",
@@ -196,6 +200,7 @@
       "title": "Up to 2 200 Kč for students opening OPEN Young with an Alive App promo code",
       "reward": "500 Kč + 500 Kč + cashback up to 6 × 200 Kč",
       "rewardCzk": 2200,
+      "newClients": true,
       "audience": "new clients aged 15–25 with no UniCredit account in the last 12 months",
       "conditions": [
         "Enter a promo code generated in the Alive App when opening the account.",
@@ -271,6 +276,7 @@
       "title": "5 % back on card payments for the first 6 months, up to 3 000 Kč",
       "reward": "5 % cashback, up to 500 Kč a month",
       "rewardCzk": 3000,
+      "newClients": true,
       "audience": "new clients",
       "conditions": [
         "Open a Tom Plus account and pay with its debit card.",
@@ -323,6 +329,7 @@
       "title": "Up to 5 000 Kč for opening mKonto and mKonto Business with the code BONUS",
       "reward": "3 000 Kč + 2 × 1 000 Kč",
       "rewardCzk": 5000,
+      "newClients": true,
       "audience": "clients with no mKonto or mKonto Business between 1 Jan 2025 and 4 Oct 2026; needs a trade licence (IČO) for the business account",
       "conditions": [
         "Open mKonto with the code BONUS, then mKonto Business (also with BONUS) within 3 days: 3 000 Kč.",
@@ -1137,6 +1144,7 @@
       "title": "5 % p.a. on uninvested cash for the first 90 days at XTB",
       "reward": "5 % p.a. up to 605 000 Kč for 90 days",
       "rewardCzk": 5370,
+      "newClients": true,
       "audience": "new clients opening their first XTB account between 14 Sep and 31 Dec 2026",
       "conditions": [
         "Each calendar month, buy or sell at least one stock or ETF (an investment plan counts).",
@@ -1178,6 +1186,7 @@
       "title": "A free fractional share worth 8 to 100 € for a new Trading 212 account",
       "reward": "Fractional share worth 8–100 €",
       "rewardCzk": 2500,
+      "newClients": true,
       "audience": "new clients in Czechia or Slovakia, once per person",
       "conditions": [
         "Sign up through a referral link or enter a promo code in the app.",
@@ -1220,6 +1229,7 @@
       "category": "investment",
       "title": "Up to 500 USD in shares for a first eToro deposit, by deposit size",
       "reward": "40 / 100 / 300 / 500 USD in shares for a first deposit of 500 / 1 000 / 5 000 / 10 000 USD",
+      "newClients": true,
       "audience": "new clients in Czechia or Slovakia, one per person or household",
       "conditions": [
         "Complete identity and address verification.",
@@ -1249,6 +1259,7 @@
       "title": "500 Kč into your Fondee portfolio for signing up with a referral code",
       "reward": "500 Kč",
       "rewardCzk": 500,
+      "newClients": true,
       "audience": "adults who have never had a Fondee account (not children’s accounts)",
       "conditions": [
         "Register with a referral code or invite link.",
@@ -1288,6 +1299,7 @@
       "referral": true,
       "title": "Three months of Portu investing with no management fee via a referral code",
       "reward": "90 days without management fee",
+      "newClients": true,
       "audience": "people who have never had a Portu account",
       "conditions": [
         "Register through an invite link or enter a referral code.",
@@ -1439,6 +1451,7 @@
       "referral": true,
       "title": "Trading fee credits for a new Saxo client invited by a friend",
       "reward": "Fee credits (amount shown in the invite)",
+      "newClients": true,
       "audience": "new Saxo clients who join through a referral link",
       "conditions": [
         "Join through a friend’s referral link, get approved and deposit funds.",

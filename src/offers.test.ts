@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Promo, DATA, DATA_DATE, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, goalReward, headline, isCurrent, isEnded, isReferral, parseFilters, rewardKind,
-  filterQuery, offerOf, typesIn, unseenChange, untilText,
+  type Promo, DATA, DATA_DATE, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, goalReward, headline, hiddenBy, isCurrent, isEnded, isReferral, parseFilters, rewardKind,
+  filterQuery, offerOf, togglePref, typesIn, unseenChange, untilText,
 } from './offers';
-import { type Goal, goalError } from './logic';
+import { type Goal, EMPTY, goalError, parseBackup } from './logic';
 
 const promo = (o: Partial<Promo>): Promo => ({
   id: 'x', bank: 'X', product: 'P', category: 'current-account', title: 'T', reward: '500 Kč', conditions: ['c'], status: 'active',
@@ -97,6 +97,21 @@ test('a goal knows its offer, and which changes to it are new', () => {
   assert.equal(unseenChange(seen, [c('2026-12-07'), c('2026-12-21', 'changed', 'other'), c('2026-12-28', 'ended')]), undefined);
   assert.equal(unseenChange(seen, [c('2026-12-21'), c('2026-12-14')])!.date, '2026-12-21');
   assert.equal(unseenChange(old, [c('2026-12-21')]), undefined);
+});
+
+test('hidden offers: by hand, or for new clients of a bank the user is with', () => {
+  const p = promo({ id: 'a', bank: 'B', newClients: true, goal: { schedule: 'once', conditions: [{ kind: 'check', label: 'x' }] } });
+  assert.equal(hiddenBy(p, EMPTY), null);
+  const client = togglePref(EMPTY, 'clientOf', 'B');
+  assert.equal(hiddenBy(p, client), 'client');
+  assert.equal(hiddenBy(promo({ bank: 'B' }), client), null, 'open to existing clients');
+  assert.equal(hiddenBy(promo({ newClients: true }), client), null, 'another bank');
+  assert.equal(hiddenBy(DATA.promos[0]!, { ...togglePref(EMPTY, 'clientOf', DATA.promos[0]!.bank), goals: [goalFromOffer(DATA.promos[0]!, new Date(), () => 1)!] }), null, 'already a goal');
+  const hand = togglePref(client, 'hidden', 'a');
+  assert.equal(hiddenBy(p, hand), 'hand');
+  assert.deepEqual(parseBackup(JSON.stringify(hand)), hand);
+  assert.deepEqual(parseBackup(JSON.stringify({ ...EMPTY, offers: { hidden: [1, 'a'] } })).offers, { clientOf: [], hidden: ['a'] });
+  assert.deepEqual(togglePref(togglePref(hand, 'hidden', 'a'), 'clientOf', 'B').offers, { clientOf: [], hidden: [] });
 });
 
 test('the reward amount is prefilled only when it is one plain amount', () => {
