@@ -6,28 +6,46 @@ const KEY = 'goals.data';
 const LAST = 'goals.lastExport';
 
 let cache: Data | null = null;
+/** Stored data that couldn't be read. The app then shows only the Recovery screen, so nothing overwrites it unasked. */
+export type Unreadable = { raw: string; newer: boolean };
+let unreadable: Unreadable | null = null;
 const listeners = new Set<() => void>();
 
 export function load(): Data {
   if (cache) return cache;
+  let raw: string | null = null;
+  let version: unknown;
+  unreadable = null;
   try {
-    const raw = localStorage.getItem(KEY);
-    cache = raw ? migrate({ ...EMPTY, ...JSON.parse(raw) }) : EMPTY; // older versions are upgraded on read
-  } catch { cache = EMPTY; }
+    raw = localStorage.getItem(KEY);
+    const stored = raw ? JSON.parse(raw) : null;
+    version = stored?.version;
+    cache = stored ? migrate({ ...EMPTY, ...stored }) : EMPTY; // older versions are upgraded on read
+  } catch {
+    cache = EMPTY;
+    if (raw) unreadable = { raw, newer: typeof version === 'number' && version > EMPTY.version };
+  }
   return cache!;
 }
 
+/** Replaces everything stored, unreadable data included; use `update` for changes. */
 export function save(next: Data) {
-  cache = next;
   localStorage.setItem(KEY, JSON.stringify(next));
+  cache = next;
+  unreadable = null;
   listeners.forEach((l) => l());
   updateBadge();
 }
 
 /** Apply a change to the current data. */
-export const update = (fn: (d: Data) => Data) => save(fn(load()));
+export const update = (fn: (d: Data) => Data) => {
+  const d = load();
+  if (!unreadable) save(fn(d));
+};
 
-export const useData = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, load);
+const subscribe = (l: () => void) => { listeners.add(l); return () => listeners.delete(l); };
+export const useData = () => useSyncExternalStore(subscribe, load);
+export const useUnreadable = () => useSyncExternalStore(subscribe, () => { load(); return unreadable; });
 
 // Another tab (or the installed app beside the browser) changed the data.
 addEventListener('storage', (e) => { if (e.key === KEY) { cache = null; listeners.forEach((l) => l()); updateBadge(); } });
@@ -41,12 +59,17 @@ export function updateBadge() {
 
 export const lastExport = (): number | null => Number(localStorage.getItem(LAST)) || null;
 
-/** Share sheet where available, else a download. Resolves false when the share sheet was closed. */
 export async function exportBackup(): Promise<boolean> {
-  const file = new File([JSON.stringify(load(), null, 1)], `goals-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
-  const done = () => { localStorage.setItem(LAST, String(Date.now())); return true; };
+  const ok = await shareFile(JSON.stringify(load(), null, 1), 'goals-backup');
+  if (ok) localStorage.setItem(LAST, String(Date.now()));
+  return ok;
+}
+
+/** Share sheet where available, else a download. Resolves false when the share sheet was closed. */
+export async function shareFile(text: string, name: string): Promise<boolean> {
+  const file = new File([text], `${name}-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); return done(); }
+    try { await navigator.share({ files: [file] }); return true; }
     catch (e) { if ((e as Error).name === 'AbortError') return false; }
   }
   const a = document.createElement('a');
@@ -54,5 +77,5 @@ export async function exportBackup(): Promise<boolean> {
   a.download = file.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  return done();
+  return true;
 }

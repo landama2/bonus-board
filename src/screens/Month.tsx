@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon from '../Icon';
 import { askNumber, notify, toast } from '../Dialog';
 import {
-  type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, conditionCurrency, conditionText, currencySymbol,
+  type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, behindText, conditionCurrency, conditionText, currencySymbol,
   dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, entrySubject, formatMoney, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, sharedWith, windowDaysLeft,
 } from '../logic';
 import { go } from '../route';
@@ -151,6 +151,7 @@ export default function Month({ month }: { month: string }) {
   const sorted = late.length ? [...goals].sort((a, b) => Number(lateIds.has(b.id)) - Number(lateIds.has(a.id))) : goals;
   const met = goals.filter((g) => goalMet(d, g, month)).length;
   const left = daysLeft(now);
+  const reminder = behindText(late, now);
   const nav = (n: number) => go(`/month?m=${addMonths(month, n)}`);
 
   return (
@@ -173,7 +174,7 @@ export default function Month({ month }: { month: string }) {
       {late.length > 0 && (
         <div className="banner warn" role="status">
           <Icon name="alert" />
-          <span><strong>{left === 1 ? 'Last day' : `${left} days left`}:</strong> {late.length === 1 ? '1 goal is' : `${late.length} goals are`} behind.</span>
+          <span><strong>{reminder.lead}:</strong> {reminder.text}</span>
         </div>
       )}
 

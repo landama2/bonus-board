@@ -1,26 +1,14 @@
 import { useState } from 'react';
 import Icon from '../Icon';
-import { ask, notify } from '../Dialog';
-import { BEHIND_DAYS, parseBackup } from '../logic';
+import { importBackup } from '../importBackup';
+import { BEHIND_DAYS } from '../logic';
 import { SubScreen } from '../Shell';
-import { exportBackup, lastExport, save, useData } from '../store';
+import { exportBackup, lastExport, useData } from '../store';
 
 export default function Settings() {
   const d = useData();
   const [last, setLast] = useState(lastExport);
   const doExport = async () => { if (await exportBackup()) setLast(lastExport()); };
-  const doImport = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const next = parseBackup(await file.text());
-      const msg = `Replace everything here with this backup? It has ${next.goals.length} goals, ${next.accounts.length} accounts and ${next.entries.length} logged entries.`;
-      if (!(await ask(msg, 'Replace', true))) return;
-      save(next);
-      notify('Backup restored.');
-    } catch (e) {
-      notify(e instanceof Error ? e.message : "That file couldn't be read.");
-    }
-  };
 
   return (
     <SubScreen title="Settings" back="/month">
@@ -32,7 +20,7 @@ export default function Settings() {
           <button className="secondary" onClick={doExport}><Icon name="download" />Export</button>
           <label className="secondary file-btn">
             <Icon name="upload" />Import
-            <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { doImport(e.target.files?.[0]); e.target.value = ''; }} />
+            <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { importBackup(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
         </div>
       </section>

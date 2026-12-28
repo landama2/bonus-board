@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
   type Audience, type Filters, type Promo, type RewardKind, AUDIENCES, CATEGORY_LABELS, DATA, REWARD_LABELS, bankBadge, changesByDate, dayLong,
-  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, filterQuery, hasGoal, headline, isCurrent, isReferral, parseFilters, rewardKind, sourceLabel, typesIn, untilText,
+  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, filterQuery, hasGoal, headline, isCurrent, isEnded, isReferral, parseFilters, rewardKind, sourceLabel, typesIn, untilText,
 } from '../offers';
 import { go, leave, swap } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
@@ -79,10 +79,10 @@ function Changes() {
 }
 
 /** Everything beyond the type pills. A native modal: it keeps the focus inside, and Esc or Android's Back closes it. */
-function FilterSheet({ sheet, f, set, count, clear }: {
-  sheet: RefObject<HTMLDialogElement | null>; f: Filters; set: (patch: Partial<Filters>) => void; count: number; clear: () => void;
+function FilterSheet({ sheet, f, set, count, clear, today }: {
+  sheet: RefObject<HTMLDialogElement | null>; f: Filters; set: (patch: Partial<Filters>) => void; count: number; clear: () => void; today: string;
 }) {
-  const groups = (Object.keys(AUDIENCES) as Audience[]).filter((k) => DATA.promos.some((p) => isCurrent(p) && p.only === k));
+  const groups = (Object.keys(AUDIENCES) as Audience[]).filter((k) => DATA.promos.some((p) => isCurrent(p, today) && p.only === k));
   const close = () => sheet.current?.close();
   return (
     <dialog ref={sheet} className="sheet" aria-label="Filters" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
@@ -134,10 +134,10 @@ export default function Offers({ params }: { params: URLSearchParams }) {
     if (listTop.current && listTop.current.getBoundingClientRect().top < 0) listTop.current.scrollIntoView();
   };
   const clear = () => set({ types: [], hide: [], reward: null, confirmed: false, goal: false, sort: 'value' });
-  const current = DATA.promos.filter(isCurrent);
+  const current = DATA.promos.filter((p) => isCurrent(p, today));
   const soon = endingSoon(current, today);
   const shown = filterOffers(current, f);
-  const ended = filterOffers(DATA.promos.filter((p) => !isCurrent(p)), f);
+  const ended = filterOffers(DATA.promos.filter((p) => isEnded(p, today)), f);
   const countIn = (view: Filters['view']) => filterOffers(current, { ...f, view }).length;
   const types = typesIn(current, f.view);
   const noType = !types.some((k) => f.types.includes(k));
@@ -192,7 +192,7 @@ export default function Offers({ params }: { params: URLSearchParams }) {
           </button>
         </div>
       </div>
-      <FilterSheet sheet={sheet} f={f} set={set} count={shown.length} clear={clear} />
+      <FilterSheet sheet={sheet} f={f} set={set} count={shown.length} clear={clear} today={today} />
 
       {f.view === 'referrals' && <p className="summary">Bonuses for joining through an existing customer’s invite link or code. Most run all year; ask a friend who already uses the service.</p>}
       {shown.map((p) => <OfferCard key={p.id} p={p} today={today} />)}
@@ -225,7 +225,7 @@ export function OfferDetail({ id }: { id: string }) {
         <div className="facts">
           <div className="fact"><span>Reward</span><strong>{headline(p)}</strong><small>{p.reward}</small></div>
           <div className={'fact' + (deadlineLevel(p, today) ? ' soon' : '')}>
-            <span>{p.status === 'ended' ? 'Ended' : 'Sign up by'}</span>
+            <span>{isEnded(p, today) ? 'Ended' : 'Sign up by'}</span>
             <strong>{p.validUntil ? dayShort(p.validUntil) : p.status === 'unclear' ? 'Unclear' : 'No end'}</strong>
             {p.validFrom && <small>from {dayShort(p.validFrom)}</small>}
           </div>
@@ -240,7 +240,7 @@ export function OfferDetail({ id }: { id: string }) {
         <ol className="steps">{p.conditions.map((c, i) => <li key={i}>{c}</li>)}</ol>
       </section>
 
-      {t && hasGoal(p) && p.status !== 'ended' && (
+      {t && hasGoal(p) && !isEnded(p, today) && (
         <section className="panel as-goal">
           <h2>As a goal</h2>
           <p>{t.schedule === 'window' ? `Within ${t.days ?? 30} days of signing up:`

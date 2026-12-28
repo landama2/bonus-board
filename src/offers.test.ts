@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Promo, DATA, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, headline, isCurrent, isReferral, parseFilters, rewardKind,
+  type Promo, DATA, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, headline, isCurrent, isEnded, isReferral, parseFilters, rewardKind,
   filterQuery, typesIn, untilText,
 } from './offers';
 import { goalError } from './logic';
@@ -32,6 +32,15 @@ test('until text and ending soon', () => {
   assert.equal(untilText(promo({ status: 'unclear' }), today), 'Unclear');
   const ps = [promo({ id: 'a', validUntil: '2026-12-31' }), promo({ id: 'b', validUntil: '2026-12-10' }), promo({ id: 'c', validUntil: '2027-03-01' }), promo({ id: 'd', validUntil: '2026-12-01' })];
   assert.deepEqual(endingSoon(ps, today).map((p) => p.id), ['b', 'a']);
+});
+
+test('an offer is over once its last sign-up day has passed, even before the next weekly update', () => {
+  const p = promo({ validUntil: '2026-12-31' });
+  assert.ok(isCurrent(p, '2026-12-31') && isEnded(p, '2027-01-01'));
+  assert.equal(untilText(p, '2027-01-01'), 'Ended 31 Dec');
+  assert.ok(isEnded(promo({ status: 'ended' }), '2026-12-07'));
+  assert.ok(isCurrent(promo({}), '2030-01-01'), 'no end date');
+  assert.ok(isCurrent(promo({ status: 'unclear', validUntil: '2026-11-30' }), '2026-12-07'), 'may have been extended');
 });
 
 test('deadline level: urgent up to 7 days, soon up to 30, both ends included', () => {
@@ -111,7 +120,7 @@ test('reward kinds in the dataset', () => {
 });
 
 test('the type pills cover every current offer', () => {
-  const current = DATA.promos.filter(isCurrent);
+  const current = DATA.promos.filter((p) => isCurrent(p, DATA.updated));
   for (const view of ['promos', 'referrals'] as const) {
     const all = filterOffers(current, { ...filters(''), view });
     assert.ok(all.length > 0);

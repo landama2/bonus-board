@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Data, type Entry, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
+  type Data, type Entry, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, behindText, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
   goalError, goalMet, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, sharedWith,
 } from './logic';
 
@@ -105,6 +105,17 @@ test('behind only in the last 5 days of the current month', () => {
   assert.deepEqual(behind(data, '2026-11', new Date(2026, 10, 25)), []);
   assert.deepEqual(behind(data, '2026-11', new Date(2026, 10, 26)).map((g) => g.id), [2, 3]);
   assert.deepEqual(behind(data, '2026-10', new Date(2026, 10, 28)), []);
+});
+
+test('the reminder counts to the goals’ own deadlines', () => {
+  const month = goal({});
+  const win = (end: string) => goal({ id: 2, schedule: 'window', start: '2026-11-01', end });
+  const text = (late: Goal[], day: number) => { const t = behindText(late, new Date(2026, 10, day)); return `${t.lead}: ${t.text}`; };
+  assert.equal(text([win('2026-11-12')], 10), '3 days left: 1 goal is behind.');
+  assert.equal(text([month], 30), 'Last day: 1 goal is behind.');
+  assert.equal(text([month, win('2026-11-30')], 28), '3 days left: 2 goals are behind.');
+  assert.equal(text([month, win('2026-11-28')], 27), '2 goals are behind: the first ends in 2 days.');
+  assert.equal(text([month, win('2026-11-27')], 27), '2 goals are behind: the first ends today.');
 });
 
 test('history marks', () => {

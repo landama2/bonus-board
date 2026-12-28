@@ -4,13 +4,17 @@ import Goals from './screens/Goals';
 import History from './screens/History';
 import Month from './screens/Month';
 import Offers, { OfferDetail } from './screens/Offers';
+import Recovery from './screens/Recovery';
 import Savings from './screens/Savings';
 import Settings from './screens/Settings';
 import { isMonth, monthOf } from './logic';
 import { useRoute } from './route';
+import { useUnreadable } from './store';
 
 export default function App() {
   const { path, params } = useRoute();
+  const unreadable = useUnreadable();
+  if (unreadable) return <Recovery data={unreadable} />;
   const m = params.get('m');
   const month = isMonth(m) ? m : monthOf(new Date());
   const goal = path.match(/^\/goal\/(new|\d+)$/)?.[1];
