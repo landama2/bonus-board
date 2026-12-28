@@ -1,10 +1,11 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "accounts": [
     {
       "id": "csob-sporeni-s-bonusem",
       "bank": "ČSOB",
       "product": "Spoření s bonusem",
+      "offerId": "csob-sporeni-s-bonusem-4",
       "variants": [
         {
           "id": "active",
@@ -158,7 +159,7 @@
         {
           "url": "https://www.csob.cz/documents/10710/958806/oznameni-csob-sporeni-s-bonusem-261201.pdf",
           "kind": "terms",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.finance.cz/aktuality/csob-od-prosince-zvysuje-uroky-na-sporicich-uctech-nabidne-4-i-na-vyssi-vklady/",
@@ -168,12 +169,12 @@
         {
           "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         }
       ],
       "notes": "ČSOB’s notice covers 1 December 2026 to 31 January 2027. The 3 months at the top rate are for new accounts opened by 31 January 2027. The rate above 1 000 000 Kč (0,15 %) comes from a comparison site."
@@ -259,7 +260,7 @@
         {
           "url": "https://www.mbank.cz/informace-k-produktum/urokovy-listek/osobni-finance/urokovy_listek_aktualni.pdf",
           "kind": "terms",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
@@ -269,7 +270,7 @@
         {
           "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         }
       ],
       "notes": "Without the conditions the account earns 0 %. The bonus runs at least until 31 January 2027. The first 3 calendar months need no conditions and the month of opening counts as the first, so an account opened late in a month gets less than 3 full months."
@@ -415,12 +416,12 @@
         {
           "url": "https://www.kb.cz/cs/ceny-a-sazby",
           "kind": "terms",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.kb.cz/cs/obcane/sporeni/sporici-ucet",
           "kind": "bank",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
@@ -576,12 +577,12 @@
         {
           "url": "https://www.rb.cz/attachments/urokove-sazby/ul-depozita-fo.pdf",
           "kind": "terms",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.rb.cz/podpora/podminky-akci/bonusovy-urok",
           "kind": "bank",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
@@ -591,12 +592,12 @@
         {
           "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         }
       ],
       "notes": "Rates valid from 1 December 2026. Account fees are not included."
@@ -799,12 +800,12 @@
         {
           "url": "https://www.csas.cz/banka/content/inet/internet/cs/RR_SK.MRK..xml,pdf_IE",
           "kind": "terms",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.finance.cz/aktuality/ceska-sporitelna-od-1-rijna-2026-nabizi-sporici-ucet-s-urokovou-sazbou-az-5-20-co-pro-ni-musite-udelat/",
@@ -880,7 +881,7 @@
         {
           "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.mesec.cz/aktuality/moneta-bank-nabizi-na-sporeni-4-5-meni-se-i-podminky-pro-ucty-gold/",
@@ -890,10 +891,15 @@
         {
           "url": "https://finex.cz/banka/moneta-money-bank/sporici-ucet-moneta/",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
+        },
+        {
+          "url": "https://www.finparada.cz/9463-Moneta-predstavuje-novy-sporici-ucet.aspx",
+          "kind": "aggregator",
+          "checked": "2026-12-28"
         }
       ],
-      "notes": "A new account opened since late November; older MONETA savings accounts don’t switch to it. Sources differ on the rate above 1 000 000 Kč (0,01 % or 0,50 %) and without the conditions (0,01 % or 2,60 %); the lower one is used."
+      "notes": "A new account opened since late November; older MONETA savings accounts don’t switch to it. The top rate needs no conditions until the end of the month after opening."
     },
     {
       "id": "creditas-top",
@@ -977,15 +983,20 @@
         {
           "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://finex.cz/banka/creditas/sporici-ucet-creditas/",
           "kind": "aggregator",
           "checked": "2026-12-27"
+        },
+        {
+          "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
+          "kind": "aggregator",
+          "checked": "2026-12-28"
         }
       ],
-      "notes": "The bonus is a promotion that may end. Top.cz reports 4,25 % instead of 4,60 %."
+      "notes": "The bonus is a promotion that may end. Top.cz reports 4,25 % instead of 4,60 %; Měšec.cz’s December table has 4,60 %."
     },
     {
       "id": "partners-rezerva",
@@ -1051,12 +1062,12 @@
         {
           "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         }
       ],
       "notes": "The first 3 months need no conditions. The minimum-balance guard must be set to at least 20 000 Kč."
@@ -1103,7 +1114,7 @@
         {
           "url": "https://www.fio.cz/docs/cz/urokove_sazby_FO.pdf",
           "kind": "terms",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/",
@@ -1155,15 +1166,75 @@
         {
           "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         },
         {
           "url": "https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/",
           "kind": "aggregator",
-          "checked": "2026-12-27"
+          "checked": "2026-12-28"
         }
       ],
       "notes": "A Slovak bank’s branch: without the certificate it withholds Slovak tax (19 or 20 %, sources differ). The calculator uses the Czech 15 %."
+    },
+    {
+      "id": "airbank-sporici-ucet",
+      "bank": "Air Bank",
+      "product": "Spořicí účet",
+      "offerId": "airbank-sporici-ucet-4",
+      "variants": [
+        {
+          "id": "regular",
+          "label": "Saving regularly",
+          "conditions": [
+            "Pravidelné or Drobné spoření switched on, or at least 1 000 Kč sent to the account a month"
+          ],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "upTo": 300000,
+                  "rate": 4
+                },
+                {
+                  "rate": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "none",
+          "label": "No conditions",
+          "conditions": [],
+          "phases": [
+            {
+              "tiers": [
+                {
+                  "rate": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "links": {
+        "product": "https://www.airbank.cz/",
+        "rates": "https://www.airbank.cz/file-download/prehled-urokovych-sazeb"
+      },
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "url": "https://www.airbank.cz/file-download/prehled-urokovych-sazeb",
+          "kind": "terms",
+          "checked": "2026-12-28"
+        },
+        {
+          "url": "https://www.top.cz/nejlepsi-sporici-ucty-srovnani",
+          "kind": "aggregator",
+          "checked": "2026-12-28"
+        }
+      ],
+      "notes": "Rates valid from 14 December 2026. For accounts opened from 16 September 2026, or older ones switched to the new scheme; without switching, older accounts earn 2 % and only for card payments."
     }
   ]
 }

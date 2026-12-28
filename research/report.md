@@ -1,74 +1,46 @@
 # Czech bank promotions
 
-Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't edit by hand.
+Updated 2026-12-28. Generated from `promos.json` by `npm run research`: don't edit by hand.
 
-40 active, 0 upcoming, 6 unclear, 4 ended.
+50 active, 0 upcoming, 5 unclear, 6 ended.
 
-## Changes on 2026-12-07
+## Changes on 2026-12-28
 
-- **new** · ČSOB Stavební spořitelna: Stavební spoření (Fokus, Spořicí variant): Added in the survey of the remaining Czech banks.
-- **new** · ČSOB Stavební spořitelna: Odměna za aktivitu na stavebko: Added in the survey of the remaining Czech banks.
-- **new** · Modrá pyramida: Stavební spoření, Moudré spoření (code 501): Added in the survey of the remaining Czech banks.
-- **new** · Modrá pyramida: Stavební spoření, Spoření 2+ (code 601): Added in the survey of the remaining Czech banks.
-- **new** · Fio banka: Fio konto: Added in the survey of the remaining Czech banks.
-- **new** · Partners Banka: Spořicí účet Rezerva: Added in the survey of the remaining Czech banks.
-- **new** · Partners Banka: Doporuč a získej: Added in the survey of the remaining Czech banks.
-- **new** · CREDITAS: Běžný účet One v EUR: Added in the survey of the remaining Czech banks.
-- **changed** · CREDITAS: Spořicí účet TOP: Terms read: 10 card payments and 20 000 Kč income a month, up to 500 000 Kč.
-- **new** · XTB: Free share for new clients: Added in the broker and fintech survey.
-- **new** · XTB: Welcome interest on uninvested cash: Added in the broker and fintech survey.
-- **new** · Trading 212: Free fractional share: Added in the broker and fintech survey.
-- **new** · eToro: Shares for a first deposit: Added in the broker and fintech survey.
-- **new** · Fondee: Referral bonus: Added in the broker and fintech survey.
-- **new** · Portu: Referral: 3 months without fees: Added in the broker and fintech survey.
-- **new** · Patria: Free recurring ETF purchases for ČSOB clients: Added in the broker and fintech survey.
-- **new** · Patria: Free recurring ETFs for under-30s: Added in the broker and fintech survey.
-- **new** · Patria: DIP (long-term investment product): Added in the broker and fintech survey.
-- **new** · Anycoin: Referral bonus: Added in the broker and fintech survey.
-- **new** · Saxo Bank: Invite a friend: Added in the broker and fintech survey.
-- **new** · Wise: Invite a friend: Added in the broker and fintech survey.
-- **changed** · Raiffeisenbank: Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ): Terms read: 10 card payments a month, plus two cashback options worth up to 6 000 Kč.
-- **new** · ČSOB: Plus Konto: Added in the first full survey.
-- **new** · ČSOB: Plus Konto or Poštovní účet (65+): Added in the first full survey.
-- **new** · UniCredit Bank: Účet START, OPEN or TOP: Added in the first full survey.
-- **new** · UniCredit Bank: Studentský účet OPEN Young: Added in the first full survey.
-- **new** · UniCredit Bank: Children’s account: Added in the first full survey.
-- **new** · MONETA Money Bank: Tom Plus: Added in the first full survey.
-- **new** · mBank: mKonto + mKonto Business (code BONUS): Added in the first full survey.
-- **new** · Air Bank: Účet + O2 (Unity): Added in the first full survey.
-- **new** · Air Bank: Účet pro dítě: Added in the first full survey.
-- **new** · Raiffeisenbank: Business account: Added in the first full survey.
-- **new** · Komerční banka: Spořicí účet: Added in the first full survey.
-- **new** · mBank: mSpořicí účet Plus: Added in the first full survey.
-- **new** · Raiffeisenbank: Bonusový spořicí účet: Added in the first full survey.
-- **new** · Česká spořitelna: Spořicí účet (Level Up): Added in the first full survey.
-- **new** · MONETA Money Bank: Spořicí účet: Added in the first full survey.
-- **new** · VÚB banka: Spoření bez limitů: Added in the first full survey.
-- **new** · CREDITAS: Spořicí účet TOP: Added in the first full survey.
-- **new** · Komerční banka: Children’s savings account: Added in the first full survey.
-- **new** · Česká spořitelna: Doporučte George: Added in the first full survey.
-- **new** · mBank: Doporučte mBank: Added in the first full survey.
-- **new** · Raiffeisenbank: Odměna za doporučení: Added in the first full survey.
-- **new** · Air Bank: Pozvání přátel: Added in the first full survey.
-- **new** · Trinity Bank: Doporučení: Added in the first full survey.
-- **new** · Revolut: Welcome bonus: Added in the first full survey.
-- **new** · Raiffeisen stavební spořitelna: Stavební spoření: Added in the first full survey.
-- **new** · Buřinka (Česká spořitelna): Stavební spoření: Added in the first full survey.
-- **ended** · Komerční banka: KB+ account: Ended on 2026-11-30.
-- **ended** · Česká spořitelna: Children’s account (8–17): Ended on 2026-11-13.
-- **ended** · Raiffeisenbank: Kreditní karta STYLE: Ended on 2026-08-31.
+- **new** · ČSOB: Poštovní účet: For a Poštovní účet opened at a post office by 31 January 2027.
+- **new** · ČSOB: Plus Konto (DoKapsy users): 500 Kč more than the public offer, but only for invited DoKapsy users.
+- **new** · ČSOB: Spoření s bonusem: Top rate for 3 months without conditions; open by 31 January 2027.
+- **new** · Air Bank: Spořicí účet: Raised from 3,50 % on 14 December.
+- **new** · UniCredit Bank: Účet na spoření: 4,20 % without investing, 4,60 % with it; guaranteed at least until 28 February 2027.
+- **new** · Trinity Bank: Narozeninový Skvělý účet: No activity conditions; rate guaranteed until 31 March 2027.
+- **new** · MONETA Stavební spořitelna: Stavební spoření ProSpoření: Back since 1 December after a break in October.
+- **new** · Buřinka (Česká spořitelna): Stavební spoření: Combines with the 2 500 Kč for a large deposit.
+- **new** · Patria: Referral: Fee credits for both sides.
+- **new** · Partners Banka: Účet Pro dva or Pro rodinu: Found on finparada.cz.
+- **new** · MONETA Money Bank: Konto PRO podnikání: For sole traders; open by 5 January 2027.
+- **changed** · Raiffeisenbank: Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ): Extended: you can now sign up until 31 January 2027.
+- **changed** · MONETA Money Bank: Tom Plus: Now 10 % back instead of 5 %, with the same 500 Kč monthly cap. Open the account by 5 January 2027.
+- **changed** · Česká spořitelna: Spořicí účet (Level Up): Level 2 now earns up to 3,50 % instead of 2,50 % (since 3 December).
+- **changed** · Raiffeisenbank: Odměna za doporučení: Clarified from the bank’s rules: the 2 000 Kč reward is for a friend’s business account.
+- **changed** · Raiffeisen stavební spořitelna: Stavební spoření: Now with the exact conditions: 1 000 Kč a year, first for 20 000 Kč on the account by 30 March 2027.
+- **changed** · Buřinka (Česká spořitelna): Stavební spoření: No longer tied to 31 December: it runs until withdrawn. You need to save for at least 2 years.
+- **changed** · Česká spořitelna: Doporučte George: Confirmed as running, but only until 31 December.
+- **changed** · Komerční banka: Children’s savings account: Unclear: top.cz says it ended on 30 November, KB’s site still advertises it.
+- **ended** · ČSOB: Plus Konto or Poštovní účet (65+): Sign-up closed on 30 November. The Poštovní účet offer pays the same amount from age 18.
+- **ended** · mBank: Doporučte mBank: mBank ended it early, on 8 November.
 
 ## Ending within 30 days
 
 | Bank | Product | Reward | Max value | Sign up by | Checked |
 |---|---|---|---|---|---|
 | ČSOB Stavební spořitelna | Stavební spoření (Fokus, Spořicí variant) | 6 × up to 1 000 Kč + 2 000 Kč | 8 000 Kč | 2026-12-31 | ✓ |
-| Raiffeisenbank | Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ) | 6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč | 6 000 Kč | 2026-12-31 | aggregator |
+| Česká spořitelna | Doporučte George | 3 × 400 Kč each, up to 5 friends | 6 000 Kč | 2026-12-31 | aggregator |
 | XTB | Welcome interest on uninvested cash | 5 % p.a. up to 605 000 Kč for 90 days | 5 370 Kč | 2026-12-31 | aggregator |
 | mBank | mKonto + mKonto Business (code BONUS) | 3 000 Kč + 2 × 1 000 Kč | 5 000 Kč | 2026-12-31 | aggregator |
 | UniCredit Bank | Účet START, OPEN or TOP | 10 × 400 Kč | 4 000 Kč | 2026-12-31 | aggregator |
+| ČSOB | Plus Konto (DoKapsy users) | 500 Kč + up to 1 500 Kč + up to 1 500 Kč cashback | 3 500 Kč | 2026-12-31 | ✓ |
 | ČSOB | Plus Konto | up to 1 500 Kč + up to 1 500 Kč cashback | 3 000 Kč | 2026-12-31 | ✓ |
-| Buřinka (Česká spořitelna) | Stavební spoření | 2 500 Kč | 2 500 Kč | 2026-12-31 | ✓ |
+| MONETA Money Bank | Tom Plus | 10 % cashback, up to 500 Kč a month | 3 000 Kč | 2027-01-05 | aggregator |
+| MONETA Money Bank | Konto PRO podnikání | 10 % cashback, up to 500 Kč a month | 3 000 Kč | 2027-01-05 | aggregator |
 | ČSOB Stavební spořitelna | Odměna za aktivitu na stavebko | up to 360 Kč a year for 6 years | 2 160 Kč | 2026-12-31 | ✓ |
 | UniCredit Bank | Children’s account | 500 Kč | 500 Kč | 2026-12-31 | aggregator |
 | Patria | Free recurring ETF purchases for ČSOB clients | 100 % off the purchase fee on recurring ETF investments | – | 2026-12-31 | ✓ |
@@ -79,30 +51,36 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | Bank | Product | Reward | Max value | Sign up by | Checked |
 |---|---|---|---|---|---|
 | ČSOB Stavební spořitelna | Stavební spoření (Fokus, Spořicí variant) | 6 × up to 1 000 Kč + 2 000 Kč | 8 000 Kč | 2026-12-31 | ✓ |
-| Raiffeisen stavební spořitelna | Stavební spoření | up to 6 000 Kč | 6 000 Kč | open | aggregator |
-| Raiffeisenbank | Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ) | 6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč | 6 000 Kč | 2026-12-31 | aggregator |
+| Buřinka (Česká spořitelna) | Stavební spoření | 6 × up to 1 000 Kč | 6 000 Kč | open | aggregator |
+| Česká spořitelna | Doporučte George | 3 × 400 Kč each, up to 5 friends | 6 000 Kč | 2026-12-31 | aggregator |
+| Raiffeisen stavební spořitelna | Stavební spoření | 6 × 1 000 Kč | 6 000 Kč | open | aggregator |
+| Raiffeisenbank | Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ) | 6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč | 6 000 Kč | 2027-01-31 | ✓ |
 | XTB | Welcome interest on uninvested cash | 5 % p.a. up to 605 000 Kč for 90 days | 5 370 Kč | 2026-12-31 | aggregator |
 | mBank | mKonto + mKonto Business (code BONUS) | 3 000 Kč + 2 × 1 000 Kč | 5 000 Kč | 2026-12-31 | aggregator |
 | UniCredit Bank | Účet START, OPEN or TOP | 10 × 400 Kč | 4 000 Kč | 2026-12-31 | aggregator |
 | Air Bank | Účet + O2 (Unity) | 300 Kč a month | 3 600 Kč | open | aggregator |
+| ČSOB | Plus Konto (DoKapsy users) | 500 Kč + up to 1 500 Kč + up to 1 500 Kč cashback | 3 500 Kč | 2026-12-31 | ✓ |
 | ČSOB | Plus Konto | up to 1 500 Kč + up to 1 500 Kč cashback | 3 000 Kč | 2026-12-31 | ✓ |
-| MONETA Money Bank | Tom Plus | 5 % cashback, up to 500 Kč a month | 3 000 Kč | open | aggregator |
-| Buřinka (Česká spořitelna) | Stavební spoření | 2 500 Kč | 2 500 Kč | 2026-12-31 | ✓ |
-| ČSOB | Plus Konto or Poštovní účet (65+) | 1 000 Kč + 3 × 500 Kč | 2 500 Kč | open | aggregator |
+| MONETA Money Bank | Tom Plus | 10 % cashback, up to 500 Kč a month | 3 000 Kč | 2027-01-05 | aggregator |
+| MONETA Money Bank | Konto PRO podnikání | 10 % cashback, up to 500 Kč a month | 3 000 Kč | 2027-01-05 | aggregator |
+| MONETA Stavební spořitelna | Stavební spoření ProSpoření | 3 000 Kč | 3 000 Kč | open | aggregator |
+| Buřinka (Česká spořitelna) | Stavební spoření | 2 500 Kč | 2 500 Kč | open | aggregator |
+| ČSOB | Poštovní účet | 1 000 Kč + 3 × 500 Kč | 2 500 Kč | 2027-01-31 | ✓ |
 | Trading 212 | Free fractional share | Fractional share worth 8–100 € | 2 500 Kč | open | aggregator |
 | UniCredit Bank | Studentský účet OPEN Young | 500 Kč + 500 Kč + cashback up to 6 × 200 Kč | 2 200 Kč | 2027-08-31 | ✓ |
 | ČSOB Stavební spořitelna | Odměna za aktivitu na stavebko | up to 360 Kč a year for 6 years | 2 160 Kč | 2026-12-31 | ✓ |
 | Trinity Bank | Doporučení | up to 1 500 Kč each | 1 500 Kč | open | aggregator |
 | Raiffeisenbank | Business account | 1 000 Kč | 1 000 Kč | open | aggregator |
-| Raiffeisenbank | Odměna za doporučení | 1 000 Kč (2 000 Kč for some products) | 1 000 Kč | open | aggregator |
+| Raiffeisenbank | Odměna za doporučení | 1 000 Kč (2 000 Kč for a business account) | 1 000 Kč | open | ✓ |
 | Air Bank | Pozvání přátel | 500 Kč | 500 Kč | open | aggregator |
 | Fondee | Referral bonus | 500 Kč | 500 Kč | open | aggregator |
-| Komerční banka | Children’s savings account | 500 Kč | 500 Kč | open | aggregator |
 | UniCredit Bank | Children’s account | 500 Kč | 500 Kč | 2026-12-31 | aggregator |
 | Air Bank | Účet pro dítě | 300 Kč | 300 Kč | open | aggregator |
 | Anycoin | Referral bonus | 300 Kč for the new user, 500 Kč for the friend who invited them | 300 Kč | open | aggregator |
+| Air Bank | Spořicí účet | 4 % p.a. up to 300 000 Kč | – | open | ✓ |
 | CREDITAS | Spořicí účet TOP | 4,60 % p.a. up to 500 000 Kč | – | open | aggregator |
-| Česká spořitelna | Spořicí účet (Level Up) | up to 5,20 % p.a. | – | open | aggregator |
+| Česká spořitelna | Spořicí účet (Level Up) | up to 5,20 % p.a. | – | open | ✓ |
+| ČSOB | Spoření s bonusem | 4 % p.a. up to 400 000 Kč for 3 months | – | 2027-01-31 | ✓ |
 | Fio banka | Fio konto | 4,02 % p.a. up to 200 000 Kč | – | open | ✓ |
 | Komerční banka | Spořicí účet | 4,2 % p.a. for 3 months up to 1 000 000 Kč | – | open | ✓ |
 | mBank | mSpořicí účet Plus | 4,41 % p.a. up to 250 000 Kč | – | open | ✓ |
@@ -111,41 +89,33 @@ Updated 2026-12-07. Generated from `promos.json` by `npm run research`: don't ed
 | MONETA Money Bank | Spořicí účet | 4,5 % p.a. | – | open | aggregator |
 | Partners Banka | Spořicí účet Rezerva | 4,43 % p.a. up to 250 000 Kč | – | open | aggregator |
 | Partners Banka | Doporuč a získej | +1 p.b. on savings up to 500 000 Kč (friend 3 months, you 1 month per friend) | – | open | ✓ |
+| Partners Banka | Účet Pro dva or Pro rodinu | Free package + Rohlík Premium for a year | – | open | aggregator |
 | Patria | Free recurring ETF purchases for ČSOB clients | 100 % off the purchase fee on recurring ETF investments | – | 2026-12-31 | ✓ |
 | Patria | Free recurring ETFs for under-30s | 100 % off recurring ETF purchase fees, 50 % off currency conversion | – | 2026-12-31 | ✓ |
 | Patria | DIP (long-term investment product) | 50 % off securities purchase fees in a DIP | – | open | ✓ |
+| Patria | Referral | 2 000 Kč fee credit for you, 1 000 Kč for the friend | – | open | ✓ |
 | Portu | Referral: 3 months without fees | 90 days without management fee | – | open | aggregator |
 | Raiffeisenbank | Bonusový spořicí účet | 4,2 % p.a. up to 250 000 Kč (4,5 % with investing) | – | open | ✓ |
 | Saxo Bank | Invite a friend | Fee credits (amount shown in the invite) | – | open | ✓ |
+| Trinity Bank | Narozeninový Skvělý účet | 4,28 % p.a. up to 500 000 Kč | – | open | aggregator |
+| UniCredit Bank | Účet na spoření | 4,20 % p.a. up to 500 000 Kč (4,60 % with investing) | – | open | aggregator |
 | VÚB banka | Spoření bez limitů | 4,10 % p.a. | – | open | aggregator |
 
 ## Current accounts
 
-### mBank: Doporučte mBank (referral) (unclear)
-
-**1 000 Kč per referred friend who pays 10× by card, plus 1 000 Kč for every third.** Reward: up to 26 000 Kč.
-
-- Send a promo code from the app to up to 20 friends with no mBank account between 1 Jan 2024 and 1 Jan 2026.
-- The friend makes 10 card payments (phone, watch, ring or bracelet) within 60 days: 100 Kč per payment, 1 000 Kč per friend.
-- Extra 1 000 Kč for every third referred friend who makes at least one payment.
-
-Sign up from 2026-01-30 until 2026-11-30.
-
-Note: The rules were extended several times; the latest end date in them is 30 Nov 2026. top.cz still lists the offer in December, so it may have been extended again.
-
-Sources: [terms](https://www.mbank.cz/informace-k-produktum/dokumenty-ke-stazeni/dokumenty/akce/doporucte-mbank_pravidla-unor2026.pdf) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07)
-
-### Česká spořitelna: Doporučte George (referral) (unclear)
+### Česká spořitelna: Doporučte George (referral)
 
 **Up to 6 000 Kč for referring friends: 400 Kč a month to both of you.** Reward: 3 × 400 Kč each, up to 5 friends.
 
-- The friend enters your code when opening a Standard, Plus or Premier account in George.
+- The friend, 18+ and without a personal account at the bank for a year, enters your code when opening a Standard, Plus or Premier account in George.
 - For each of the next 3 months with at least 4 card payments, you and the friend each get 400 Kč.
 - Up to 5 referred friends (6 000 Kč).
 
-Note: top.cz lists it in December 2026, but another overview says it ended on 28 Feb 2026. The rules PDF found is dated 1 Oct 2025.
+Sign up until 2026-12-31.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [terms](https://www.csas.cz/static_grg/cs/MGM/Prilohy/pravidla_marketingove_akce_doporucte_george.pdf) (2026-12-07) · not yet confirmed on the bank’s own site
+Note: Finparáda says it runs until 31 December 2026 and top.cz lists it in December. The rules PDF is no longer at its old address.
+
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Raiffeisenbank: Personal or student account (CHYTRÝ, AKTIVNÍ, EXKLUZIVNÍ)
 
@@ -158,11 +128,11 @@ Who: new clients 18+ with no personal current account at RB in the 6 months befo
 - Groceries: 10 % back at supermarkets and online grocers, up to 500 Kč a month for 12 months, in months with at least 10 card payments.
 - Entertainment: 50 % back on streaming, music and AI subscriptions, up to 500 Kč a month for 12 months, in months with at least 10 card payments.
 
-Sign up until 2026-12-31.
+Sign up from 2026-09-01 until 2027-01-31.
 
-Note: rb.cz pages could not be read (JavaScript-only or moved). The two cashback options are worth up to 6 000 Kč but only if you spend enough in those categories.
+Note: Raiffeisenbank’s rules extend sign-up to 31 January 2027; some comparison sites still say 31 December. The month you open the account doesn’t count. The two cashback options are worth up to 6 000 Kč but only if you spend enough in those categories.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [aggregator](https://www.skrblik.cz/blog/nejlepsi-bonusy-u-beznych-uctu-ziskejte-odmenu-az-26-000-korun/) (2026-12-07), [aggregator](https://www.top.cz/odmena-za-zalozeni-uctu-v-raiffeisenbank) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [bank](https://www.rb.cz/podpora/podminky-akci/6x500-na-bezny-ucet) (2026-12-28), [terms](https://www.rb.cz/attachments/podminky/2025/pravidla-reklamni-akce-6x500-122025_2026.pdf) (2026-12-28), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.skrblik.cz/blog/nejlepsi-bonusy-u-beznych-uctu-ziskejte-odmenu-az-26-000-korun/) (2026-12-07), [aggregator](https://www.top.cz/odmena-za-zalozeni-uctu-v-raiffeisenbank) (2026-12-07)
 
 ### mBank: mKonto + mKonto Business (code BONUS)
 
@@ -178,7 +148,7 @@ Sign up until 2026-12-31.
 
 Note: Only top.cz reports this offer; a search of mbank.cz documents found only an earlier BONUS promotion (fuel-station cashback, ended). Confirm before acting.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.top.cz/odmena-za-zalozeni-uctu-v-mbank) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### UniCredit Bank: Účet START, OPEN or TOP
 
@@ -194,7 +164,7 @@ Sign up from 2026-10-01 until 2026-12-31.
 
 Note: unicreditbank.cz refused automated access. The bank may extend or end the campaign early.
 
-Sources: [aggregator](https://www.mesec.cz/n/akcni-nabidky/) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [aggregator](https://www.banky.cz/clanky/unicredit-dava-az-4-000-kc-za-novy-ucet-kdo-na-odmenu-dosahne/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.mesec.cz/n/akcni-nabidky/) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.banky.cz/clanky/unicredit-dava-az-4-000-kc-za-novy-ucet-kdo-na-odmenu-dosahne/) (2026-12-07), [aggregator](https://www.mesec.cz/aktuality/unicredit-bank-rozdava-novym-klientum-az-4000-kc-staci-pravidelne-platit-kartou/) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Air Bank: Účet + O2 (Unity)
 
@@ -206,9 +176,27 @@ Who: new and existing Air Bank clients with O2 services.
 - Be a member of Unity (set in internet banking).
 - Each month: at least 25 000 Kč received and at least 5 card payments.
 
-Note: Ongoing, no end date. rewardCzk is 12 months × 300 Kč.
+Note: Ongoing, no end date. rewardCzk is 12 months × 300 Kč. Air Bank’s own page confirms up to 300 Kč a month and 3 600 Kč a year; the monthly conditions come from top.cz.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [bank](https://www.airbank.cz/unity/) (2026-12-28), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28) · not yet confirmed on the bank’s own site
+
+### ČSOB: Plus Konto (DoKapsy users)
+
+**Up to 3 500 Kč for a new Plus Konto, for invited DoKapsy app users.** Reward: 500 Kč + up to 1 500 Kč + up to 1 500 Kč cashback.
+
+Who: DoKapsy app users 18+ whom ČSOB invited in the app or by e-mail, with no ČSOB current account in the last 12 months.
+
+- Open a Plus Konto online or by phone between 1 Nov and 31 Dec 2026.
+- 500 Kč: install ČSOB Smart and log in within 30 days of opening the account.
+- Months 1–3: 500 Kč for each month with at least 5 card payments and at least 15 000 Kč received.
+- Months 4–6: 10 % back on card payments, up to 500 Kč a month, with the same monthly activity.
+- Up to age 26: the 15 000 Kč condition does not apply.
+
+Sign up from 2026-11-01 until 2026-12-31.
+
+Note: Without an invitation, use the 3 000 Kč Plus Konto offer. The two cannot be combined.
+
+Sources: [terms](https://www.csob.cz/ucet3500) (2026-12-28), [bank](https://www.csob.cz/lide/ucty/ucet-s-do-kapsy) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28)
 
 ### ČSOB: Plus Konto
 
@@ -221,40 +209,58 @@ Who: new clients aged 18–64 with no ČSOB account in the last 12 months.
 - Months 4–6: 10 % back on card payments, up to 500 Kč a month, with the same monthly activity.
 - Under 27: the 15 000 Kč incoming condition does not apply.
 
-Sign up until 2026-12-31.
+Sign up from 2026-10-01 until 2026-12-31.
 
 Note: Confirmed on csob.cz on 2026-12-07 ("Akce platí do 31. 12. 2026"). Finance.cz had reported an end on 30 November; the bank page supersedes it. Not combinable with other ČSOB current-account discounts.
 
-Sources: [bank](https://www.csob.cz/lide/ucty/plus-konto) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [aggregator](https://www.banky.cz/clanky/csob-dava-za-plus-konto-az-3000-kc-kdo-na-bonus-dosahne/) (2026-12-07)
+Sources: [terms](https://www.csob.cz/documents/10710/458031/pravidla-akce-ucet-3000.pdf) (2026-12-28), [bank](https://www.csob.cz/lide/ucty/plus-konto) (2026-12-28), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.banky.cz/clanky/csob-dava-za-plus-konto-az-3000-kc-kdo-na-bonus-dosahne/) (2026-12-07)
 
 ### MONETA Money Bank: Tom Plus
 
-**5 % back on card payments for the first 6 months, up to 3 000 Kč.** Reward: 5 % cashback, up to 500 Kč a month.
+**10 % back on card payments for the first 6 months, up to 3 000 Kč.** Reward: 10 % cashback, up to 500 Kč a month.
 
-Who: new clients.
+Who: new clients aged 15+, or people with no MONETA current account in the last 6 months.
 
-- Open a Tom Plus account and pay with its debit card.
-- 5 % back on card payments for 6 months, capped at 500 Kč a month (reached at 10 000 Kč spent a month), 3 000 Kč in total.
-- Combines with MONETA’s Odměny merchant rewards.
+- Open a Tom Plus account by 5 January 2027 and pay with its debit card.
+- 10 % back on card payments for 6 months, capped at 500 Kč a month (reached at 5 000 Kč spent a month), 3 000 Kč in total.
 
-Sign up from 2026-09-01.
+Sign up until 2027-01-05.
 
-Note: No end date published. moneta.cz refused automated access.
+Note: Up from 5 % (accounts opened from 1 September 2026); accounts opened under the 5 % offer presumably keep 5 %. moneta.cz refuses automated access: the rate and the deadline come from a search engine’s copy of MONETA’s page, the other terms from arecenze.cz (27 Nov 2026) and finparada.cz. Finparáda lists both rates and no end date.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [aggregator](https://www.banky.cz/clanky/moneta-nabidne-novym-klientum-5-vratku-z-plateb-kartou-az-do-3-000-kc/) (2026-12-07), [aggregator](https://www.finance.cz/aktuality/moneta-vrati-novym-klientum-az-3-000-kc-z-kazde-platby-kartou-dostanou-5-zpet/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [aggregator](https://www.banky.cz/clanky/moneta-nabidne-novym-klientum-5-vratku-z-plateb-kartou-az-do-3-000-kc/) (2026-12-07), [aggregator](https://www.finance.cz/aktuality/moneta-vrati-novym-klientum-az-3-000-kc-z-kazde-platby-kartou-dostanou-5-zpet/) (2026-12-07), [aggregator](https://www.moneta.cz/ucty-a-karty/bezny-ucet) (2026-12-28), [aggregator](https://www.arecenze.cz/clanky/moneta-bank-zvedla-urok-na-45-a-laka-na-vratky-novi-klienti-dostanou-10-z-kazde-platby-kartou-zpet/) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28) · not yet confirmed on the bank’s own site
 
-### ČSOB: Plus Konto or Poštovní účet (65+)
+### MONETA Money Bank: Konto PRO podnikání
 
-**Up to 2 500 Kč for new clients aged 65+.** Reward: 1 000 Kč + 3 × 500 Kč.
+**10 % back on card payments for 6 months, up to 3 000 Kč, for sole traders.** Reward: 10 % cashback, up to 500 Kč a month.
 
-Who: new clients aged 65+ with no ČSOB current account in the last year.
+Who: sole traders with no MONETA business current account in the last 6 months.
 
-- 1 000 Kč when a pension of at least 15 000 Kč arrives in one of the first 3 months.
-- 500 Kč for each of 3 consecutive months with at least 5 card payments.
+- Open a Konto PRO podnikání by 5 January 2027 and pay with its debit card.
+- 10 % back on card payments for 6 months, capped at 500 Kč a month (reached at 5 000 Kč spent), 3 000 Kč in total.
 
-Note: End date not stated in the source.
+Sign up until 2027-01-05.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Note: moneta.cz refuses automated access: read only through a search engine’s summary of MONETA’s page.
+
+Sources: [aggregator](https://www.moneta.cz/ucty-a-karty/konto-pro-podnikani) (2026-12-28) · not yet confirmed on the bank’s own site
+
+### ČSOB: Poštovní účet
+
+**Up to 2 500 Kč for a new Poštovní účet opened at a post office.** Reward: 1 000 Kč + 3 × 500 Kč.
+
+Who: new clients 18+ with no ČSOB or Poštovní spořitelna CZK current account in the last 12 months.
+
+- Open a Poštovní účet at a Czech Post office between 1 Nov 2026 and 31 Jan 2027.
+- 1 000 Kč: at least 15 000 Kč received in one calendar month, by the end of the 3rd month after opening.
+- 500 Kč for each of 3 consecutive months with at least 5 card payments, starting no later than the month after opening.
+- The two parts are independent; each is paid by the 20th of the following month.
+
+Sign up from 2026-11-01 until 2027-01-31.
+
+Note: ČSOB’s rules were extended to 31 January 2027, though their title still says 1 January. The goal tracks the card payments; the 15 000 Kč is needed only once. Not combinable with the Plus Konto offers.
+
+Sources: [terms](https://www.csob.cz/2500cp) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28)
 
 ### UniCredit Bank: Studentský účet OPEN Young
 
@@ -269,7 +275,7 @@ Who: new clients aged 15–25 with no UniCredit account in the last 12 months.
 
 Sign up from 2026-09-01 until 2027-08-31.
 
-Sources: [terms](https://www.unicreditbank.cz/content/dam/cee2020-pws-cz/cz-dokumenty/kampane/Podminky-marketingove-kampane-young.pdf) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07)
+Sources: [terms](https://www.unicreditbank.cz/content/dam/cee2020-pws-cz/cz-dokumenty/kampane/Podminky-marketingove-kampane-young.pdf) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28)
 
 ### Raiffeisenbank: Business account
 
@@ -277,25 +283,27 @@ Sources: [terms](https://www.unicreditbank.cz/content/dam/cee2020-pws-cz/cz-doku
 
 Who: sole traders and companies with no RB business account in the last 6 months.
 
-- Open a new business current account and use it actively (the bank sends the condition by SMS or e-mail in the first month).
+- Open a new business current account.
+- In the month the bank names by SMS or e-mail, make at least 3 debit card payments.
 - Paid by the end of the 2nd month.
 
 Note: Until further notice.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Raiffeisenbank: Odměna za doporučení (referral)
 
-**1 000 Kč for each friend who opens a personal account or building savings.** Reward: 1 000 Kč (2 000 Kč for some products).
+**1 000 Kč for each friend who opens a personal account, 2 000 Kč for a business one.** Reward: 1 000 Kč (2 000 Kč for a business account).
 
-Who: existing RB clients; the friend must be new to the RB group and 18+.
+Who: existing RB clients; the friend must have no contract with RB and be 18+.
 
-- Send the link from the app (Nabídky); the friend registers a phone number with it and opens and activates a product within 30 days.
-- 1 000 Kč for a personal account or building savings; 2 000 Kč for another product type.
+- Send the link from the app (Nabídky); the friend registers a phone number with it, then opens and activates an account within 30 days.
+- 1 000 Kč for a personal account, 2 000 Kč for a business account (turnover up to 100 000 000 Kč a year).
+- Paid by the 15th of the following month.
 
-Note: The source text naming the 2 000 Kč product was cut off.
+Note: Rules valid from 1 October 2026, no end date. The bank’s page and comparison sites also mention building savings (1 000 Kč), which these rules don’t cover.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [bank](https://www.rb.cz/podpora/podminky-akci/odmena-za-doporuceni) (2026-12-28), [terms](https://www.rb.cz/attachments/pi/pravidla-reklamni-akce/pravidla-reklamni-akce-financni-odmena-za-doporuceni.pdf) (2026-12-28), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28)
 
 ### Air Bank: Pozvání přátel (referral)
 
@@ -306,7 +314,7 @@ Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalo
 
 Note: Until further notice. The reward goes to the new client.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### UniCredit Bank: Children’s account
 
@@ -320,7 +328,7 @@ Who: children up to 15 who are new UniCredit clients.
 
 Sign up until 2026-12-31.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Air Bank: Účet pro dítě
 
@@ -331,7 +339,7 @@ Who: existing Air Bank clients.
 - Existing client opens an account for a child aged 8–14 in the My Air app, with the child as a disposer.
 - The child must be new to Air Bank.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Partners Banka: Doporuč a získej (referral)
 
@@ -347,7 +355,18 @@ Sign up from 2025-09-10.
 
 Note: Runs until withdrawn (terms amended 1 Dec 2025 and 1 Apr 2026). The terms also quote 4,06 % p.a., which may be out of date. The bonus replaces, not adds to, the base rate on that account.
 
-Sources: [terms](https://www.partnersbanka.cz/userfiles/podminky-doporuc-a-ziskej-72a9a36c.pdf) (2026-12-07)
+Sources: [terms](https://www.partnersbanka.cz/userfiles/podminky-doporuc-a-ziskej-72a9a36c.pdf) (2026-12-07), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28)
+
+### Partners Banka: Účet Pro dva or Pro rodinu
+
+**A paid account package and Rohlík Premium free for a year.** Reward: Free package + Rohlík Premium for a year.
+
+- Open an account with the Pro dva or Pro rodinu package.
+- First month: pay for one Rohlik.cz order with the Partners card; then two orders in each following month.
+
+Note: No end date published; partnersbanka.cz refuses automated access.
+
+Sources: [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ## Savings accounts and term deposits
 
@@ -360,18 +379,32 @@ Sources: [terms](https://www.partnersbanka.cz/userfiles/podminky-doporuc-a-ziske
 
 Note: Outside the core list of banks.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx) (2026-12-28) · not yet confirmed on the bank’s own site
 
-### Komerční banka: Children’s savings account
+### Komerční banka: Children’s savings account (unclear)
 
 **KB doubles a child’s first 500 Kč.** Reward: 500 Kč.
 
 - Open a children’s savings account (alone or with the Start or Standard tariff) for a child under 18.
 - Send at least 500 Kč to it within two months; KB adds 500 Kč.
 
-Note: End date not stated.
+Note: top.cz says it ended on 30 November 2026, but KB’s own site still advertises 500 Kč for a child’s savings account. Ask KB before relying on it.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [bank](https://www.kb.cz/cs/obcane/bonus-az-3-000-kc-pro-nove-klienty) (2026-12-28), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28) · not yet confirmed on the bank’s own site
+
+### Air Bank: Spořicí účet
+
+**4 % p.a. up to 300 000 Kč for saving regularly.** Reward: 4 % p.a. up to 300 000 Kč.
+
+- Save regularly: use Pravidelné or Drobné spoření, or send at least 1 000 Kč to the account each month.
+- 2 % above 300 000 Kč, and on the whole balance when you don’t save regularly.
+- Accounts opened before 16 September 2026 must switch to the new interest scheme.
+
+Sign up from 2026-12-14.
+
+Note: Meeting the condition in one month earns the rate in the next. No end date.
+
+Sources: [terms](https://www.airbank.cz/file-download/prehled-urokovych-sazeb) (2026-12-28), [aggregator](https://www.top.cz/nejlepsi-sporici-ucty-srovnani) (2026-12-28)
 
 ### CREDITAS: Spořicí účet TOP
 
@@ -386,7 +419,7 @@ Sign up from 2026-11-14.
 
 Note: Rate from 14 Nov 2026 per arecenze.cz; described as a promotion that may end. Earlier (from 7 Aug 2026) CREDITAS also offered +1 p.b. to 4,25 % for clients investing 3 000 Kč a month or holding 300 000 Kč in investments. Max banka merged into CREDITAS on 1 Oct 2024; its old Max spořicí účet is no longer offered. creditas.cz could not be read here, so the terms are unconfirmed.
 
-Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### CREDITAS: Běžný účet One v EUR (unclear)
 
@@ -406,15 +439,32 @@ Sources: [terms](https://www.maxbanka.eu/files/goff-s2601-260516-one-bonus-sazba
 
 **Savings rate from 0,20 % up to 5,20 % p.a., by Level Up loyalty level.** Reward: up to 5,20 % p.a..
 
-- Since 1 Oct 2026 the rate depends on Level Up points, earned for products and money held at the bank.
-- Start 0,20 %; level 1 up to 0,75 %; level 2 up to 2,50 %; level 3 up to 4,70 %; level 4 up to 5,20 %.
-- The top rates include an optional reward that competes with other rewards in the same group (one per group per 12 months).
+- The rate depends on Level Up points, earned for products and money held at the bank, and needs the George app.
+- Level 1 up to 0,75 %; level 2 up to 3,50 %; level 3 up to 4,70 %; level 4 up to 5,20 %; up to 400 000 Kč.
+- Without choosing the rate rewards: 0,55 %, 3,00 %, 3,80 % and 3,80 %. The rewards add up and each lasts 1 year.
 
 Sign up from 2026-10-01.
 
-Note: Most clients get far less than the headline rate.
+Note: From the bank’s rules valid from 3 December 2026 until withdrawn. Most clients get far less than the headline rate.
 
-Sources: [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07), [aggregator](https://www.finance.cz/aktuality/ceska-sporitelna-od-1-rijna-2026-nabizi-sporici-ucet-s-urokovou-sazbou-az-5-20-co-pro-ni-musite-udelat/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [terms](https://www.csas.cz/banka/content/inet/internet/cs/RR_SK.MRK..xml,pdf_IE) (2026-12-28), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-28), [aggregator](https://www.finance.cz/aktuality/ceska-sporitelna-od-1-rijna-2026-nabizi-sporici-ucet-s-urokovou-sazbou-az-5-20-co-pro-ni-musite-udelat/) (2026-12-07)
+
+### ČSOB: Spoření s bonusem
+
+**4 % p.a. up to 400 000 Kč for 3 months with no conditions on a first Spoření s bonusem.** Reward: 4 % p.a. up to 400 000 Kč for 3 months.
+
+Who: anyone 18+ who hasn’t had a Spoření s bonusem in the 12 months before 24 February 2026.
+
+- Open your first Spoření s bonusem by 31 January 2027.
+- 4 % up to 400 000 Kč and 2 % up to 1 000 000 Kč for 3 months, with no conditions.
+- From month 4: 3 % needs 5 card payments and 15 000 Kč received a month; 4 % also needs 1 500 Kč a month into investments, a pension or building savings.
+- Aged 18–26: 4 % for 5 card payments a month.
+
+Sign up from 2026-02-24 until 2027-01-31.
+
+Note: The rate can change during the 3 months; the current rates are announced for 1 December 2026 to 31 January 2027.
+
+Sources: [terms](https://www.csob.cz/documents/10710/15586636/pravidla-akce-top-sazba.pdf) (2026-12-28), [terms](https://www.csob.cz/documents/10710/958806/oznameni-csob-sporeni-s-bonusem-261201.pdf) (2026-12-28), [bank](https://www.csob.cz/lide/sporeni/sporeni-s-bonusem) (2026-12-28)
 
 ### Fio banka: Fio konto
 
@@ -429,7 +479,7 @@ Sign up from 2026-11-16.
 
 Note: Not a time-limited promotion but Fio’s standard rate, raised from 3,50 % on 16 Nov 2026 (date from mesec.cz). Fio runs no cash promotions.
 
-Sources: [bank](https://www.fio.cz/bank-services/savings/fio-konto?lng=2) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07)
+Sources: [terms](https://www.fio.cz/docs/cz/urokove_sazby_FO.pdf) (2026-12-28), [bank](https://www.fio.cz/bank-services/savings/fio-konto?lng=2) (2026-12-28), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07)
 
 ### Komerční banka: Spořicí účet
 
@@ -441,7 +491,7 @@ Sources: [bank](https://www.fio.cz/bank-services/savings/fio-konto?lng=2) (2026-
 
 Note: From KB’s rate notice valid from 1 Dec 2026. Without a bonus the rate is 1–2,5 % by tariff, up to 200 000 Kč only. Not for clients with the Premium service (3,5 %).
 
-Sources: [bank](https://www.kb.cz/cs/obcane/sporeni/sporici-ucet) (2026-12-27), [terms](https://www.kb.cz/cs/ceny-a-sazby) (2026-12-27)
+Sources: [bank](https://www.kb.cz/cs/obcane/sporeni/sporici-ucet) (2026-12-28), [terms](https://www.kb.cz/cs/ceny-a-sazby) (2026-12-28)
 
 ### mBank: mSpořicí účet Plus
 
@@ -451,9 +501,9 @@ Sources: [bank](https://www.kb.cz/cs/obcane/sporeni/sporici-ucet) (2026-12-27), 
 - New users get the bonus rate for the first quarter without conditions.
 - Higher balances, up to 3 000 000 Kč, earn a lower rate.
 
-Note: Rate seen on mbank.cz; the conditions come from top.cz.
+Note: Rates and conditions read on mbank.cz. The bonus rate runs until withdrawn, at least until 31 January 2027.
 
-Sources: [bank](https://www.mbank.cz/osobni/ucty/mkonto/) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07)
+Sources: [bank](https://www.mbank.cz/osobni/sporeni/msporici-ucet-plus/) (2026-12-28), [terms](https://www.mbank.cz/informace-k-produktum/urokovy-listek/osobni-finance/urokovy_listek_aktualni.pdf) (2026-12-28), [bank](https://www.mbank.cz/osobni/ucty/mkonto/) (2026-12-07), [aggregator](https://www.top.cz/prehled-bank-kde-ziskate-odmenu-za-zalozeni-uctu) (2026-12-07)
 
 ### MONETA Money Bank: Spořicí účet
 
@@ -465,7 +515,7 @@ Sign up from 2026-09-16.
 
 Note: Balance cap and other conditions not yet read.
 
-Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07), [aggregator](https://finex.cz/banka/moneta-money-bank/sporici-ucet-moneta/) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Partners Banka: Spořicí účet Rezerva
 
@@ -481,7 +531,7 @@ Sign up from 2026-11-23.
 
 Note: Opened in the Partners app from version 2.43 (rolled out from 23 Nov 2026). partnersbanka.cz refuses automated access, so not yet read on the bank’s site. Unclear whether the 3-month grace period applies to existing clients.
 
-Sources: [aggregator](https://www.banky.cz/clanky/partners-banka-sporici-ucet-rezerva-443-do-250-000-kc/) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.banky.cz/clanky/partners-banka-sporici-ucet-rezerva-443-do-250-000-kc/) (2026-12-07), [aggregator](https://www.mesec.cz/clanky/sporeni-v-listopadu-2026/) (2026-12-07), [aggregator](https://www.top.cz/nejlepsi-sporici-ucty-srovnani) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Raiffeisenbank: Bonusový spořicí účet
 
@@ -493,7 +543,34 @@ Sources: [aggregator](https://www.banky.cz/clanky/partners-banka-sporici-ucet-re
 
 Note: rb.cz advertises “až 4,5 %”; the tiers and conditions come from comparison sites. Without the card payments the rate is 0,10 %.
 
-Sources: [bank](https://www.rb.cz/) (2026-12-07), [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07), [aggregator](https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/) (2026-12-27), [aggregator](https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/) (2026-12-27)
+Sources: [terms](https://www.rb.cz/attachments/urokove-sazby/ul-depozita-fo.pdf) (2026-12-28), [bank](https://www.rb.cz/podpora/podminky-akci/bonusovy-urok) (2026-12-28), [bank](https://www.rb.cz/) (2026-12-07), [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07), [aggregator](https://www.finance.cz/clanky/sporici-ucty-v-prosinci-2026-ktere-banky-nabizi-urokove-sazby-nad-5/) (2026-12-27), [aggregator](https://www.mesec.cz/clanky/sporeni-v-prosinci-2026/) (2026-12-27)
+
+### Trinity Bank: Narozeninový Skvělý účet
+
+**4,28 % p.a. up to 500 000 Kč on money from another bank.** Reward: 4,28 % p.a. up to 500 000 Kč.
+
+- Open the account with new money from another bank.
+- 3,30 % on the part above 500 000 Kč.
+
+Note: Rates guaranteed until 31 March 2027.
+
+Sources: [aggregator](https://finex.cz/banka/trinity-bank/) (2026-12-28), [aggregator](https://www.finparada.cz/9463-Moneta-predstavuje-novy-sporici-ucet.aspx) (2026-12-28), [aggregator](https://www.top.cz/nejlepsi-sporici-ucty-srovnani) (2026-12-28) · not yet confirmed on the bank’s own site
+
+### UniCredit Bank: Účet na spoření
+
+**4,20 % p.a. up to 500 000 Kč for active clients, 4,60 % with investing.** Reward: 4,20 % p.a. up to 500 000 Kč (4,60 % with investing).
+
+Who: clients with a START, OPEN or TOP account.
+
+- 4,20 %: at least 10 card payments and at least 20 000 Kč received a month.
+- 4,60 %: at least 10 card payments and at least 2 000 Kč a month invested.
+- Without the conditions 0,01 %.
+
+Sign up from 2026-12-01.
+
+Note: Rates guaranteed at least until 28 February 2027. unicreditbank.cz refuses automated access. Top.cz still lists older rates.
+
+Sources: [aggregator](https://finex.cz/banka/unicredit-bank/ucet-na-sporeni-unicredit-bank/) (2026-12-28), [aggregator](https://www.finparada.cz/9463-Moneta-predstavuje-novy-sporici-ucet.aspx) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### VÚB banka: Spoření bez limitů
 
@@ -503,7 +580,7 @@ Sources: [bank](https://www.rb.cz/) (2026-12-07), [aggregator](https://www.arece
 
 Note: Outside the core list of banks, included as the best unconditional rate reported. An October table gave 3,8 %.
 
-Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.arecenze.cz/clanky/nejlepsi-sporici-ucty-listopad-2026/) (2026-12-07), [aggregator](https://www.top.cz/nejlepsi-sporici-ucty-srovnani) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ## Building savings (stavební spoření)
 
@@ -522,20 +599,51 @@ Sign up from 2026-10-20 until 2026-12-31.
 
 Note: The bank advertises "up to 16 520 Kč": that adds 6 000 Kč of state support and the separate activity reward. Not combinable with other ČSOB SS promotions; clients with contracts under earlier versions are excluded. The goal’s 120 days approximate "end of the 4th calendar month after the contract month". Annual account fee 360 Kč.
 
-Sources: [terms](https://www.csob.cz/documents/d/csobss/pravidla-akce-6x-az-1000-a-2000-za-vklad) (2026-12-07), [bank](https://www.csob.cz/lide/sporeni/stavebni-sporeni) (2026-12-07)
+Sources: [terms](https://www.csob.cz/documents/d/csobss/pravidla-akce-6x-az-1000-a-2000-za-vklad) (2026-12-28), [bank](https://www.csob.cz/lide/sporeni/stavebni-sporeni) (2026-12-28)
+
+### Buřinka (Česká spořitelna): Stavební spoření
+
+**State support matched for 2026–2031, up to 6 000 Kč, on a new contract.** Reward: 6 × up to 1 000 Kč.
+
+- Sign a new contract (from 6 February 2026).
+- Each year Buřinka adds as much as the state support, up to 1 000 Kč; the full amount needs 20 000 Kč saved that year.
+- Save for 6 years without touching the money, or you lose it.
+
+Sign up from 2026-02-06.
+
+Note: Runs until withdrawn and combines with the 2 500 Kč bonus for a large deposit. The best case needs a 2026 contract; one signed in 2027 has 5 years left.
+
+Sources: [aggregator](https://finex.cz/banka/ceska-sporitelna/stavebni-sporeni-burinka/) (2026-12-28), [aggregator](https://www.finparada.cz/9482-Stavebni-sporitelny-akce-prosinec.aspx) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx?w=2) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Raiffeisen stavební spořitelna: Stavební spoření
 
-**Up to 6 000 Kč for a new building savings contract.** Reward: up to 6 000 Kč.
+**1 000 Kč a year, up to 6 000 Kč, for a new building savings contract.** Reward: 6 × 1 000 Kč.
 
-- New contract signed from 1 Sep 2026.
-- First deposit by 30 Dec 2026 (the bank’s model example).
+Who: adults and children signing a new JISTOTA contract.
+
+- Sign a new contract in the JISTOTA tariff.
+- First 1 000 Kč: at least 20 000 Kč on the account on 30 March 2027.
+- Then 40 000 Kč on 30 December 2027, and 20 000 Kč more each following year.
 
 Sign up from 2026-09-01.
 
-Note: Exact deposit and balance conditions not yet read.
+Note: The building society’s page confirms up to 6 000 Kč for 20 000 Kč deposited every year; the balance dates come from finparada.cz. The page’s own example deposits 20 000 Kč by 30 December 2026. No end date published.
 
-Sources: [aggregator](https://www.finance.cz/aktuality/raiffeisen-stavebni-sporitelna-nabidne-od-1-zari-odmenu-6000-kc-za-stavebni-sporeni/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [bank](https://www.rsts.cz/stavebni-sporeni) (2026-12-28), [aggregator](https://www.finance.cz/aktuality/raiffeisen-stavebni-sporitelna-nabidne-od-1-zari-odmenu-6000-kc-za-stavebni-sporeni/) (2026-12-07), [aggregator](https://www.finparada.cz/9482-Stavebni-sporitelny-akce-prosinec.aspx) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx?w=2) (2026-12-28) · not yet confirmed on the bank’s own site
+
+### MONETA Stavební spořitelna: Stavební spoření ProSpoření
+
+**3 000 Kč for depositing 120 000 Kč into a new building savings contract.** Reward: 3 000 Kč.
+
+- Sign a new ProSpoření contract from 1 December 2026.
+- Deposit at least 120 000 Kč, at once or in parts, by the end of the 4th calendar month after signing (30 April 2027 for a December contract).
+- Keep saving for 6 years without withdrawing; an ordinary building savings loan is allowed.
+
+Sign up from 2026-12-01.
+
+Note: No end date published. The interest is 3,3 % until the end of 2027; from 2028 the bonus part follows the ČNB rate. The goal’s 120 days approximate the end of the 4th calendar month.
+
+Sources: [aggregator](https://www.finparada.cz/9482-Stavebni-sporitelny-akce-prosinec.aspx) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx?w=2) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Buřinka (Česká spořitelna): Stavební spoření
 
@@ -543,12 +651,13 @@ Sources: [aggregator](https://www.finance.cz/aktuality/raiffeisen-stavebni-spori
 
 - New contract signed from 6 Feb 2026.
 - Deposit at least 75 000 Kč within 5 months.
+- Keep saving for at least 2 years.
 
-Sign up from 2026-02-06 until 2026-12-31.
+Sign up from 2026-02-06.
 
-Note: A December report says Buřinka’s bonus ends with the year. The terms PDF was found in search but could not be opened here (host not allowed), so the exact end date is unconfirmed.
+Note: Runs until withdrawn, according to finex.cz and finparada.cz; the earlier end date of 31 December was unconfirmed. Combines with Buřinka’s matching of state support. The terms PDF was found in search but could not be opened here.
 
-Sources: [terms](https://gql.burinka.cz/media/2026/02/20260206-podminky-marketingove-akce-stavebko-v01.pdf) (2026-12-07)
+Sources: [terms](https://gql.burinka.cz/media/2026/02/20260206-podminky-marketingove-akce-stavebko-v01.pdf) (2026-12-07), [aggregator](https://finex.cz/banka/ceska-sporitelna/stavebni-sporeni-burinka/) (2026-12-28), [aggregator](https://www.finparada.cz/9482-Stavebni-sporitelny-akce-prosinec.aspx) (2026-12-28), [aggregator](https://www.finparada.cz/Ucty-Pojisteni-Penze-Pujcky-Bonusy.aspx?w=2) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### ČSOB Stavební spořitelna: Odměna za aktivitu na stavebko
 
@@ -565,7 +674,7 @@ Sign up from 2024-05-06 until 2026-12-31.
 
 Note: The bank’s page says "up to 2 520 Kč over 6 years"; the rules give at most 6 × 360 = 2 160 Kč, so rewardCzk uses the rules. Children’s contracts qualify through the parent’s activity.
 
-Sources: [terms](https://www.csob.cz/documents/d/csobss/pravidla-akce-aktivni-klient-stavebko) (2026-12-07), [bank](https://www.csob.cz/lide/sporeni/stavebko-na-rozjezd) (2026-12-07)
+Sources: [terms](https://www.csob.cz/documents/d/csobss/pravidla-akce-aktivni-klient-stavebko) (2026-12-28), [bank](https://www.csob.cz/lide/sporeni/stavebko-na-rozjezd) (2026-12-07)
 
 ### Modrá pyramida: Stavební spoření, Moudré spoření (code 501)
 
@@ -580,7 +689,7 @@ Who: new and existing clients, new building savings contracts only (Alfa tariff)
 
 Note: Launched in April 2026 and extended on 30 Jun 2026 "until further notice"; no end date. The bonus interest is paid only at the end, so it is an all-or-nothing 6-year commitment. No contract fee.
 
-Sources: [terms](https://www.kb.cz/getmedia/a258e0e1-a8f2-4952-8aec-863f099ca0e1/Podminky-marketingove-akce-Moudre-sporeni-kod-501.pdf) (2026-12-07), [bank](https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni) (2026-12-07), [bank](https://www.kb.cz/cs/o-bance/tiskove-zpravy/modra-pyramida-prodluzuje-akcni-nabidku-stavebniho-sporeni-se-sazbou-3-5-rocne) (2026-12-07)
+Sources: [terms](https://www.kb.cz/getmedia/a258e0e1-a8f2-4952-8aec-863f099ca0e1/Podminky-marketingove-akce-Moudre-sporeni-kod-501.pdf) (2026-12-28), [bank](https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni) (2026-12-28), [bank](https://www.kb.cz/cs/o-bance/tiskove-zpravy/modra-pyramida-prodluzuje-akcni-nabidku-stavebniho-sporeni-se-sazbou-3-5-rocne) (2026-12-07)
 
 ### Modrá pyramida: Stavební spoření, Spoření 2+ (code 601)
 
@@ -595,7 +704,7 @@ Who: new and existing clients, new contracts without state support; at most 2 co
 
 Note: Terms version 04/2026, no end date for sign-ups; the bank may end it at any time. Ending the contract within the binding period costs 1 % of the balance.
 
-Sources: [terms](https://www.kb.cz/getmedia/3f1c4048-9434-4b7c-b6a5-973825bad6ab/Podminky-marketingove-akce-Sporeni-2-kod-601.pdf) (2026-12-07), [bank](https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni) (2026-12-07)
+Sources: [terms](https://www.kb.cz/getmedia/3f1c4048-9434-4b7c-b6a5-973825bad6ab/Podminky-marketingove-akce-Sporeni-2-kod-601.pdf) (2026-12-28), [bank](https://www.kb.cz/cs/obcane/sporeni/stavebni-sporeni) (2026-12-07)
 
 ## Brokers and investment platforms
 
@@ -613,7 +722,7 @@ Sign up from 2026-09-14 until 2026-12-31.
 
 Note: rewardCzk is the extra over the standard 1,40 % on 605 000 Kč for 90 days (about 5 370 Kč before tax). Read only on finex.cz (28 Sep 2026); xtb.com could not be fetched.
 
-Sources: [aggregator](https://finex.cz/xtb-laka-nove-klienty-na-5-procentni-urok-co-musite-splnit/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://finex.cz/xtb-laka-nove-klienty-na-5-procentni-urok-co-musite-splnit/) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Trading 212: Free fractional share
 
@@ -655,7 +764,7 @@ Who: new clients in Czechia or Slovakia, one per person or household.
 
 Note: From a paid advert on kurzy.cz (Sep 2026) quoting eToro terms dated 13 Nov 2025; not checked on etoro.com. No CZK value given: the bonus is in USD and needs a large deposit. A 1 % conversion fee applies to CZK deposits.
 
-Sources: [aggregator](https://zpravy.kurzy.cz/873585-etoro-bonus-2026-jak-ziskat-akcie-zdarma-za-zalozeni-uctu-az-500-usd/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://zpravy.kurzy.cz/873585-etoro-bonus-2026-jak-ziskat-akcie-zdarma-za-zalozeni-uctu-az-500-usd/) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Patria: Free recurring ETF purchases for ČSOB clients
 
@@ -671,7 +780,7 @@ Sign up from 2025-12-01 until 2026-12-31.
 
 Note: Run jointly with ČSOB. Cannot be combined with other Patria purchase-fee discounts.
 
-Sources: [terms](https://cdn.patria.cz/Pravidelne-investice-do-ETF-zdarma.pdf) (2026-12-07)
+Sources: [terms](https://cdn.patria.cz/Pravidelne-investice-do-ETF-zdarma.pdf) (2026-12-28)
 
 ### Patria: Free recurring ETFs for under-30s
 
@@ -685,7 +794,7 @@ Who: new or existing Patria clients aged 30 or under with a ČSOB account (bank 
 
 Sign up from 2026-01-01 until 2026-12-31.
 
-Sources: [terms](https://cdn.patria.cz/Patria-ETF-zdarma-pro-mlade.pdf) (2026-12-07)
+Sources: [terms](https://cdn.patria.cz/Patria-ETF-zdarma-pro-mlade.pdf) (2026-12-28)
 
 ### Patria: DIP (long-term investment product)
 
@@ -698,9 +807,23 @@ Who: any Patria client with a DIP, new or existing.
 
 Sign up from 2024-06-01.
 
-Note: No fixed end: runs until Patria writes the discount into its fee schedule. A DIP adds a tax deduction of up to 48 000 Kč a year, separate from this promotion.
+Note: No fixed end: runs until Patria writes the discount into its fee schedule. A DIP adds a tax deduction of up to 48 000 Kč a year, separate from this promotion. The rules PDF is gone (404 on 28 Dec 2026); Patria’s price list still shows the discount.
 
-Sources: [terms](https://finance.patria.cz/dip/public/Pravidla_kampane_50_sleva_DIP.pdf) (2026-12-07)
+Sources: [bank](https://finance.patria.cz/o-nas/cenik) (2026-12-28), [terms](https://finance.patria.cz/dip/public/Pravidla_kampane_50_sleva_DIP.pdf) (2026-12-07)
+
+### Patria: Referral (referral)
+
+**Trading fee credit for you and a friend who opens a Patria account.** Reward: 2 000 Kč fee credit for you, 1 000 Kč for the friend.
+
+Who: newly registered Patria clients and the client who referred them.
+
+- The friend enters your trading account number as the bonus code when registering online.
+- The credit pays purchase fees only and expires after 6 months.
+- Credited within 48 hours of meeting the conditions.
+
+Note: The page calls these the standard amounts. They are fee credits, not cash.
+
+Sources: [bank](https://finance.patria.cz/o-nas/vyhody-pro-klienty) (2026-12-28)
 
 ### Portu: Referral: 3 months without fees (referral)
 
@@ -714,7 +837,7 @@ Who: people who have never had a Portu account.
 
 Note: No CZK value: the saving depends on how much you invest (Portu’s fee is a yearly percentage). portu.cz could not be fetched.
 
-Sources: [aggregator](https://www.finhacker.cz/portu-cz-referencni-kod-ziskejte-3-mesice-investovani-zdarma/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://www.finhacker.cz/portu-cz-referencni-kod-ziskejte-3-mesice-investovani-zdarma/) (2026-12-07), [aggregator](https://finex.cz/recenze/portu/) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ### Saxo Bank: Invite a friend (referral)
 
@@ -728,7 +851,7 @@ Who: new Saxo clients who join through a referral link.
 
 Note: The page does not state the credit amount or a minimum deposit; those are in the terms PDF, which could not be read.
 
-Sources: [bank](https://www.home.saxo/cs-cz/accounts/referrals) (2026-12-07)
+Sources: [bank](https://www.home.saxo/cs-cz/accounts/referrals) (2026-12-28)
 
 ## Crypto exchanges
 
@@ -741,7 +864,7 @@ Sources: [bank](https://www.home.saxo/cs-cz/accounts/referrals) (2026-12-07)
 
 Note: From finex.cz (updated 24 Nov 2026); it does not state the new user’s conditions for the 300 Kč, so the 10 000 Kč transaction may apply only to the referrer’s reward. anycoin.cz could not be fetched.
 
-Sources: [aggregator](https://finex.cz/recenze/anycoin/) (2026-12-07) · not yet confirmed on the bank’s own site
+Sources: [aggregator](https://finex.cz/recenze/anycoin/) (2026-12-28) · not yet confirmed on the bank’s own site
 
 ## Fintech (cards, wallets, transfers)
 
@@ -753,7 +876,7 @@ Sources: [aggregator](https://finex.cz/recenze/anycoin/) (2026-12-07) · not yet
 
 Sign up until 2026-12-31.
 
-Note: Reported only by a travel-deals site with its own link; not found in Revolut’s Czech terms.
+Note: Reported only by a travel-deals site with its own link; not found in Revolut’s Czech terms. Checked through search on 28 Dec 2026: partner sites still offer it, one with its own deadline of 3 January 2027.
 
 Sources: [aggregator](https://www.cestujlevne.com/akcni-letenky/ziskej-exkluzivni-bonus-500-kc-za-registraci-do-revolutu) (2026-12-07) · not yet confirmed on the bank’s own site
 
@@ -771,6 +894,8 @@ Sources: [bank](https://wise.com/uk/help/articles/77zvWSO4tKdGobXrgHIJAA/how-doe
 ## Ended
 
 - XTB: Free share for new clients, 1 Nike share (NKE.US) (until 2026-12-15)
+- ČSOB: Plus Konto or Poštovní účet (65+), 1 000 Kč + 3 × 500 Kč (until 2026-11-30)
 - Komerční banka: KB+ account, up to 3 000 Kč + 1 000 Kč for moving an account (until 2026-11-30)
 - Česká spořitelna: Children’s account (8–17), 5 × 100 Kč (until 2026-11-13)
+- mBank: Doporučte mBank, up to 26 000 Kč (until 2026-11-08)
 - Raiffeisenbank: Kreditní karta STYLE, up to 3 000 Kč (until 2026-08-31)

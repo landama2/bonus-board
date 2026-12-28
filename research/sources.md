@@ -60,6 +60,13 @@ Leads: https://www.finhacker.cz, https://finex.cz (both carry affiliate codes: r
 - Curl from the container is refused by the proxy for fio.cz, csob.cz, creditas.cz, maxbanka.eu, jtbank.cz, oberbank.cz, partnersbanka.cz (2026-12-07); WebFetch reads csob.cz, kb.cz, fio.cz and the maxbanka.eu and partnersbanka.cz PDFs.
 - https://www.mesec.cz/clanky/sporeni-v-<month>-<year>/ lists every bank's savings and deposit rates each month: the quickest lead for the smaller banks.
 
+## Access notes (2026-12-28)
+- csob.cz times out in the headless browser and returns 500 to curl; WebFetch loads it and saves its PDFs, which `pdftotext` reads. Short links: csob.cz/ucet3500, /2500cp.
+- Rate notices that load with curl: airbank.cz/file-download/prehled-urokovych-sazeb, mbank.cz `urokovy_listek_aktualni.pdf`, rb.cz `ul-depozita-fo.pdf`, fio.cz `urokove_sazby_FO.pdf`, csas.cz `RR_SK.MRK..xml,pdf_IE`.
+- rb.cz promotion terms are linked from https://www.rb.cz/podpora/podminky-akci (loads in the headless browser).
+- Gone (404): csob.cz/lide/akce, kb.cz/cs/akce, csas.cz/cs/pravidla-akci, airbank.cz/akce, mbank.cz/akce.
+- Now allowed: cdn.patria.cz, finance.patria.cz, www.rsts.cz, www.home.saxo, www.maxbanka.eu, zpravy.kurzy.cz, www.arecenze.cz.
+
 ## Aggregators and news (leads only)
 - https://www.mesec.cz/n/akcni-nabidky/
 - https://www.penize.cz

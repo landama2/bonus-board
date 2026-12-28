@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-28 · year-end refresh
+61 promotions: 50 active, 5 unclear, 6 ended. 11 added, 8 changed, 2 ended. 11 savings accounts.
+
+**New:** ČSOB Poštovní účet 2 500 Kč (confirmed, until 31 Jan) and Plus Konto 3 500 Kč for invited DoKapsy users (confirmed, until 31 Dec);
+ČSOB Spoření s bonusem 4 % for 3 months (confirmed, until 31 Jan); Air Bank savings 4 % (confirmed); UniCredit savings 4,20 % / 4,60 %;
+Trinity 4,28 %; MONETA building savings 3 000 Kč; Buřinka state support matched up to 6 000 Kč; Patria referral credits (confirmed);
+Partners Rohlík Premium; MONETA Konto PRO 10 % cashback for sole traders (until 5 Jan). `savings.json`: Air Bank added.
+
+**Changed:** Raiffeisenbank 6 × 500 Kč extended to 31 Jan (now confirmed); MONETA Tom Plus 10 % instead of 5 %, until 5 Jan;
+ČS Level Up level 2 up to 3,50 % (now confirmed); RB referral 2 000 Kč is for business accounts (now confirmed); Raiffeisen stavební spořitelna's exact balance dates;
+Buřinka 2 500 Kč runs until withdrawn; ČS referral runs until 31 Dec; KB children's 500 Kč now unclear (top.cz: ended 30 Nov, kb.cz still advertises it).
+
+**Ended:** ČSOB 65+ 2 500 Kč (30 Nov); mBank referral (8 Nov, per its rules). KB's own page confirms its 4 000 Kč offer ended on 30 Nov.
+
+**Couldn't check:** moneta.cz, unicreditbank.cz, partnersbanka.cz, creditas.cz, revolut.com and penize.cz refuse automated access (used aggregators and search).
+Trading 212, Fondee, Wise and CREDITAS One EUR were not re-verified and keep their old `lastSeen`; the CREDITAS rules PDF is gone (404). gql.burinka.cz still refused.
+No 2027 versions found yet of the offers ending on 31 Dec (ČSOB Plus Konto, UniCredit, mBank, XTB, Patria ETFs, ČSOB building savings).
+No promotions found at J&T Banka or Oberbank. Seen but not recorded: ČSOB × COOP prize draw for clients 65+ (until 31 Jan), Artesa, Penta Bank, pension-company bonuses.
+
 ## 2026-12-27 · types for the app's filters
 No terms changed. Referrals now carry the type of what they are for (`category`) plus `referral: true`; `crypto` and `fintech` are new types;
 `only` marks offers for one group (children, students and under-30s, 65+, business). Fondee and Portu need an invite, so they are referrals now.
