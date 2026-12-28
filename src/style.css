@@ -322,3 +322,7 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .reward-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 0; }
 .reward-text strong { overflow-wrap: anywhere; }
 .reward-text .overdue { color: var(--soon-ink); font-weight: 600; }
+
+/* Goals linked to their offers */
+.chip.added { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-soft); color: var(--accent-soft-ink); }
+.offer-changed { font-size: 13px; }

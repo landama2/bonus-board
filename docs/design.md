@@ -246,3 +246,12 @@ The banner and the icon badge only update when the app is opened. Push needs a s
   A date range or single month already inside its last days is reminded tomorrow; a monthly goal starts with the next month.
 - It is a normal timed event with an alarm at its start; a calendar that ignores imported alarms uses its own default notification.
 - The events are a copy: they fire even when the goal is met, and don't follow later edits or a stopped goal. Settings says so.
+
+## Goals linked to offers (2026-12-28)
+A goal made from an offer keeps its id (`Goal.offer`) and the date of the offer data it was made from (`offerSeen`).
+- **Month card:** an *Offer terms* link, and a notice when the offer has a `changed` entry newer than `offerSeen`. Opening the offer marks it
+  seen. An offer that only ended is not pointed out: it closes sign-up, which is over for someone who has the goal.
+- **Offers:** a "Your goal" chip; the offer's page links to its goals, and *Add as a goal* becomes *Add again*.
+- Goals from before this are recognised by the title and benefit they were given, if those are unchanged (`offerOf`). They have no
+  `offerSeen`, so changes to their offers are not pointed out.
+- The link is on the Month card and not in the editor, where following it would lose unsaved edits.

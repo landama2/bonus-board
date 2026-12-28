@@ -1,12 +1,13 @@
-import { type RefObject, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
-  type Audience, type Filters, type Promo, type RewardKind, AUDIENCES, CATEGORY_LABELS, DATA, REWARD_LABELS, bankBadge, changesByDate, dayLong,
-  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, filterQuery, hasGoal, headline, isCurrent, isEnded, isReferral, parseFilters, rewardKind, sourceLabel, typesIn, untilText,
+  type Audience, type Filters, type Promo, type RewardKind, AUDIENCES, CATEGORY_LABELS, DATA, DATA_DATE, REWARD_LABELS, bankBadge, changesByDate, dayLong,
+  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, filterQuery, hasGoal, headline, isCurrent, isEnded, isReferral, offerOf, parseFilters, rewardKind, sourceLabel, typesIn, unseenChange, untilText,
 } from '../offers';
 import { go, leave, swap } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
+import { update, useData } from '../store';
 
 const KIND_LABEL = { new: 'New', changed: 'Changed', ended: 'Ended' } as const;
 const promoName = (id: string) => { const p = DATA.promos.find((x) => x.id === id); return p ? `${p.bank} · ${p.product}` : id; };
@@ -28,9 +29,11 @@ function Reward({ p }: { p: Promo }) {
 
 /** Orange is only for deadlines; how sure we are stays plain text. */
 function Labels({ p, today }: { p: Promo; today: string }) {
+  const added = useData().goals.some((g) => offerOf(g) === p);
   const level = deadlineLevel(p, today);
   return (
     <span className="offer-chips">
+      {added && <span className="chip added"><Icon name="target" size={14} />Your goal</span>}
       <span className={`chip ${level ? DEADLINE_CHIP[level] : 'neutral'}`}>{untilText(p, today)}</span>
       <span className="trust">{p.confidence === 'confirmed' ? <><Icon name="check" size={14} />Confirmed</> : 'From comparison sites'}</span>
       {p.only && <span className="chip only">Only {AUDIENCES[p.only].replace(/^[A-Z]/, (c) => c.toLowerCase())}</span>}
@@ -211,6 +214,12 @@ export default function Offers({ params }: { params: URLSearchParams }) {
 export function OfferDetail({ id }: { id: string }) {
   const p = DATA.promos.find((x) => x.id === id);
   const today = dayOf(new Date());
+  const goals = useData().goals.filter((g) => p && offerOf(g) === p);
+  // Reading the offer is what marks its changes as seen; they stay listed under History.
+  const unseen = goals.some((g) => unseenChange(g));
+  useEffect(() => {
+    if (unseen) update((d) => ({ ...d, goals: d.goals.map((g) => (g.offer === id ? { ...g, offerSeen: DATA_DATE } : g)) }));
+  }, [unseen, id]);
   if (!p) return <SubScreen title="Offer" back="/offers"><p className="empty">This offer is no longer listed.</p></SubScreen>;
   const history = DATA.changes.filter((c) => c.id === p.id);
   const t = p.goal;
@@ -233,6 +242,13 @@ export function OfferDetail({ id }: { id: string }) {
         <Labels p={p} today={today} />
       </section>
 
+      {goals.length > 0 && (
+        <section className="panel">
+          <h2>Your {goals.length === 1 ? 'goal' : 'goals'}</h2>
+          {goals.map((g) => <button key={g.id} className="secondary" onClick={() => go(`/goal/${g.id}`)}><Icon name="target" />{g.title}</button>)}
+        </section>
+      )}
+
       {p.audience && <section className="panel"><h2>Who can get it</h2><p className="body">{p.audience[0]!.toUpperCase() + p.audience.slice(1)}.</p></section>}
 
       <section className="panel">
@@ -254,7 +270,7 @@ export function OfferDetail({ id }: { id: string }) {
                     : c.kind === 'balance' ? `Balance at least ${c.target?.toLocaleString('cs-CZ')} ${c.currency ?? 'CZK'}`
                       : c.label}</span>
           ))}
-          <button className="primary" onClick={() => go(`/goal/new?offer=${encodeURIComponent(p.id)}`)}>Add as a goal</button>
+          <button className={goals.length ? 'secondary' : 'primary'} onClick={() => go(`/goal/new?offer=${encodeURIComponent(p.id)}`)}>{goals.length ? 'Add again' : 'Add as a goal'}</button>
         </section>
       )}
 

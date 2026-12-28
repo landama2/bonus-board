@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Promo, DATA, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, goalReward, headline, isCurrent, isEnded, isReferral, parseFilters, rewardKind,
-  filterQuery, typesIn, untilText,
+  type Promo, DATA, DATA_DATE, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, goalReward, headline, isCurrent, isEnded, isReferral, parseFilters, rewardKind,
+  filterQuery, offerOf, typesIn, unseenChange, untilText,
 } from './offers';
-import { goalError } from './logic';
+import { type Goal, goalError } from './logic';
 
 const promo = (o: Partial<Promo>): Promo => ({
   id: 'x', bank: 'X', product: 'P', category: 'current-account', title: 'T', reward: '500 Kč', conditions: ['c'], status: 'active',
@@ -79,6 +79,24 @@ test('offer to goal: schedules map onto the app, accounts still to pick', () => 
     const withAccounts = { ...g, conditions: g.conditions.map((c) => ({ ...c, accountId: 1 })) };
     assert.equal(goalError(withAccounts), null, p.id);
   }
+});
+
+test('a goal knows its offer, and which changes to it are new', () => {
+  const p = promo({ id: 'a', goal: { schedule: 'monthly', conditions: [{ kind: 'count', target: 5 }] } });
+  const ps = [promo({ id: 'other' }), p];
+  const g = goalFromOffer(p, new Date(2026, 11, 7), () => 1)!;
+  assert.deepEqual([g.offer, g.offerSeen], ['a', DATA_DATE]);
+  assert.ok(DATA.changes.every((x) => !unseenChange({ ...g, offer: x.id })), 'nothing is new to a goal made today');
+  assert.equal(offerOf({ ...g, title: 'Renamed' }, ps), p);
+  const old: Goal = { ...g, offer: undefined, offerSeen: undefined };
+  assert.equal(offerOf(old, ps), p, 'made before the link was stored');
+  assert.equal(offerOf({ ...old, title: 'Mine' }, ps), undefined);
+  assert.equal(offerOf({ ...g, offer: 'gone' }, ps), undefined);
+  const c = (date: string, kind: 'changed' | 'ended' = 'changed', id = 'a') => ({ date, id, kind, text: date });
+  const seen = { ...g, offerSeen: '2026-12-07' };
+  assert.equal(unseenChange(seen, [c('2026-12-07'), c('2026-12-21', 'changed', 'other'), c('2026-12-28', 'ended')]), undefined);
+  assert.equal(unseenChange(seen, [c('2026-12-21'), c('2026-12-14')])!.date, '2026-12-21');
+  assert.equal(unseenChange(old, [c('2026-12-21')]), undefined);
 });
 
 test('the reward amount is prefilled only when it is one plain amount', () => {

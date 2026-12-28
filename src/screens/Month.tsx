@@ -5,6 +5,7 @@ import {
   type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, behindText, conditionCurrency, conditionText, currencySymbol,
   dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, entrySubject, formatMoney, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, sharedWith, windowDaysLeft,
 } from '../logic';
+import { dayShort, offerOf, unseenChange } from '../offers';
 import { dueRewards, total } from '../rewards';
 import { go } from '../route';
 import { accountColor, TabScreen } from '../Shell';
@@ -124,6 +125,8 @@ function GoalCard({ d, g, m, late, now }: { d: Data; g: Goal; m: string; late: b
   const met = goalMet(d, g, m);
   const n = g.conditions.filter((c) => progress(d, g, c, m).met).length;
   const tag = scheduleTag(d, g, m, now);
+  const offer = offerOf(g);
+  const change = offer && unseenChange(g);
   return (
     <article className={'goal' + (met ? ' met' : late ? ' late' : '')}>
       <header>
@@ -136,7 +139,15 @@ function GoalCard({ d, g, m, late, now }: { d: Data; g: Goal; m: string; late: b
         </span>
       </header>
       {g.conditions.map((c) => <ConditionRow key={c.id} d={d} g={g} c={c} m={m} />)}
-      {tag && <p className="tag">{tag}</p>}
+      {change && (
+        <div className="banner warn offer-changed">
+          <Icon name="info" />
+          <span><strong>The offer changed on {dayShort(change.date)}:</strong> {change.text} <button className="link" onClick={() => go(`/offer/${offer.id}`)}>Check the terms</button></span>
+        </div>
+      )}
+      {(tag || offer) && (
+        <p className="tag">{tag}{tag && offer && ' · '}{offer && <button className="link" aria-label={`Offer terms for ${g.title}`} onClick={() => go(`/offer/${offer.id}`)}>Offer terms</button>}</p>
+      )}
     </article>
   );
 }
