@@ -18,6 +18,7 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
 - **Month:** progress per goal; log with **+1**, **+ Kč / + €**, **= balance** or a tick. What you log on an account counts
   for every goal with the same kind of condition on it (e.g. one salary for two ČSOB benefits). In the last 5 days of the month
   (or of a date range), goals that are behind are flagged, and the installed app's icon shows how many.
+- **Calendar reminders:** add one goal (when editing it) or all of them (Settings) to the phone's calendar, as an `.ics` file.
 - **History:** met / missed for the last 12 months.
 - **Rewards** (in History): give a goal its reward in Kč, and once the goal is met it is listed as expected, then overdue, until you mark
   it as received. Shows what arrived this year and what is still to come.
