@@ -3,7 +3,7 @@
 
 import raw from '../research/promos.json';
 import { type Audience, type Category, type Change, type Dataset, type Promo, AUDIENCES, CATEGORIES } from '../research/types.ts';
-import { type Condition, type Goal, addDays, dayOf, daysBetween, formatKc } from './logic';
+import { type Condition, type Data, type Goal, type OfferPrefs, addDays, dayOf, daysBetween, formatKc } from './logic';
 
 export { AUDIENCES };
 export type { Audience, Category, Change, Promo };
@@ -192,6 +192,24 @@ export const offerOf = (g: Goal, ps: Promo[] = DATA.promos): Promo | undefined =
 export const unseenChange = (g: Goal, cs: Change[] = DATA.changes): Change | undefined =>
   cs.filter((c) => c.id === g.offer && c.kind === 'changed' && !!g.offerSeen && c.date > g.offerSeen)
     .reduce<Change | undefined>((a, c) => (!a || c.date > a.date ? c : a), undefined);
+
+// ---------- hidden offers ----------
+
+export const offerPrefs = (d: Data): OfferPrefs => d.offers ?? { clientOf: [], hidden: [] };
+
+/** Why the user doesn't see an offer: hidden by hand, or only for new clients of a bank they are with (unless it is already a goal). */
+export function hiddenBy(p: Promo, d: Data): 'hand' | 'client' | null {
+  const { clientOf, hidden } = offerPrefs(d);
+  if (hidden.includes(p.id)) return 'hand';
+  return p.newClients && clientOf.includes(p.bank) && !d.goals.some((g) => offerOf(g) === p) ? 'client' : null;
+}
+
+/** Adds or removes a bank the user is with, or an offer hidden by hand. */
+export function togglePref(d: Data, key: keyof OfferPrefs, value: string): Data {
+  const prefs = offerPrefs(d);
+  const xs = prefs[key];
+  return { ...d, offers: { ...prefs, [key]: xs.includes(value) ? xs.filter((x) => x !== value) : [...xs, value] } };
+}
 
 /** A draft goal for the editor; conditions still need their accounts picked. `ids` hands out condition ids. */
 export function goalFromOffer(p: Promo, now: Date, ids: () => number): Goal | null {

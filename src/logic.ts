@@ -95,7 +95,13 @@ export type Finder = {
   use: Record<string, string>; // account id (or an own rate's key) → variant id, or 'skip'; missing = the account's first variant
 };
 
-export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; savings?: Plan; payouts?: Payout[] };
+/** Offers the user doesn't want to see. */
+export type OfferPrefs = {
+  clientOf: string[]; // banks the user is with: their offers for new clients are hidden
+  hidden: string[];   // ids of offers hidden one by one
+};
+
+export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; savings?: Plan; payouts?: Payout[]; offers?: OfferPrefs };
 
 export const EMPTY: Data = { version: 3, accounts: [], goals: [], entries: [] };
 
@@ -445,7 +451,7 @@ function shareEntries(goals: Goal[], entries: EntryV2[]): Entry[] {
 
 /** Brings stored data or a backup of any version up to the current one. Throws when it isn't ours. */
 export function migrate(o: unknown): Data {
-  const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown; savings?: unknown; payouts?: unknown } | null;
+  const d = o as { version?: number; accounts?: unknown; goals?: unknown; entries?: unknown; savings?: unknown; payouts?: unknown; offers?: unknown } | null;
   if (!d || (d.version !== 1 && d.version !== 2 && d.version !== 3) || !Array.isArray(d.accounts) || !Array.isArray(d.goals) || !Array.isArray(d.entries)) {
     throw new Error("That file isn't a goals backup.");
   }
@@ -455,7 +461,10 @@ export function migrate(o: unknown): Data {
   const savings = readPlan(d.savings);
   const payouts = Array.isArray(d.payouts) ? (d.payouts as (Payout | null)[]).filter((p): p is Payout =>
     !!p && Number.isInteger(p.id) && typeof p.title === 'string' && isMonth(p.month) && isDay(p.date) && Number.isFinite(p.amount)) : undefined;
-  return { version: 3, accounts: d.accounts as Account[], goals, entries, ...(savings && { savings }), ...(payouts && { payouts }) };
+  const texts = (xs: unknown) => (Array.isArray(xs) ? xs.filter((x): x is string => typeof x === 'string') : []);
+  const prefs = d.offers as Partial<OfferPrefs> | null | undefined;
+  const offers = prefs && { clientOf: texts(prefs.clientOf), hidden: texts(prefs.hidden) };
+  return { version: 3, accounts: d.accounts as Account[], goals, entries, ...(savings && { savings }), ...(payouts && { payouts }), ...(offers && { offers }) };
 }
 
 /** The calculator's saved inputs, or undefined when missing or damaged (they are easy to enter again). */

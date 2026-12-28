@@ -255,3 +255,11 @@ A goal made from an offer keeps its id (`Goal.offer`) and the date of the offer 
 - Goals from before this are recognised by the title and benefit they were given, if those are unchanged (`offerOf`). They have no
   `offerSeen`, so changes to their offers are not pointed out.
 - The link is on the Month card and not in the editor, where following it would lose unsaved edits.
+
+## Hidden offers (2026-12-28)
+- `Data.offers` (optional, so still `version: 3`): `hidden`, offers hidden one by one, and `clientOf`, banks the user is with, whose offers
+  with `newClients` in `promos.json` are hidden. Offers open to existing clients stay. Kept in the data, unlike the filters in the address.
+- `newClients` is a field set by the research, not read from the `audience` text: "new clients" there can mean a child or a first business account.
+- Hidden offers are left out of the list, its counts and *Sign up before it ends*, and sit in a closed "Hidden" section under the list.
+  An offer that is already a goal is not hidden by its bank. Set in the filter sheet or on an offer's page; not guessed from the accounts,
+  whose bank is free text.

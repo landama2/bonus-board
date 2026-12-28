@@ -25,6 +25,7 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
 - **Offers:** the current Czech bank promotions (accounts, savings, referrals, building savings…), what changed in the
   last weekly update, and each offer's terms and sources. An offer can be added as a goal in one tap;
   the goal then links to the offer's terms and says when they change.
+  Offers can be hidden, one by one or all those for new clients of banks you are already with.
   The list is bundled with the app from [`research/promos.json`](research/README.md) and refreshed weekly.
 - **Savings calculator** (opened from Offers): split an amount between savings accounts and compare combinations by net gain after
   tax, with balance limits, conditions and rates that change. Rates come from [`research/savings.json`](research/README.md);
