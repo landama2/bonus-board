@@ -8,6 +8,8 @@ import { type Condition, type Goal, addDays, dayOf, daysBetween, formatKc } from
 export { AUDIENCES };
 export type { Audience, Category, Change, Promo };
 export const DATA = raw as unknown as Dataset;
+/** Date of the newest thing in the data: single offers get corrected between the weekly updates, which `updated` leaves out. */
+export const DATA_DATE = DATA.changes.reduce((a, c) => (c.date > a ? c.date : a), DATA.updated);
 
 /** Shown in this order; a category appears only when it has offers. */
 export const CATEGORY_LABELS: Record<Category, string> = {
@@ -180,6 +182,17 @@ export function goalReward(p: Promo): number | undefined {
   return m ? Number(m[1]!.replace(/\s/g, '')) : undefined;
 }
 
+const goalTitle = (p: Promo) => `${p.bank}: ${p.product}`;
+
+/** The offer a goal was made from. Goals from before the link was stored are recognised by the texts they were given. */
+export const offerOf = (g: Goal, ps: Promo[] = DATA.promos): Promo | undefined =>
+  ps.find((p) => (g.offer ? p.id === g.offer : hasGoal(p) && g.title === goalTitle(p) && g.benefit === p.reward));
+
+/** The newest change to the goal's offer that the user hasn't seen. An offer that merely ended doesn't matter once signed up. */
+export const unseenChange = (g: Goal, cs: Change[] = DATA.changes): Change | undefined =>
+  cs.filter((c) => c.id === g.offer && c.kind === 'changed' && !!g.offerSeen && c.date > g.offerSeen)
+    .reduce<Change | undefined>((a, c) => (!a || c.date > a.date ? c : a), undefined);
+
 /** A draft goal for the editor; conditions still need their accounts picked. `ids` hands out condition ids. */
 export function goalFromOffer(p: Promo, now: Date, ids: () => number): Goal | null {
   const t = p.goal;
@@ -189,7 +202,7 @@ export function goalFromOffer(p: Promo, now: Date, ids: () => number): Goal | nu
     currency: c.kind === 'spend' || c.kind === 'deposit' || c.kind === 'balance' ? (c.currency ?? 'CZK') : undefined,
     label: c.kind === 'check' ? c.label : undefined,
   }));
-  const base = { id: 0, title: `${p.bank}: ${p.product}`, benefit: p.reward, reward: goalReward(p), conditions, order: 0, month: dayOf(now).slice(0, 7) };
+  const base = { id: 0, title: goalTitle(p), offer: p.id, offerSeen: DATA_DATE, benefit: p.reward, reward: goalReward(p), conditions, order: 0, month: dayOf(now).slice(0, 7) };
   if (t.schedule === 'window') {
     const start = dayOf(now);
     return { ...base, schedule: 'window', start, end: addDays(start, t.days ?? 30) };

@@ -43,6 +43,8 @@ export type Goal = {
   end?: string;            // window: 'YYYY-MM-DD', included
   reward?: number;         // CZK the bank pays: for each month met (see paysMonthly in rewards.ts), else once
   payDays?: number;        // days after the month or period ends by which it should arrive. Missing = PAY_DAYS.
+  offer?: string;          // id in research/promos.json of the offer it was made from
+  offerSeen?: string;      // date of the offer data the user has seen; later changes to the offer are pointed out
   order: number;
 };
 
