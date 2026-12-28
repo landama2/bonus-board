@@ -16,7 +16,8 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
   - one month only;
   - a date range, e.g. "within 30 days of signing up", where everything logged in the range adds up.
 - **Month:** progress per goal; log with **+1**, **+ Kč / + €**, **= balance** or a tick. What you log on an account counts
-  for every goal with the same kind of condition on it (e.g. one salary for two ČSOB benefits). In the last 5 days of the month
+  for every goal with the same kind of condition on it (e.g. one salary for two ČSOB benefits). Tap a condition, then an entry, to change
+  its amount, date or note. In the last 5 days of the month
   (or of a date range), goals that are behind are flagged, and the installed app's icon shows how many.
 - **Calendar reminders:** add one goal (when editing it) or all of them (Settings) to the phone's calendar, as an `.ics` file.
 - **History:** met / missed for the last 12 months.
@@ -31,7 +32,7 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
   tax, with balance limits, conditions and rates that change. Rates come from [`research/savings.json`](research/README.md);
   you can also enter your own. **Find the best split** works out the best combination for the number of accounts, card payments
   and income you allow, including any own rates you entered.
-- **Settings:** JSON backup export and import.
+- **Settings:** JSON backup export and import. The Month screen asks for a new backup after 30 days.
 
 Data stays on the device, in the browser's `localStorage` (key `goals.data`). Nothing is sent anywhere: the Offers
 list ships inside the app, and only opening a source link leaves it.
@@ -47,4 +48,4 @@ npm run build   # production build into dist/
 
 Design: [`docs/design.md`](docs/design.md). `research/` holds the weekly-updated dataset of Czech bank promotions behind
 the Offers tab: see [`research/README.md`](research/README.md). Every push to `main` deploys to GitHub Pages
-(`.github/workflows/deploy.yml`).
+(`.github/workflows/deploy.yml`); pull requests are linted, tested and built (`check.yml`).
