@@ -74,6 +74,7 @@ export type Entry = {
   kind?: AccountKind;     // account activity
   currency?: string;      // account activity of spend, deposit and balance. Missing = 'CZK'.
   conditionId?: number;   // checkbox
+  note?: string;
 };
 
 /** One account in a savings combination (see src/savings.ts). */
@@ -269,6 +270,21 @@ export function entriesFor(d: Data, g: Goal, c: Condition, m: string): Entry[] {
     ? (e: Entry) => (!g.start || e.date >= g.start) && (!g.end || e.date <= g.end)
     : (e: Entry) => e.month === m;
   return d.entries.filter((e) => countsFor(e, c) && inPeriod(e));
+}
+
+/** Changes an entry's amount, date or note; its month follows the date. */
+export function editEntry(d: Data, id: number, to: Pick<Entry, 'value' | 'date' | 'note'>): Data {
+  return { ...d, entries: d.entries.map((e) => (e.id === id ? { ...e, value: to.value, date: to.date, month: to.date.slice(0, 7), note: to.note?.trim() || undefined } : e)) };
+}
+
+/** Days after which the Month screen asks for a new backup. */
+export const BACKUP_DAYS = 30;
+
+/** Whether to ask for a backup: none for BACKUP_DAYS, or never and there is something that old to lose. `snoozed` and `last` are times in ms. */
+export function backupDue(d: Data, last: number | null, snoozed: number | null, now: Date): boolean {
+  if (snoozed && now.getTime() < snoozed) return false;
+  const since = last ? dayOf(new Date(last)) : d.entries.reduce<string | undefined>((a, e) => (!a || e.date < a ? e.date : a), undefined);
+  return d.goals.length > 0 && !!since && daysBetween(since, dayOf(now)) > BACKUP_DAYS;
 }
 
 /** Other goals active in `m` whose conditions read the same entries as `c` (none for a checkbox). */

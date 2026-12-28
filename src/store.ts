@@ -4,6 +4,7 @@ import { type Data, EMPTY, behind, migrate, monthOf } from './logic';
 // The whole data set is one JSON document in localStorage; small enough to rewrite on every change.
 const KEY = 'goals.data';
 const LAST = 'goals.lastExport';
+const SNOOZE = 'goals.backupSnooze';
 
 let cache: Data | null = null;
 /** Stored data that couldn't be read. The app then shows only the Recovery screen, so nothing overwrites it unasked. */
@@ -58,6 +59,10 @@ export function updateBadge() {
 }
 
 export const lastExport = (): number | null => Number(localStorage.getItem(LAST)) || null;
+
+/** The backup reminder stays away until this time (ms). */
+export const backupSnooze = (): number | null => Number(localStorage.getItem(SNOOZE)) || null;
+export const snoozeBackup = (days: number) => localStorage.setItem(SNOOZE, String(Date.now() + days * 86_400_000));
 
 export async function exportBackup(): Promise<boolean> {
   const ok = await shareFile(JSON.stringify(load(), null, 1), 'goals-backup');

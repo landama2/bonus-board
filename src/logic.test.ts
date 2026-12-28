@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Data, type Entry, type Goal, activeGoals, addDays, addMonths, allCurrencies, behind, behindText, conditionText, daysBetween, daysInMonth, daysLeft, formatKc, formatMoney,
+  type Data, type Entry, type Goal, activeGoals, addDays, addMonths, allCurrencies, backupDue, behind, behindText, conditionText, daysBetween, daysInMonth, daysLeft, editEntry, formatKc, formatMoney,
   goalError, goalMet, isActive, isDay, isFinished, isMonth, mark, monthOf, monthsBetween, parseAmount, parseBackup, progress, runStatus, sharedWith,
 } from './logic';
 
@@ -116,6 +116,25 @@ test('the reminder counts to the goals’ own deadlines', () => {
   assert.equal(text([month, win('2026-11-30')], 28), '3 days left: 2 goals are behind.');
   assert.equal(text([month, win('2026-11-28')], 27), '2 goals are behind: the first ends in 2 days.');
   assert.equal(text([month, win('2026-11-27')], 27), '2 goals are behind: the first ends today.');
+});
+
+test('editing an entry: the month follows the date, an empty note is dropped', () => {
+  const d: Data = { ...data, entries: [spent(1, 1, 100, '2026-11-05'), spent(2, 1, 50, '2026-11-06')] };
+  const next = editEntry(d, 1, { value: 120.5, date: '2026-10-31', note: ' Lidl ' });
+  assert.deepEqual(next.entries, [{ ...d.entries[0]!, value: 120.5, date: '2026-10-31', month: '2026-10', note: 'Lidl' }, d.entries[1]]);
+  assert.equal(editEntry(next, 1, { value: 1, date: '2026-10-31', note: ' ' }).entries[0]!.note, undefined);
+});
+
+test('backup reminder: over 30 days since the last one, or since the first entry', () => {
+  const d: Data = { ...data, entries: [pay(1, 1, '2026-11-20'), pay(2, 1, '2026-11-01')] };
+  const at = (s: string) => new Date(`${s}T12:00`);
+  assert.equal(backupDue(d, null, null, at('2026-12-01')), false);
+  assert.equal(backupDue(d, null, null, at('2026-12-02')), true);
+  assert.equal(backupDue(d, at('2026-11-20').getTime(), null, at('2026-12-20')), false);
+  assert.equal(backupDue(d, at('2026-11-20').getTime(), null, at('2026-12-21')), true);
+  assert.equal(backupDue(d, null, at('2026-12-09').getTime(), at('2026-12-08')), false, 'snoozed');
+  assert.equal(backupDue(d, null, at('2026-12-09').getTime(), at('2026-12-10')), true);
+  assert.equal(backupDue({ ...d, entries: [] }, null, null, at('2026-12-20')), false, 'nothing logged');
 });
 
 test('history marks', () => {

@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import Icon from '../Icon';
 import { askNumber, notify, toast } from '../Dialog';
+import EntryRow from '../EntryRow';
 import {
-  type Condition, type Data, type Goal, BEHIND_DAYS, activeGoals, addMonths, behind, behindText, conditionCurrency, conditionText, currencySymbol,
+  type Condition, type Data, type Goal, BACKUP_DAYS, BEHIND_DAYS, activeGoals, addMonths, backupDue, behind, behindText, conditionCurrency, conditionText, currencySymbol,
   dayLabel, dayOf, daysBetween, daysInMonth, daysLeft, entriesFor, entrySubject, formatMoney, goalMet, monthLabel, monthOf, nextId, parseAmount, progress, progressText, runStatus, sharedWith, windowDaysLeft,
 } from '../logic';
 import { dayShort, offerOf, unseenChange } from '../offers';
 import { dueRewards, total } from '../rewards';
 import { go } from '../route';
 import { accountColor, TabScreen } from '../Shell';
-import { update, useData } from '../store';
+import { backupSnooze, exportBackup, lastExport, snoozeBackup, update, useData } from '../store';
 
 // Today; logged into a past or future month, it is dated on that month's last day. A window goal's entry stays inside the window.
 const entryDate = (m: string, g: Goal) => {
@@ -87,13 +88,7 @@ function ConditionRow({ d, g, c, m }: { d: Data; g: Goal; c: Condition; m: strin
         <ul className="entries">
           {entries.length === 0 && <li className="muted">Nothing logged {scope}.</li>}
           {c.kind === 'balance' && entries.length > 0 && <li className="muted">The balance logged last counts. Log it again near the end.</li>}
-          {entries.map((e) => (
-            <li key={e.id}>
-              <span>{dayLabel(e.date)}</span>
-              <span>{c.kind === 'count' ? '1 payment' : formatMoney(e.value, cur)}</span>
-              <button className="icon-btn small" aria-label="Delete entry" onClick={() => removeEntries((x) => x.id === e.id)}><Icon name="trash" size={18} /></button>
-            </li>
-          ))}
+          {entries.map((e) => <EntryRow key={e.id} e={e} inPeriod={(date) => entriesFor({ ...d, entries: [{ ...e, date, month: date.slice(0, 7) }] }, g, c, m).length > 0} />)}
           {shared.length > 0 && <li className="muted">Also counts for {shared.map((x) => `“${x.title}”`).join(', ')}.</li>}
         </ul>
       )}
@@ -152,6 +147,23 @@ function GoalCard({ d, g, m, late, now }: { d: Data; g: Goal; m: string; late: b
   );
 }
 
+function BackupBanner({ d, now }: { d: Data; now: Date }) {
+  const [, redraw] = useState(0); // the export and snooze times aren't part of the data
+  const last = lastExport();
+  if (!backupDue(d, last, backupSnooze(), now)) return null;
+  const done = () => redraw((n) => n + 1);
+  return (
+    <div className="banner tip" role="status">
+      <Icon name="download" />
+      <span>
+        <strong>{last ? `No backup for over ${BACKUP_DAYS} days.` : 'No backup yet.'}</strong> Your data is only on this device.{' '}
+        <button className="link" onClick={async () => { if (await exportBackup()) done(); }}>Export now</button>{' · '}
+        <button className="link" onClick={() => { snoozeBackup(7); done(); }}>Later</button>
+      </span>
+    </div>
+  );
+}
+
 export default function Month({ month }: { month: string }) {
   const d = useData();
   const now = new Date();
@@ -197,6 +209,8 @@ export default function Month({ month }: { month: string }) {
           <span><strong>{overdue.length === 1 ? '1 reward is' : `${overdue.length} rewards are`} overdue:</strong> {formatMoney(total(overdue))}. <button className="link" onClick={() => go('/history')}>Check</button></span>
         </div>
       )}
+
+      {month === current && <BackupBanner d={d} now={now} />}
 
       {d.accounts.length === 0 && d.goals.length === 0 && (
         <div className="panel intro">

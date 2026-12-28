@@ -263,3 +263,10 @@ A goal made from an offer keeps its id (`Goal.offer`) and the date of the offer 
 - Hidden offers are left out of the list, its counts and *Sign up before it ends*, and sit in a closed "Hidden" section under the list.
   An offer that is already a goal is not hidden by its bank. Set in the filter sheet or on an offer's page; not guessed from the accounts,
   whose bank is free text.
+
+## Editing entries, backup reminder, checks (2026-12-28)
+- **Entries** in a condition's list open a small form in place: amount, date, note (`Entry.note`, optional). The entry's month follows its date
+  (`editEntry`), so it can move to another month; a toast says so, with Undo. Deleting an entry can be undone too.
+- **Backup reminder** on the current month: over `BACKUP_DAYS` (30) since the last export, or since the oldest entry when there was none.
+  *Later* hides it for 7 days. Both times are kept on the device, outside the data.
+- **Pull requests** run lint, tests and build. The research check is not included: it fails once an offer's end date passes, whatever the change.
