@@ -218,3 +218,10 @@ Each colour has one meaning, and the words always say the same, so nothing depen
 - **Deadline: orange.** Filled within 7 days, outlined within 30, the same range as *Sign up before it ends* (`deadlineLevel`); grey otherwise.
 - **Only for a group** (`only`): dark outline. **Confirmed / From comparison sites**: plain grey text, as green now means cash.
 - Not coloured: the type, since the filter pills cover it and up to seven more hues would compete with the bank badges.
+
+## Fixes (2026-12-28)
+- **Expired offers:** an offer counts as ended once its `validUntil` has passed (`isEnded`), without waiting for the weekly update.
+  An `unclear` one stays unclear, since it may have been extended.
+- **Unreadable data:** when the stored data is damaged or from a newer version, the app shows only the Recovery screen (save a copy,
+  restore a backup, start over). The stored data stays as it is until the user replaces it; before, the next save overwrote it.
+- **Reminder banner:** counts to the deadlines of the goals that are behind (`behindText`), not always to the month's end.

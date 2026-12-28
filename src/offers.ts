@@ -19,8 +19,14 @@ export const CATEGORY_NAMES = CATEGORIES;
 /** Referral bonuses ("invite a friend"), shown in their own view on the Offers screen. */
 export const isReferral = (p: Promo) => !!p.referral;
 
+/**
+ * Over: marked ended, or its last sign-up day has passed since the weekly update. An unclear offer stays unclear
+ * after its date: the research marks it so when it may have been extended.
+ */
+export const isEnded = (p: Promo, today: string) => p.status === 'ended' || (p.status !== 'unclear' && !!p.validUntil && p.validUntil < today);
+
 /** Offers worth showing as current: active, upcoming or not yet clear. */
-export const isCurrent = (p: Promo) => p.status !== 'ended';
+export const isCurrent = (p: Promo, today: string) => !isEnded(p, today);
 
 /** The headline number: a rate for savings (`4,41 %`), else the best-case value in CZK. */
 export function headline(p: Promo): string {
@@ -42,12 +48,11 @@ export function deadlineLevel(p: Promo, today: string): 'urgent' | 'soon' | null
 
 /** The small "until" chip on a card. */
 export function untilText(p: Promo, today: string): string {
-  if (p.status === 'ended') return p.validUntil ? `Ended ${dayShort(p.validUntil)}` : 'Ended';
+  if (isEnded(p, today)) return p.validUntil ? `Ended ${dayShort(p.validUntil)}` : 'Ended';
   if (p.status === 'unclear') return 'Unclear';
   if (p.status === 'upcoming') return p.validFrom ? `From ${dayShort(p.validFrom)}` : 'Upcoming';
   const left = daysLeft(p, today);
   if (left == null) return 'No end date';
-  if (left <= 0) return 'Ended';
   if (left <= 7) return left === 1 ? 'Last day' : `${left} days left`;
   return `Until ${dayShort(p.validUntil!)}`;
 }

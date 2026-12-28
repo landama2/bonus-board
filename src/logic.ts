@@ -296,6 +296,15 @@ export function behind(d: Data, m: string, now: Date): Goal[] {
   });
 }
 
+/** The reminder banner's text for the goals that are behind: each goal has its own deadline, the month's end or its window's. */
+export function behindText(late: Goal[], now: Date): { lead: string; text: string } {
+  const left = late.map((g) => (g.schedule === 'window' ? windowDaysLeft(g, now) : daysLeft(now)));
+  const first = Math.min(...left);
+  const lead = first === 1 ? 'Last day' : `${first} days left`;
+  if (left.every((n) => n === first)) return { lead, text: late.length === 1 ? '1 goal is behind.' : `${late.length} goals are behind.` };
+  return { lead: `${late.length} goals are behind`, text: first === 1 ? 'the first ends today.' : `the first ends in ${first} days.` };
+}
+
 /** Fixed monthly run: months met so far vs. needed, and whether the reward is still reachable. */
 export type Run = { index: number; months: number; required: number; met: number; reachable: boolean; earned: boolean; perMonth: boolean };
 export function runStatus(d: Data, g: Goal, m: string, now: Date): Run | null {
