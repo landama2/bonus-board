@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
   type Audience, type Filters, type Promo, type RewardKind, AUDIENCES, CATEGORY_LABELS, DATA, DATA_DATE, REWARD_LABELS, bankBadge, changesByDate, dayLong,
-  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, filterQuery, hasGoal, headline, hiddenBy, isCurrent, isEnded, isReferral, offerOf, offerPrefs, parseFilters, rewardKind, sourceLabel, togglePref, typesIn, unseenChange, untilText,
+  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, freshOffers, filterQuery, hasGoal, headline, hiddenBy, isCurrent, isEnded, isReferral, markSeen, offerOf, offerPrefs, parseFilters, rewardKind, sourceLabel, togglePref, typesIn, unseenChange, untilText,
 } from '../offers';
 import { go, leave, swap } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
@@ -17,6 +17,13 @@ function Badge({ bank, size = 44 }: { bank: string; size?: number }) {
   return <span className={'bank-badge' + (b.initials.length > 2 ? ' long' : '')} aria-hidden="true" style={{ background: b.color, width: size, height: size }}>{b.initials}</span>;
 }
 
+/** Opening the tab marks everything as seen, but the labels stay until the app is next opened. */
+let visit: { seen?: string } | null = null;
+const useFresh = (today: string) => {
+  const d = useData();
+  return freshOffers(d, (visit ?? offerPrefs(d)).seen, today);
+};
+
 const REWARD_WORD: Record<RewardKind, string> = { cash: 'cash', rate: 'interest', perk: 'perk' };
 const DEADLINE_CHIP = { urgent: 'urgent', soon: 'due' } as const;
 
@@ -28,11 +35,12 @@ function Reward({ p }: { p: Promo }) {
 }
 
 /** Orange is only for deadlines; how sure we are stays plain text. */
-function Labels({ p, today }: { p: Promo; today: string }) {
+function Labels({ p, today, fresh }: { p: Promo; today: string; fresh?: 'new' | 'changed' }) {
   const added = useData().goals.some((g) => offerOf(g) === p);
   const level = deadlineLevel(p, today);
   return (
     <span className="offer-chips">
+      {fresh && <span className={`chip fresh ${fresh}`}>{KIND_LABEL[fresh]}</span>}
       {added && <span className="chip added"><Icon name="target" size={14} />Your goal</span>}
       <span className={`chip ${level ? DEADLINE_CHIP[level] : 'neutral'}`}>{untilText(p, today)}</span>
       <span className="trust">{p.confidence === 'confirmed' ? <><Icon name="check" size={14} />Confirmed</> : 'From comparison sites'}</span>
@@ -41,29 +49,32 @@ function Labels({ p, today }: { p: Promo; today: string }) {
   );
 }
 
-function OfferCard({ p, today }: { p: Promo; today: string }) {
+function OfferCard({ p, today, fresh }: { p: Promo; today: string; fresh?: 'new' | 'changed' }) {
   return (
     <button className="offer" onClick={() => go(`/offer/${p.id}`)}>
       <Badge bank={p.bank} />
       <span className="offer-text">
         <span className="offer-top"><span className="offer-bank">{p.bank}</span><Reward p={p} /></span>
         <span className="offer-title">{p.title}</span>
-        <Labels p={p} today={today} />
+        <Labels p={p} today={today} fresh={fresh} />
       </span>
     </button>
   );
 }
 
-/** One line until opened: the latest run's changes, or all of them. */
-function Changes() {
+/** One line until opened: what is new to the user, else the latest run's changes, or all of them. */
+function Changes({ fresh }: { fresh: Map<string, 'new' | 'changed'> }) {
   const [all, setAll] = useState(false);
   const groups = changesByDate(DATA.changes);
   const latest = groups[0];
   if (!latest) return null;
+  // One line per offer: its newest entry of the kind it is labelled with.
+  const news = [...fresh].map(([id, kind]) => DATA.changes.find((c) => c.id === id && c.kind === kind)!);
+  const short = news.length ? news : latest.changes.slice(0, 5);
   return (
     <details className="panel changes">
-      <summary><h2>What changed</h2><span>{latest.changes.length} on {dayShort(latest.date)}</span><Icon name="down" size={18} /></summary>
-      {(all ? groups : [{ ...latest, changes: latest.changes.slice(0, 5) }]).map((g) => (
+      <summary><h2>What changed</h2>{news.length ? <span className="fresh">{news.length} new to you</span> : <span>{latest.changes.length} on {dayShort(latest.date)}</span>}<Icon name="down" size={18} /></summary>
+      {(all ? groups : [{ ...latest, changes: short }]).map((g) => (
         <div key={g.date}>
           {all && <h3 className="change-date">{dayLong(g.date)}</h3>}
           {g.changes.map((c, i) => (
@@ -74,7 +85,7 @@ function Changes() {
           ))}
         </div>
       ))}
-      {DATA.changes.length > 5 && (
+      {DATA.changes.length > short.length && (
         <button className="panel-more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `All ${DATA.changes.length} changes`}</button>
       )}
     </details>
@@ -147,6 +158,12 @@ export default function Offers({ params }: { params: URLSearchParams }) {
   };
   const clear = () => set({ types: [], hide: [], reward: null, confirmed: false, goal: false, sort: 'value' });
   const d = useData();
+  const fresh = useFresh(today);
+  const { seen } = offerPrefs(d);
+  useEffect(() => {
+    visit ??= { seen };
+    if (seen !== DATA_DATE) update(markSeen);
+  }, [seen]);
   const listed = DATA.promos.filter((p) => isCurrent(p, today));
   const current = listed.filter((p) => !hiddenBy(p, d));
   const hidden = filterOffers(listed.filter((p) => hiddenBy(p, d)), f);
@@ -166,7 +183,7 @@ export default function Offers({ params }: { params: URLSearchParams }) {
         <span className="text"><span className="name">Savings calculator</span></span>
         <Icon name="next" />
       </button>
-      <Changes />
+      <Changes fresh={fresh} />
 
       {soon.length > 0 && (
         <>
@@ -210,7 +227,7 @@ export default function Offers({ params }: { params: URLSearchParams }) {
       <FilterSheet sheet={sheet} f={f} set={set} count={shown.length} clear={clear} today={today} />
 
       {f.view === 'referrals' && <p className="summary">Bonuses for joining through an existing customer’s invite link or code. Most run all year; ask a friend who already uses the service.</p>}
-      {shown.map((p) => <OfferCard key={p.id} p={p} today={today} />)}
+      {shown.map((p) => <OfferCard key={p.id} p={p} today={today} fresh={fresh.get(p.id)} />)}
       {shown.length === 0 && <div className="empty"><p>No offers match these filters.</p><button className="link" onClick={clear}>Clear filters</button></div>}
       {hidden.length > 0 && (
         <details className="ended">

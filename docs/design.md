@@ -270,3 +270,9 @@ A goal made from an offer keeps its id (`Goal.offer`) and the date of the offer 
 - **Backup reminder** on the current month: over `BACKUP_DAYS` (30) since the last export, or since the oldest entry when there was none.
   *Later* hides it for 7 days. Both times are kept on the device, outside the data.
 - **Pull requests** run lint, tests and build. The research check is not included: it fails once an offer's end date passes, whatever the change.
+
+## New since the last visit (2026-12-29)
+- The Offers tab shows how many offers were added or changed since it was last opened. Ended and hidden offers don't count.
+- `Data.offers.seen` (optional) is the date of the offer data at that visit. Missing means never: the latest update counts as new.
+- Opening the tab clears the count. *New* / *Changed* chips on the cards, and "n new to you" in **What changed**, stay until the
+  app is next opened, so going into an offer and back doesn't lose them.

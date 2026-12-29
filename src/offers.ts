@@ -205,11 +205,31 @@ export function hiddenBy(p: Promo, d: Data): 'hand' | 'client' | null {
 }
 
 /** Adds or removes a bank the user is with, or an offer hidden by hand. */
-export function togglePref(d: Data, key: keyof OfferPrefs, value: string): Data {
+export function togglePref(d: Data, key: 'clientOf' | 'hidden', value: string): Data {
   const prefs = offerPrefs(d);
   const xs = prefs[key];
   return { ...d, offers: { ...prefs, [key]: xs.includes(value) ? xs.filter((x) => x !== value) : [...xs, value] } };
 }
+
+// ---------- new since the last visit ----------
+
+/**
+ * What was added or changed after `seen`, by offer id, newest change first; an offer both added and changed is new.
+ * Someone who never opened the Offers tab gets the latest update. Leaves out what they can't see: ended and hidden offers.
+ */
+export function freshOffers(d: Data, seen: string | undefined, today: string, { promos, changes }: Pick<Dataset, 'promos' | 'changes'> = DATA): Map<string, 'new' | 'changed'> {
+  const latest = changes.reduce((a, c) => (c.date > a ? c.date : a), '');
+  const shown = new Set(promos.filter((p) => isCurrent(p, today) && !hiddenBy(p, d)).map((p) => p.id));
+  const out = new Map<string, 'new' | 'changed'>();
+  for (const c of changes) {
+    if (c.kind === 'ended' || !shown.has(c.id) || !(seen ? c.date > seen : c.date === latest)) continue;
+    if (c.kind === 'new' || !out.has(c.id)) out.set(c.id, c.kind);
+  }
+  return out;
+}
+
+/** Remembers that the user has seen today's offer data. */
+export const markSeen = (d: Data): Data => ({ ...d, offers: { ...offerPrefs(d), seen: DATA_DATE } });
 
 /** A draft goal for the editor; conditions still need their accounts picked. `ids` hands out condition ids. */
 export function goalFromOffer(p: Promo, now: Date, ids: () => number): Goal | null {

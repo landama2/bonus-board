@@ -100,6 +100,7 @@ export type Finder = {
 export type OfferPrefs = {
   clientOf: string[]; // banks the user is with: their offers for new clients are hidden
   hidden: string[];   // ids of offers hidden one by one
+  seen?: string;      // date of the offer data when the Offers tab was last opened; missing = never
 };
 
 export type Data = { version: 3; accounts: Account[]; goals: Goal[]; entries: Entry[]; savings?: Plan; payouts?: Payout[]; offers?: OfferPrefs };
@@ -479,7 +480,7 @@ export function migrate(o: unknown): Data {
     !!p && Number.isInteger(p.id) && typeof p.title === 'string' && isMonth(p.month) && isDay(p.date) && Number.isFinite(p.amount)) : undefined;
   const texts = (xs: unknown) => (Array.isArray(xs) ? xs.filter((x): x is string => typeof x === 'string') : []);
   const prefs = d.offers as Partial<OfferPrefs> | null | undefined;
-  const offers = prefs && { clientOf: texts(prefs.clientOf), hidden: texts(prefs.hidden) };
+  const offers = prefs && { clientOf: texts(prefs.clientOf), hidden: texts(prefs.hidden), ...(isDay(prefs.seen) && { seen: prefs.seen }) };
   return { version: 3, accounts: d.accounts as Account[], goals, entries, ...(savings && { savings }), ...(payouts && { payouts }), ...(offers && { offers }) };
 }
 

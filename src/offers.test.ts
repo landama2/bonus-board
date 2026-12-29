@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Promo, DATA, DATA_DATE, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, goalFromOffer, goalReward, headline, hiddenBy, isCurrent, isEnded, isReferral, parseFilters, rewardKind,
+  type Promo, DATA, DATA_DATE, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, freshOffers, goalFromOffer, goalReward, headline, hiddenBy, isCurrent, isEnded, isReferral, markSeen, parseFilters, rewardKind,
   filterQuery, offerOf, togglePref, typesIn, unseenChange, untilText,
 } from './offers';
 import { type Goal, EMPTY, goalError, parseBackup } from './logic';
@@ -112,6 +112,22 @@ test('hidden offers: by hand, or for new clients of a bank the user is with', ()
   assert.deepEqual(parseBackup(JSON.stringify(hand)), hand);
   assert.deepEqual(parseBackup(JSON.stringify({ ...EMPTY, offers: { hidden: [1, 'a'] } })).offers, { clientOf: [], hidden: ['a'] });
   assert.deepEqual(togglePref(togglePref(hand, 'hidden', 'a'), 'clientOf', 'B').offers, { clientOf: [], hidden: [] });
+});
+
+test('new since the last visit: added and changed offers the user can see', () => {
+  const c = (date: string, id: string, kind: 'new' | 'changed' | 'ended') => ({ date, id, kind, text: '' });
+  const promos = [promo({ id: 'a' }), promo({ id: 'b' }), promo({ id: 'over', validUntil: '2026-12-27' }), promo({ id: 'mine', bank: 'B', newClients: true })];
+  const changes = [c('2026-12-28', 'a', 'changed'), c('2026-12-28', 'over', 'new'), c('2026-12-28', 'mine', 'new'), c('2026-12-21', 'a', 'new'), c('2026-12-21', 'b', 'changed'), c('2026-12-14', 'b', 'ended')];
+  const of = (seen?: string, d = EMPTY) => [...freshOffers(d, seen, '2026-12-28', { promos, changes })];
+  assert.deepEqual(of('2026-12-14'), [['a', 'new'], ['mine', 'new'], ['b', 'changed']]);
+  assert.deepEqual(of('2026-12-21'), [['a', 'changed'], ['mine', 'new']]);
+  assert.deepEqual(of('2026-12-28'), []);
+  assert.deepEqual(of(), of('2026-12-21'), 'never opened: the latest update');
+  assert.deepEqual(of('2026-12-21', togglePref(EMPTY, 'clientOf', 'B')), [['a', 'changed']]);
+  const d = markSeen(togglePref(EMPTY, 'hidden', 'a'));
+  assert.deepEqual(d.offers, { clientOf: [], hidden: ['a'], seen: DATA_DATE });
+  assert.deepEqual(parseBackup(JSON.stringify(d)), d);
+  assert.equal(freshOffers(d, d.offers!.seen, DATA_DATE).size, 0);
 });
 
 test('the reward amount is prefilled only when it is one plain amount', () => {

@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import Icon, { type IconName } from './Icon';
+import { dayOf } from './logic';
+import { freshOffers, offerPrefs } from './offers';
 import { go, leave } from './route';
+import { useData } from './store';
 
 export type Tab = 'month' | 'history' | 'goals' | 'offers' | 'accounts';
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -13,6 +16,8 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 
 /** A top-level screen: big title, optional actions on the right, content, and the tab bar. */
 export function TabScreen({ tab, title, actions, children }: { tab: Tab; title: ReactNode; actions?: ReactNode; children: ReactNode }) {
+  const d = useData();
+  const fresh = tab === 'offers' ? 0 : freshOffers(d, offerPrefs(d).seen, dayOf(new Date())).size;
   return (
     <div className="screen">
       <header className="topbar">
@@ -27,6 +32,7 @@ export function TabScreen({ tab, title, actions, children }: { tab: Tab; title: 
         {TABS.map((t) => (
           <button key={t.id} className={'tab' + (t.id === tab ? ' on' : '')} aria-current={t.id === tab ? 'page' : undefined} onClick={() => go(`/${t.id}`)}>
             <Icon name={t.icon} /><span>{t.label}</span>
+            {t.id === 'offers' && fresh > 0 && <span className="tab-count"><span aria-hidden="true">{fresh}</span><span className="sr-only">, {fresh} new or changed</span></span>}
           </button>
         ))}
       </nav>
