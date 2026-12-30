@@ -27,6 +27,7 @@ export function check(d: Dataset, today: string): string[] {
     if (!(p.category in CATEGORIES)) errs.push(`${at} unknown category "${p.category}".`);
     if (p.only != null && !(p.only in AUDIENCES)) errs.push(`${at} unknown group "${p.only}" in only.`);
     if (p.referral != null && p.referral !== true) errs.push(`${at} referral must be true or left out.`);
+    if (p.newAfter != null && !(p.newClients && (isDay(p.newAfter) || (Number.isInteger(p.newAfter) && Number(p.newAfter) > 0)))) errs.push(`${at} newAfter must be whole months or a date, and needs newClients.`);
     if (!['active', 'upcoming', 'ended', 'unclear'].includes(p.status)) errs.push(`${at} unknown status "${p.status}".`);
     if (!['confirmed', 'aggregator-only'].includes(p.confidence)) errs.push(`${at} unknown confidence "${p.confidence}".`);
     if (!p.conditions?.length) errs.push(`${at} list at least one condition.`);

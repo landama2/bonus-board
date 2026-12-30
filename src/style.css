@@ -340,3 +340,7 @@ h1, h2 { font-family: var(--display); margin: 0; }
 .chip.fresh.new { background: var(--ok-bg); color: var(--ok-ink); }
 .chip.fresh.changed { background: var(--accent-soft); color: var(--accent-soft-ink); }
 .changes summary span.fresh { color: var(--accent); font-weight: 600; }
+
+/* Your banks */
+.plain li .link { text-align: left; }
+.plain li .muted { flex: none; }

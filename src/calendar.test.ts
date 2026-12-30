@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarFile, reminder } from './calendar';
+import { bankFile, calendarFile, reminder } from './calendar';
 import type { Goal } from './logic';
 
 const goal = (o: Partial<Goal>): Goal => ({ id: 1, title: 'G', conditions: [{ id: 1, kind: 'check', label: 'x' }], schedule: 'monthly', month: '2026-09', order: 0, ...o });
@@ -36,4 +36,11 @@ test('the file: repeats, escaping, folding and line ends', () => {
   for (const s of ['DTSTAMP:20261210T080000Z', 'DTSTART:20261227T090000', 'RRULE:FREQ=MONTHLY;BYMONTHDAY=-5;UNTIL=20270224T090000',
     `SUMMARY:Check: ${title.replace(';', '\\;').replaceAll(',', '\\,')}`, 'DESCRIPTION:x\\n3 000 Kč']) assert.ok(whole.includes(`\r\n${s}\r\n`), s);
   assert.equal(calendarFile([goal({ endMonth: '2026-10' })], [], now), null);
+});
+
+test('a bank: one event on the day the user is a new client again', () => {
+  const file = bankFile('Česká spořitelna', '2027-06-15', new Date('2026-12-10T08:00:00Z')).replaceAll('\r\n ', '');
+  for (const s of ['DTSTART:20270615T090000', 'SUMMARY:Česká spořitelna: new client again']) assert.ok(file.includes(`\r\n${s}\r\n`), s);
+  assert.match(file, /UID:bank-[a-z0-9]+@bonus-board/);
+  assert.ok(!file.includes('RRULE'));
 });

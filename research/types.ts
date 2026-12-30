@@ -44,6 +44,8 @@ export type Promo = {
   referral?: true;         // only through an existing customer's invite link or code
   only?: Audience;         // only for this group; leave out when any adult can get it
   newClients?: true;       // an existing client of the bank can't get it; leave out when unsure
+  newAfter?: number | string; // with newClients: when a former client counts as new. A number: after that many months without an
+                           // account; a date: when the account was closed before it. Leave out when never, or the terms don't say
   title: string;           // one-line English summary
   reward: string;          // as the bank states it: '6 × 500 Kč', '5,5 % p.a. up to 250 000 Kč'
   rewardCzk?: number;      // best-case value in CZK, for sorting; leave out when it can't be estimated honestly

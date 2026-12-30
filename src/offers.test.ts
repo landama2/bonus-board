@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  type Promo, DATA, DATA_DATE, bankBadge, byValue, changesByDate, deadlineLevel, endingSoon, filterOffers, freshOffers, goalFromOffer, goalReward, headline, hiddenBy, isCurrent, isEnded, isReferral, markSeen, parseFilters, rewardKind,
-  filterQuery, offerOf, togglePref, typesIn, unseenChange, untilText,
+  type Promo, DATA, DATA_DATE, bankBadge, bankWait, byValue, changesByDate, deadlineLevel, eligibleFrom, endingSoon, filterOffers, freshOffers, goalFromOffer, goalReward, headline, hiddenBy, isCurrent, isEnded, isReferral, markSeen, newAgain, parseFilters, rewardKind,
+  filterQuery, offerOf, setLeft, togglePref, typesIn, unseenChange, untilText,
 } from './offers';
 import { type Goal, EMPTY, goalError, parseBackup } from './logic';
 
@@ -101,17 +101,36 @@ test('a goal knows its offer, and which changes to it are new', () => {
 
 test('hidden offers: by hand, or for new clients of a bank the user is with', () => {
   const p = promo({ id: 'a', bank: 'B', newClients: true, goal: { schedule: 'once', conditions: [{ kind: 'check', label: 'x' }] } });
-  assert.equal(hiddenBy(p, EMPTY), null);
+  assert.equal(hiddenBy(p, EMPTY, '2026-12-28'), null);
   const client = togglePref(EMPTY, 'clientOf', 'B');
-  assert.equal(hiddenBy(p, client), 'client');
-  assert.equal(hiddenBy(promo({ bank: 'B' }), client), null, 'open to existing clients');
-  assert.equal(hiddenBy(promo({ newClients: true }), client), null, 'another bank');
-  assert.equal(hiddenBy(DATA.promos[0]!, { ...togglePref(EMPTY, 'clientOf', DATA.promos[0]!.bank), goals: [goalFromOffer(DATA.promos[0]!, new Date(), () => 1)!] }), null, 'already a goal');
+  assert.equal(hiddenBy(p, client, '2026-12-28'), 'client');
+  assert.equal(hiddenBy(promo({ bank: 'B' }), client, '2026-12-28'), null, 'open to existing clients');
+  assert.equal(hiddenBy(promo({ newClients: true }), client, '2026-12-28'), null, 'another bank');
+  assert.equal(hiddenBy(DATA.promos[0]!, { ...togglePref(EMPTY, 'clientOf', DATA.promos[0]!.bank), goals: [goalFromOffer(DATA.promos[0]!, new Date(), () => 1)!] }, '2026-12-28'), null, 'already a goal');
   const hand = togglePref(client, 'hidden', 'a');
-  assert.equal(hiddenBy(p, hand), 'hand');
+  assert.equal(hiddenBy(p, hand, '2026-12-28'), 'hand');
   assert.deepEqual(parseBackup(JSON.stringify(hand)), hand);
   assert.deepEqual(parseBackup(JSON.stringify({ ...EMPTY, offers: { hidden: [1, 'a'] } })).offers, { clientOf: [], hidden: ['a'] });
   assert.deepEqual(togglePref(togglePref(hand, 'hidden', 'a'), 'clientOf', 'B').offers, { clientOf: [], hidden: [] });
+});
+
+test('banks the user left: hidden until they count as a new client again', () => {
+  assert.equal(eligibleFrom(12, '2026-01-15'), '2027-01-16');
+  assert.equal(eligibleFrom(6, '2026-08-31'), '2027-03-01', 'a shorter month');
+  assert.deepEqual([eligibleFrom('2025-01-01', '2024-12-31'), eligibleFrom('2025-01-01', '2025-01-01'), eligibleFrom(undefined, '2010-01-01')], ['2025-01-01', null, null]);
+  const p = promo({ bank: 'B', newClients: true, newAfter: 6 });
+  const d = setLeft(togglePref(EMPTY, 'clientOf', 'B'), 'B', '2026-08-10');
+  assert.deepEqual(d.offers, { clientOf: [], hidden: [], left: { B: '2026-08-10' } });
+  assert.deepEqual([hiddenBy(p, d, '2027-02-10'), newAgain(p, d, '2027-02-10')], ['left', false]);
+  assert.deepEqual([hiddenBy(p, d, '2027-02-11'), newAgain(p, d, '2027-02-11')], [null, true]);
+  assert.equal(hiddenBy(promo({ bank: 'B', newClients: true }), d, '2036-01-01'), 'left', 'terms don’t say when');
+  assert.equal(hiddenBy(promo({ bank: 'B' }), d, '2026-12-28'), null, 'open to anyone');
+  assert.deepEqual(parseBackup(JSON.stringify(d)), d);
+  assert.deepEqual(parseBackup(JSON.stringify({ ...EMPTY, offers: { left: { B: 'x' } } })).offers, { clientOf: [], hidden: [] });
+  assert.deepEqual(togglePref(d, 'clientOf', 'B').offers, { clientOf: ['B'], hidden: [] });
+  assert.deepEqual(setLeft(d, 'B', null).offers, { clientOf: [], hidden: [] });
+  assert.equal(bankWait('B', [p, promo({ bank: 'B', newAfter: 12 }), promo({ bank: 'C', newAfter: 24 }), promo({ bank: 'B', newAfter: '2025-01-01' })]), 12);
+  assert.deepEqual(['ČSOB', 'MONETA Money Bank', 'mBank'].map((b) => bankWait(b)), [12, 6, undefined]);
 });
 
 test('new since the last visit: added and changed offers the user can see', () => {

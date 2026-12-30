@@ -10,6 +10,7 @@
       "reward": "up to 1 500 Kč + up to 1 500 Kč cashback",
       "rewardCzk": 3000,
       "newClients": true,
+      "newAfter": 12,
       "audience": "new clients aged 18–64 with no ČSOB account in the last 12 months",
       "conditions": [
         "Open the account online in the ČSOB Smart app.",
@@ -74,6 +75,7 @@
       "reward": "1 000 Kč + 3 × 500 Kč",
       "rewardCzk": 2500,
       "newClients": true,
+      "newAfter": 12,
       "audience": "new clients aged 65+ with no ČSOB current account in the last year",
       "conditions": [
         "1 000 Kč when a pension of at least 15 000 Kč arrives in one of the first 3 months.",
@@ -103,6 +105,7 @@
       "reward": "6 × 500 Kč, or 10 % groceries / 50 % entertainment cashback up to 12 × 500 Kč",
       "rewardCzk": 6000,
       "newClients": true,
+      "newAfter": 6,
       "audience": "new clients 18+ with no personal current account at RB in the 6 months before signing up; students too",
       "conditions": [
         "Pick one of three rewards when opening the account; they exclude each other.",
@@ -166,6 +169,7 @@
       "reward": "10 × 400 Kč",
       "rewardCzk": 4000,
       "newClients": true,
+      "newAfter": 12,
       "audience": "new clients with no UniCredit account in the last 12 months and no other acquisition bonus in the last 3 years",
       "conditions": [
         "Open a START, OPEN or TOP account between 1 Oct and 31 Dec 2026.",
@@ -229,6 +233,7 @@
       "reward": "500 Kč + 500 Kč + cashback up to 6 × 200 Kč",
       "rewardCzk": 2200,
       "newClients": true,
+      "newAfter": 12,
       "audience": "new clients aged 15–25 with no UniCredit account in the last 12 months",
       "conditions": [
         "Enter a promo code generated in the Alive App when opening the account.",
@@ -315,6 +320,7 @@
       "reward": "10 % cashback, up to 500 Kč a month",
       "rewardCzk": 3000,
       "newClients": true,
+      "newAfter": 6,
       "audience": "new clients aged 15+, or people with no MONETA current account in the last 6 months",
       "conditions": [
         "Open a Tom Plus account by 5 January 2027 and pay with its debit card.",
@@ -382,6 +388,7 @@
       "reward": "3 000 Kč + 2 × 1 000 Kč",
       "rewardCzk": 5000,
       "newClients": true,
+      "newAfter": "2025-01-01",
       "audience": "clients with no mKonto or mKonto Business between 1 Jan 2025 and 4 Oct 2026; needs a trade licence (IČO) for the business account",
       "conditions": [
         "Open mKonto with the code BONUS, then mKonto Business (also with BONUS) within 3 days: 3 000 Kč.",
@@ -1983,6 +1990,7 @@
       "reward": "1 000 Kč + 3 × 500 Kč",
       "rewardCzk": 2500,
       "newClients": true,
+      "newAfter": 12,
       "audience": "new clients 18+ with no ČSOB or Poštovní spořitelna CZK current account in the last 12 months",
       "conditions": [
         "Open a Poštovní účet at a Czech Post office between 1 Nov 2026 and 31 Jan 2027.",
@@ -2031,6 +2039,7 @@
       "reward": "500 Kč + up to 1 500 Kč + up to 1 500 Kč cashback",
       "rewardCzk": 3500,
       "newClients": true,
+      "newAfter": 12,
       "audience": "DoKapsy app users 18+ whom ČSOB invited in the app or by e-mail, with no ČSOB current account in the last 12 months",
       "conditions": [
         "Open a Plus Konto online or by phone between 1 Nov and 31 Dec 2026.",
@@ -2391,6 +2400,7 @@
       "reward": "10 % cashback, up to 500 Kč a month",
       "rewardCzk": 3000,
       "newClients": true,
+      "newAfter": 6,
       "audience": "sole traders with no MONETA business current account in the last 6 months",
       "conditions": [
         "Open a Konto PRO podnikání by 5 January 2027 and pay with its debit card.",

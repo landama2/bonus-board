@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { dayOf } from '../logic';
 import {
   type Audience, type Filters, type Promo, type RewardKind, AUDIENCES, CATEGORY_LABELS, DATA, DATA_DATE, REWARD_LABELS, bankBadge, changesByDate, dayLong,
-  dayShort, daysLeft, deadlineLevel, endingSoon, filterOffers, freshOffers, filterQuery, hasGoal, headline, hiddenBy, isCurrent, isEnded, isReferral, markSeen, offerOf, offerPrefs, parseFilters, rewardKind, sourceLabel, togglePref, typesIn, unseenChange, untilText,
+  dayShort, daysLeft, deadlineLevel, eligibleFrom, endingSoon, filterOffers, freshOffers, filterQuery, hasGoal, headline, hiddenBy, isCurrent, isEnded, isReferral, markSeen, newAgain, offerOf, offerPrefs, parseFilters, rewardKind, sourceLabel, togglePref, typesIn, unseenChange, untilText,
 } from '../offers';
 import { go, leave, swap } from '../route';
 import { SubScreen, TabScreen } from '../Shell';
@@ -36,12 +36,14 @@ function Reward({ p }: { p: Promo }) {
 
 /** Orange is only for deadlines; how sure we are stays plain text. */
 function Labels({ p, today, fresh }: { p: Promo; today: string; fresh?: 'new' | 'changed' }) {
-  const added = useData().goals.some((g) => offerOf(g) === p);
+  const d = useData();
+  const added = d.goals.some((g) => offerOf(g) === p);
   const level = deadlineLevel(p, today);
   return (
     <span className="offer-chips">
       {fresh && <span className={`chip fresh ${fresh}`}>{KIND_LABEL[fresh]}</span>}
       {added && <span className="chip added"><Icon name="target" size={14} />Your goal</span>}
+      {newAgain(p, d, today) && <span className="chip added">New client again</span>}
       <span className={`chip ${level ? DEADLINE_CHIP[level] : 'neutral'}`}>{untilText(p, today)}</span>
       <span className="trust">{p.confidence === 'confirmed' ? <><Icon name="check" size={14} />Confirmed</> : 'From comparison sites'}</span>
       {p.only && <span className="chip only">Only {AUDIENCES[p.only].replace(/^[A-Z]/, (c) => c.toLowerCase())}</span>}
@@ -130,6 +132,7 @@ function FilterSheet({ sheet, f, set, count, clear, today }: {
             {banks.map((b) => <button key={b} aria-pressed={clientOf.includes(b)} onClick={() => update((d) => togglePref(d, 'clientOf', b))}>{b}</button>)}
           </div>
           <p className="hint">Hides their offers for new clients. Remembered, also after Clear all.</p>
+          <button className="link" onClick={() => go('/banks')}>I left a bank…</button>
         </div>
         <div>
           <label className="toggle"><input type="checkbox" checked={f.confirmed} onChange={(e) => set({ confirmed: e.target.checked })} />Confirmed by the bank</label>
@@ -165,8 +168,8 @@ export default function Offers({ params }: { params: URLSearchParams }) {
     if (seen !== DATA_DATE) update(markSeen);
   }, [seen]);
   const listed = DATA.promos.filter((p) => isCurrent(p, today));
-  const current = listed.filter((p) => !hiddenBy(p, d));
-  const hidden = filterOffers(listed.filter((p) => hiddenBy(p, d)), f);
+  const current = listed.filter((p) => !hiddenBy(p, d, today));
+  const hidden = filterOffers(listed.filter((p) => hiddenBy(p, d, today)), f);
   const soon = endingSoon(current, today);
   const shown = filterOffers(current, f);
   const ended = filterOffers(DATA.promos.filter((p) => isEnded(p, today)), f);
@@ -259,7 +262,9 @@ export function OfferDetail({ id }: { id: string }) {
   if (!p) return <SubScreen title="Offer" back="/offers"><p className="empty">This offer is no longer listed.</p></SubScreen>;
   const history = DATA.changes.filter((c) => c.id === p.id);
   const t = p.goal;
-  const why = hiddenBy(p, data);
+  const why = hiddenBy(p, data, today);
+  const left = p.newClients && offerPrefs(data).left?.[p.bank];
+  const from = left ? eligibleFrom(p.newAfter, left) : null;
   return (
     <SubScreen title="Offer" back="/offers">
       <section className="panel">
@@ -329,11 +334,14 @@ export function OfferDetail({ id }: { id: string }) {
       </section>
       {!isEnded(p, today) && (
         <section className="panel">
-          {why && <p>{why === 'hand' ? 'You hid this offer.' : `Hidden, because it is only for new clients and you are with ${p.bank}.`}</p>}
-          {why !== 'client' && <button className="secondary" onClick={() => update((d) => togglePref(d, 'hidden', p.id))}>{why ? 'Show this offer again' : 'Hide this offer'}</button>}
+          {why && <p>{why === 'hand' ? 'You hid this offer.' : why === 'client' ? `Hidden, because it is only for new clients and you are with ${p.bank}.`
+            : `Hidden, because it is only for new clients and you left ${p.bank} on ${dayLong(left as string)}. ${from ? `You count as new from ${dayLong(from)}${p.validUntil && from > p.validUntil ? ', after its sign-up ends' : ''}.` : 'It isn’t open to former clients, or its terms don’t say when it is.'}`}</p>}
+          {left && !why && from && <p>You left {p.bank} on {dayLong(left)}, long enough ago to count as a new client.</p>}
+          {(why === 'hand' || !why) && <button className="secondary" onClick={() => update((d) => togglePref(d, 'hidden', p.id))}>{why ? 'Show this offer again' : 'Hide this offer'}</button>}
           {why !== 'hand' && p.newClients && (offerPrefs(data).clientOf.includes(p.bank)
             ? <button className="secondary" onClick={() => update((d) => togglePref(d, 'clientOf', p.bank))}>I’m not with {p.bank}</button>
             : <button className="secondary" onClick={() => update((d) => togglePref(d, 'clientOf', p.bank))}>I’m already with {p.bank}</button>)}
+          {p.newClients && <button className="secondary" onClick={() => go('/banks')}>{left ? 'Change when I left' : `I left ${p.bank}`}</button>}
         </section>
       )}
       <button className="secondary" onClick={() => leave('/offers')}><Icon name="back" />All offers</button>

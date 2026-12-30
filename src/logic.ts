@@ -100,6 +100,7 @@ export type Finder = {
 export type OfferPrefs = {
   clientOf: string[]; // banks the user is with: their offers for new clients are hidden
   hidden: string[];   // ids of offers hidden one by one
+  left?: Record<string, string>; // banks the user left → last day with an account there
   seen?: string;      // date of the offer data when the Offers tab was last opened; missing = never
 };
 
@@ -154,6 +155,12 @@ const utc = (s: string) => Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7))
 export function addDays(s: string, n: number): string {
   const d = new Date(utc(s) + n * 86_400_000);
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+/** The same day `n` months later, or that month's last day when it is shorter. */
+export function addMonthsToDay(s: string, n: number): string {
+  const m = addMonths(s.slice(0, 7), n);
+  return `${m}-${String(Math.min(Number(s.slice(8)), daysInMonth(m))).padStart(2, '0')}`;
 }
 
 /** Days from `a` to `b` (same day is 0). */
@@ -480,7 +487,8 @@ export function migrate(o: unknown): Data {
     !!p && Number.isInteger(p.id) && typeof p.title === 'string' && isMonth(p.month) && isDay(p.date) && Number.isFinite(p.amount)) : undefined;
   const texts = (xs: unknown) => (Array.isArray(xs) ? xs.filter((x): x is string => typeof x === 'string') : []);
   const prefs = d.offers as Partial<OfferPrefs> | null | undefined;
-  const offers = prefs && { clientOf: texts(prefs.clientOf), hidden: texts(prefs.hidden), ...(isDay(prefs.seen) && { seen: prefs.seen }) };
+  const left = Object.entries(prefs?.left ?? {}).filter(([, day]) => isDay(day));
+  const offers = prefs && { clientOf: texts(prefs.clientOf), hidden: texts(prefs.hidden), ...(left.length && { left: Object.fromEntries(left) }), ...(isDay(prefs.seen) && { seen: prefs.seen }) };
   return { version: 3, accounts: d.accounts as Account[], goals, entries, ...(savings && { savings }), ...(payouts && { payouts }), ...(offers && { offers }) };
 }
 

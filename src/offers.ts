@@ -3,7 +3,7 @@
 
 import raw from '../research/promos.json';
 import { type Audience, type Category, type Change, type Dataset, type Promo, AUDIENCES, CATEGORIES } from '../research/types.ts';
-import { type Condition, type Data, type Goal, type OfferPrefs, addDays, dayOf, daysBetween, formatKc } from './logic';
+import { type Condition, type Data, type Goal, type OfferPrefs, addDays, addMonthsToDay, dayOf, daysBetween, formatKc } from './logic';
 
 export { AUDIENCES };
 export type { Audience, Category, Change, Promo };
@@ -197,15 +197,52 @@ export const unseenChange = (g: Goal, cs: Change[] = DATA.changes): Change | und
 
 export const offerPrefs = (d: Data): OfferPrefs => d.offers ?? { clientOf: [], hidden: [] };
 
-/** Why the user doesn't see an offer: hidden by hand, or only for new clients of a bank they are with (unless it is already a goal). */
-export function hiddenBy(p: Promo, d: Data): 'hand' | 'client' | null {
-  const { clientOf, hidden } = offerPrefs(d);
-  if (hidden.includes(p.id)) return 'hand';
-  return p.newClients && clientOf.includes(p.bank) && !d.goals.some((g) => offerOf(g) === p) ? 'client' : null;
+/** First day someone who left on `left` counts as a new client; null when they don't, or the terms don't say. See `newAfter` in research/types.ts. */
+export function eligibleFrom(newAfter: Promo['newAfter'], left: string): string | null {
+  if (newAfter == null) return null;
+  if (typeof newAfter === 'string') return left < newAfter ? addDays(left, 1) : null;
+  return addDays(addMonthsToDay(left, newAfter), 1);
 }
 
-/** Adds or removes a bank the user is with, or an offer hidden by hand. */
+/** Months a bank usually waits, from all its offers, ended ones too; the longest, to be safe. */
+export function bankWait(bank: string, ps: Promo[] = DATA.promos): number | undefined {
+  const months = ps.filter((p) => p.bank === bank).map((p) => p.newAfter).filter((n) => typeof n === 'number');
+  return months.length ? Math.max(...months) : undefined;
+}
+
+/**
+ * Why the user doesn't see an offer: hidden by hand, or only for new clients of a bank they are with or left too
+ * recently (unless it is already a goal).
+ */
+export function hiddenBy(p: Promo, d: Data, today: string): 'hand' | 'client' | 'left' | null {
+  const { clientOf, hidden, left } = offerPrefs(d);
+  if (hidden.includes(p.id)) return 'hand';
+  if (!p.newClients || d.goals.some((g) => offerOf(g) === p)) return null;
+  if (clientOf.includes(p.bank)) return 'client';
+  const day = left?.[p.bank];
+  if (!day) return null;
+  const from = eligibleFrom(p.newAfter, day);
+  return !from || from > today ? 'left' : null;
+}
+
+/** Left the bank long enough ago to get this offer for new clients. */
+export const newAgain = (p: Promo, d: Data, today: string) => {
+  const day = offerPrefs(d).left?.[p.bank];
+  const from = p.newClients && day ? eligibleFrom(p.newAfter, day) : null;
+  return !!from && from <= today;
+};
+
+/** Notes the last day the user had an account at a bank they left; null forgets it. */
+export function setLeft(d: Data, bank: string, day: string | null): Data {
+  const { left, clientOf, ...prefs } = offerPrefs(d);
+  const { [bank]: _, ...others } = left ?? {};
+  const next = day ? { ...others, [bank]: day } : others;
+  return { ...d, offers: { ...prefs, clientOf: clientOf.filter((b) => b !== bank), ...(Object.keys(next).length && { left: next }) } };
+}
+
+/** Adds or removes a bank the user is with (then no longer one they left), or an offer hidden by hand. */
 export function togglePref(d: Data, key: 'clientOf' | 'hidden', value: string): Data {
+  if (key === 'clientOf' && offerPrefs(d).left?.[value]) d = setLeft(d, value, null);
   const prefs = offerPrefs(d);
   const xs = prefs[key];
   return { ...d, offers: { ...prefs, [key]: xs.includes(value) ? xs.filter((x) => x !== value) : [...xs, value] } };
@@ -219,7 +256,7 @@ export function togglePref(d: Data, key: 'clientOf' | 'hidden', value: string): 
  */
 export function freshOffers(d: Data, seen: string | undefined, today: string, { promos, changes }: Pick<Dataset, 'promos' | 'changes'> = DATA): Map<string, 'new' | 'changed'> {
   const latest = changes.reduce((a, c) => (c.date > a ? c.date : a), '');
-  const shown = new Set(promos.filter((p) => isCurrent(p, today) && !hiddenBy(p, d)).map((p) => p.id));
+  const shown = new Set(promos.filter((p) => isCurrent(p, today) && !hiddenBy(p, d, today)).map((p) => p.id));
   const out = new Map<string, 'new' | 'changed'>();
   for (const c of changes) {
     if (c.kind === 'ended' || !shown.has(c.id) || !(seen ? c.date > seen : c.date === latest)) continue;

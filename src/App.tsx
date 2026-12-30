@@ -1,4 +1,5 @@
 import Accounts, { AccountEdit } from './screens/Accounts';
+import Banks from './screens/Banks';
 import GoalEdit from './screens/GoalEdit';
 import Goals from './screens/Goals';
 import History from './screens/History';
@@ -27,6 +28,7 @@ export default function App() {
   if (path === '/goals') return <Goals />;
   if (path === '/accounts') return <Accounts />;
   if (path === '/offers') return <Offers params={params} />;
+  if (path === '/banks') return <Banks />;
   if (path === '/savings') return <Savings />;
   if (path === '/settings') return <Settings />;
   return <Month month={month} />;

@@ -28,6 +28,7 @@ Live at **https://landama2.github.io/bonus-board/**. On a phone, open it in Chro
   the goal then links to the offer's terms and says when they change.
   The tab shows how many offers are new or changed since you last looked.
   Offers can be hidden, one by one or all those for new clients of banks you are already with.
+  For a bank you left, they come back once you count as a new client again, with a calendar reminder for that day.
   The list is bundled with the app from [`research/promos.json`](research/README.md) and refreshed weekly.
 - **Savings calculator** (opened from Offers): split an amount between savings accounts and compare combinations by net gain after
   tax, with balance limits, conditions and rates that change. Rates come from [`research/savings.json`](research/README.md);

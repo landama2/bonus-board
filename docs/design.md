@@ -276,3 +276,10 @@ A goal made from an offer keeps its id (`Goal.offer`) and the date of the offer 
 - `Data.offers.seen` (optional) is the date of the offer data at that visit. Missing means never: the latest update counts as new.
 - Opening the tab clears the count. *New* / *Changed* chips on the cards, and "n new to you" in **What changed**, stay until the
   app is next opened, so going into an offer and back doesn't lose them.
+
+## Banks the user left (2026-12-30)
+- `#/banks` ("Your banks", from the filter sheet and an offer's page): *Never*, *I'm with it* or *I left* for each bank with offers for new clients.
+  `Data.offers.left` (optional) maps a bank to the last day with an account there; a bank is never in both `left` and `clientOf`.
+- `newAfter` in `promos.json` says when a former client counts as new: after so many months, or if the account closed before a date.
+  Until then the offer is hidden; afterwards it is back with a *New client again* chip. Without `newAfter` it stays hidden.
+- The bank's own date uses the longest wait among its offers, ended ones too, and can be added to the calendar.

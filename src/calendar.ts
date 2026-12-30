@@ -28,6 +28,7 @@ export function reminder(g: Goal, now: Date): When | null {
   return stop && m >= stop ? null : { day: alertDay(m), monthly: true, last: stop && addMonths(stop, -1) };
 }
 
+const compact = (day: string) => day.replaceAll('-', '');
 const escape = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
 
 /** Lines are at most 75 bytes; longer ones continue on the next line after a space. */
@@ -44,28 +45,34 @@ function fold(line: string): string {
   return out;
 }
 
-/** The calendar file for these goals, or null when none has a reminder left. Events are at 9:00, wherever the phone is. */
+/** One event at 9:00, wherever the phone is. */
+const event = (now: Date, uid: string, day: string, title: string, text: string, repeat: string[] = []) => [
+  'BEGIN:VEVENT',
+  `UID:${uid}@bonus-board`, // the same thing added again replaces its event where the calendar supports it
+  `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`,
+  `DTSTART:${compact(day)}T090000`,
+  'DURATION:PT15M',
+  ...repeat,
+  `SUMMARY:${escape(title)}`,
+  `DESCRIPTION:${escape(text)}`,
+  'TRANSP:TRANSPARENT',
+  'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escape(title)}`, 'TRIGGER:PT0S', 'END:VALARM',
+  'END:VEVENT',
+];
+const calendar = (events: string[]) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bonus Board//EN', ...events, 'END:VCALENDAR', ''].map(fold).join('\r\n');
+
+/** The calendar file for the day the user counts as a new client of a bank again. */
+export const bankFile = (bank: string, day: string, now: Date) => calendar(event(now, `bank-${[...bank].map((c) => c.codePointAt(0)!.toString(36)).join('')}`, day,
+  `${bank}: new client again`, 'You should count as a new client from today. Look at the bank’s offers in Bonus Board, and check the terms before signing up.'));
+
+/** The calendar file for these goals, or null when none has a reminder left. */
 export function calendarFile(goals: Goal[], accounts: Account[], now: Date): string | null {
-  const compact = (day: string) => day.replaceAll('-', '');
-  const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '');
   const events = goals.flatMap((g) => {
     const w = reminder(g, now);
     if (!w) return [];
     const text = [...g.conditions.map((c) => conditionText(c, accounts)), ...(g.benefit ? [g.benefit] : [])].join('\n');
-    return [
-      'BEGIN:VEVENT',
-      `UID:goal-${g.id}-${g.month}@bonus-board`, // the same goal added again replaces its event where the calendar supports it
-      `DTSTAMP:${stamp}`,
-      `DTSTART:${compact(w.day)}T090000`,
-      'DURATION:PT15M',
-      ...(w.monthly ? [`RRULE:FREQ=MONTHLY;BYMONTHDAY=-${BEHIND_DAYS}${w.last ? `;UNTIL=${compact(alertDay(w.last))}T090000` : ''}`] : []),
-      `SUMMARY:${escape(`Check: ${g.title}`)}`,
-      `DESCRIPTION:${escape(text)}`,
-      'TRANSP:TRANSPARENT',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escape(g.title)}`, 'TRIGGER:PT0S', 'END:VALARM',
-      'END:VEVENT',
-    ];
+    const repeat = w.monthly ? [`RRULE:FREQ=MONTHLY;BYMONTHDAY=-${BEHIND_DAYS}${w.last ? `;UNTIL=${compact(alertDay(w.last))}T090000` : ''}`] : [];
+    return event(now, `goal-${g.id}-${g.month}`, w.day, `Check: ${g.title}`, text, repeat);
   });
-  if (!events.length) return null;
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bonus Board//EN', ...events, 'END:VCALENDAR', ''].map(fold).join('\r\n');
+  return events.length ? calendar(events) : null;
 }
