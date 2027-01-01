@@ -4,13 +4,13 @@ import { ask } from '../Dialog';
 import {
   type Condition, type ConditionKind, type Goal, type Schedule,
   accountCurrencies, addDays, addMonths, conditionCurrency, currencySymbol, dayLabel, dayOf, daysBetween, goalError,
-  isDay, isFinished, isMoney, isMonth, monthLabel, monthOf, needsAccount, nextId, parseAmount,
+  isDay, isFinished, isMoney, isMonth, monthLabel, monthOf, needsAccount, nextId, openAccount, parseAmount, NEW_ACCOUNT,
 } from '../logic';
 import { addToCalendar } from '../addToCalendar';
-import { DATA, goalFromOffer } from '../offers';
+import { DATA, goalFromOffer, offerOf } from '../offers';
 import { PAY_DAYS, paysMonthly } from '../rewards';
 import { go, leave } from '../route';
-import { SubScreen } from '../Shell';
+import { COLORS, SubScreen } from '../Shell';
 import { load, update, useData } from '../store';
 
 const KINDS: { id: ConditionKind; label: string; hint: string }[] = [
@@ -37,11 +37,15 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   const existing = id != null ? d.goals.find((g) => g.id === id) : undefined;
   const [g, setG] = useState<Goal>(() => {
     if (existing) return existing;
-    // From the Offers screen: prefilled from the offer; the accounts are still to pick.
+    // From the Offers screen: prefilled from the offer. The account is a new one, unless there is one at that bank to pick.
     const promo = offer ? DATA.promos.find((p) => p.id === offer) : undefined;
     let next = freshId([]);
     const fromOffer = promo && goalFromOffer(promo, new Date(), () => next++);
-    if (fromOffer) return fromOffer;
+    if (fromOffer) {
+      const bank = promo.bank.toLowerCase();
+      if (d.accounts.some((a) => !a.archived && `${a.bank ?? ''} ${a.name}`.toLowerCase().includes(bank))) return fromOffer;
+      return { ...fromOffer, conditions: fromOffer.conditions.map((c) => (needsAccount(c.kind) ? { ...c, accountId: NEW_ACCOUNT } : c)) };
+    }
     return { id: 0, title: '', conditions: [{ id: freshId([]), kind: 'count', target: 5, accountId: d.accounts.find((a) => !a.archived)?.id }], schedule: 'monthly', month, order: 0 };
   });
   const [targets, setTargets] = useState<Record<number, string>>(() =>
@@ -63,6 +67,7 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
   if (id != null && !existing) return <SubScreen title="Goal" back="/goals"><p className="empty">This goal no longer exists.</p></SubScreen>;
 
   const accounts = d.accounts.filter((a) => !a.archived || g.conditions.some((c) => c.accountId === a.id));
+  const bank = offerOf(g)?.bank; // an account there can be added along with the goal
   const accountOf = (c: Condition) => d.accounts.find((a) => a.id === c.accountId);
   const setCond = (cid: number, patch: Partial<Condition>) => setG({ ...g, conditions: g.conditions.map((c) => (c.id === cid ? { ...c, ...patch } : c)) });
   // A new kind or currency gets a new id, so a checkbox's ticks don't carry over to what it became.
@@ -77,13 +82,14 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
     renew(c, { kind, accountId: needsAccount(kind) ? c.accountId : undefined, label: kind === 'check' ? c.label : undefined, currency, target: undefined }, kind === 'count' ? '5' : '');
   };
   const setAccount = (c: Condition, accountId: number | undefined) => {
+    if (accountId === NEW_ACCOUNT) return setCond(c.id, { accountId }); // opened in the condition's currency
     const cur = accountCurrencies(d.accounts.find((a) => a.id === accountId));
     if (!isMoney(c.kind) || cur.includes(conditionCurrency(c))) return setCond(c.id, { accountId });
     renew(c, { accountId, currency: cur[0] }); // the new account doesn't hold the old currency
   };
   const addCond = () => {
     const nid = freshId(g.conditions);
-    setG({ ...g, conditions: [...g.conditions, { id: nid, kind: 'count', accountId: accounts[0]?.id }] });
+    setG({ ...g, conditions: [...g.conditions, { id: nid, kind: 'count', accountId: g.conditions.some((c) => c.accountId === NEW_ACCOUNT) ? NEW_ACCOUNT : accounts[0]?.id }] });
     setTargets({ ...targets, [nid]: '5' });
   };
 
@@ -114,13 +120,14 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
     if (!isMonth(next.month)) return setError('Pick the month.');
     const err = goalError(next);
     if (err) return setError(err);
-    update((x) => {
+    update((old) => {
+      const { data: x, goal } = openAccount(old, next, bank ?? '', COLORS[old.accounts.length % COLORS.length]!);
       const keep = new Set(x.goals.filter((y) => y.id !== next.id).flatMap((y) => y.conditions.map((c) => c.id)).concat(conditions.map((c) => c.id)));
       // Drop the ticks of removed checkboxes. Account activity stays: it belongs to the account, not to a goal.
       const entries = x.entries.filter((e) => e.conditionId == null || keep.has(e.conditionId));
-      if (existing) return { ...x, entries, goals: x.goals.map((y) => (y.id === next.id ? next : y)) };
+      if (existing) return { ...x, entries, goals: x.goals.map((y) => (y.id === next.id ? goal : y)) };
       const order = Math.max(-1, ...x.goals.map((y) => y.order)) + 1;
-      return { ...x, entries, goals: [...x.goals, { ...next, id: nextId(x.goals), order }] };
+      return { ...x, entries, goals: [...x.goals, { ...goal, id: nextId(x.goals), order }] };
     });
     leave('/goals');
   };
@@ -142,7 +149,7 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
 
   return (
     <SubScreen title={existing ? 'Edit goal' : 'New goal'} back="/goals" footer={<button className="primary" onClick={save}>Save</button>}>
-      {accounts.length === 0 && (
+      {accounts.length === 0 && !bank && (
         <div className="banner warn"><Icon name="alert" /><span>Add a card or account first, so conditions can point at it. <button className="link" onClick={() => go('/account/new')}>Add one</button></span></div>
       )}
       <label className="field">
@@ -258,8 +265,10 @@ export default function GoalEdit({ id, month, offer }: { id: number | null; mont
                 <span className="field-label">{c.kind === 'count' || c.kind === 'spend' ? 'Card' : 'Account'}</span>
                 <select className="input" value={c.accountId ?? ''} onChange={(e) => setAccount(c, e.target.value ? Number(e.target.value) : undefined)}>
                   <option value="">Choose…</option>
+                  {bank && <option value={NEW_ACCOUNT}>New account: {bank}</option>}
                   {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}{a.bank ? ` (${a.bank})` : ''}</option>)}
                 </select>
+                {c.accountId === NEW_ACCOUNT && <span className="hint">Added to Accounts when you save.</span>}
               </label>
             )}
             {isMoney(c.kind) && curs.length > 1 && (

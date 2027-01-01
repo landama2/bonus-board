@@ -235,8 +235,8 @@ Each colour has one meaning, and the words always say the same, so nothing depen
 - **History** starts with a Rewards panel: received this year and in total, still to come, a *Received* button per reward (the amount
   can be changed), and what has arrived. *All overdue have arrived* is for past months of a goal whose reward was entered later; those are
   dated when they were due. The Month screen shows a banner while something is overdue.
-- A payment copies its goal's title and stays when the goal is deleted. From an offer, the amount is prefilled only when its
-  reward is one plain amount, as `rewardCzk` is the best case.
+- A payment copies its goal's title and stays when the goal is deleted. From an offer, the amount is prefilled when its
+  reward is one plain amount, else from `goal.reward` in the dataset; never from `rewardCzk`, which is the best case.
 - **Not included:** rewards in other currencies, partial payments of one reward, and overdue rewards in the icon badge.
 
 ## Calendar reminders (2026-12-28)

@@ -31,6 +31,7 @@ export type GoalTemplate = {
   required?: number; // monthly: months that must be met, when fewer than all
   perMonth?: boolean; // monthly: each month met pays out on its own (e.g. 500 Kč for every month with 10 card payments)
   days?: number;     // window: days from the start (e.g. from signing up)
+  reward?: number;   // CZK for meeting these conditions: per month with perMonth, else once. Only when `reward` below isn't one plain amount
   conditions: { kind: 'count' | 'spend' | 'deposit' | 'balance' | 'check'; target?: number; currency?: string; label?: string }[];
 };
 

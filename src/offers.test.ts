@@ -4,7 +4,7 @@ import {
   type Promo, DATA, DATA_DATE, bankBadge, bankWait, byValue, changesByDate, deadlineLevel, eligibleFrom, endingSoon, filterOffers, freshOffers, goalFromOffer, goalReward, headline, hiddenBy, isCurrent, isEnded, isReferral, markSeen, newAgain, parseFilters, rewardKind,
   filterQuery, offerOf, setLeft, togglePref, typesIn, unseenChange, untilText,
 } from './offers';
-import { type Goal, EMPTY, goalError, parseBackup } from './logic';
+import { type Goal, EMPTY, NEW_ACCOUNT, goalError, openAccount, parseBackup } from './logic';
 
 const promo = (o: Partial<Promo>): Promo => ({
   id: 'x', bank: 'X', product: 'P', category: 'current-account', title: 'T', reward: '500 Kč', conditions: ['c'], status: 'active',
@@ -153,6 +153,24 @@ test('the reward amount is prefilled only when it is one plain amount', () => {
   const of = (reward: string) => goalReward(promo({ reward }));
   assert.deepEqual(['500 Kč', '2 500 Kč', '10 × 400 Kč', '300 Kč a month'].map(of), [500, 2500, 400, 300]);
   assert.deepEqual(['up to 1 500 Kč + up to 1 500 Kč cashback', '6 × up to 1 000 Kč + 2 000 Kč', '4,2 % p.a.', '1 Nike share'].map(of), [undefined, undefined, undefined, undefined]);
+});
+
+test('every cash offer that can be a goal prefills its reward', () => {
+  for (const p of DATA.promos.filter((x) => x.goal && rewardKind(x) === 'cash')) assert.ok(goalReward(p)! > 0, p.id);
+  const of = (id: string) => goalReward(DATA.promos.find((p) => p.id === id)!);
+  assert.deepEqual(['rb-novy-ucet-6x500-2026', 'csob-postovni-ucet-2500-2026', 'csobss-bonus-6x1000-2000-2026'].map(of), [500, 500, 2000]);
+});
+
+test('saving a goal can add the account at a bank the user is new to', () => {
+  const g = goalFromOffer(promo({ goal: { schedule: 'monthly', conditions: [{ kind: 'count', target: 5 }, { kind: 'deposit', target: 10, currency: 'EUR' }, { kind: 'check', label: 'x' }] } }), new Date(2026, 11, 7), () => 1)!;
+  const draft = { ...g, conditions: g.conditions.map((c) => (c.kind === 'check' ? c : { ...c, accountId: NEW_ACCOUNT })) };
+  assert.equal(goalError(draft), null);
+  const d = { ...EMPTY, accounts: [{ id: 4, name: 'Other' }] };
+  const out = openAccount(d, draft, 'X', '#000');
+  assert.deepEqual(out.data.accounts, [{ id: 4, name: 'Other' }, { id: 5, name: 'X', bank: 'X', color: '#000', currencies: ['EUR'] }]);
+  assert.deepEqual(out.goal.conditions.map((c) => c.accountId), [5, 5, undefined], 'one account for all conditions');
+  const picked = { ...draft, conditions: draft.conditions.map((c) => ({ ...c, accountId: 4 })) };
+  assert.equal(openAccount(d, picked, 'X', '#000').data, d, 'nothing added when an account was picked');
 });
 
 test('referral bonuses are told apart from the banks’ own promotions', () => {

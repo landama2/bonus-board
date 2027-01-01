@@ -42,7 +42,9 @@ This is the procedure a run follows. It is written as instructions to Claude.
      when the account must have been closed before it. Leave it out when former clients never qualify or the terms don't say.
    - `rewardCzk`: the best case in CZK, as a plain estimate (a rate bonus: the extra interest a year at the capped amount).
      Leave it out when you'd be guessing.
-   - `goal`: fill it in when the conditions map cleanly onto the app's goals (see `GoalTemplate` in `promos.ts`).
+   - `goal`: fill it in when the conditions map cleanly onto the app's goals (see `GoalTemplate` in `types.ts`).
+     For a cash offer whose `reward` isn't one plain amount ("up to…", "1 000 Kč + 3 × 500 Kč"), set `goal.reward` to the CZK that
+     meeting the goal's conditions pays: per month with `perMonth`, else once. It prefills the goal's reward.
    - Never invent a number, a date or a URL. When unsure, write `status: "unclear"` and the doubt in `notes`.
    **Then update `savings.json`** for every account in it, from the banks' rate notices first:
    - `tiers` hold the whole rate for each slice of the balance, including the slice above the last limit.

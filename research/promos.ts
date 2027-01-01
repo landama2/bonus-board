@@ -49,6 +49,7 @@ export function check(d: Dataset, today: string): string[] {
     if (g) {
       if (!['monthly', 'once', 'window'].includes(g.schedule)) errs.push(`${at} goal.schedule is invalid.`);
       if (!g.conditions?.length) errs.push(`${at} goal needs conditions.`);
+      if (g.reward != null && !(g.reward > 0)) errs.push(`${at} goal.reward must be a number above 0.`);
       if (g.required != null && (g.months == null || g.required > g.months)) errs.push(`${at} goal.required needs months, and not more than it.`);
     }
   }

@@ -442,6 +442,21 @@ export function goalError(g: Pick<Goal, 'title' | 'conditions'> & Partial<Goal>)
 
 export const nextId = (xs: { id: number }[]) => Math.max(0, ...xs.map((x) => x.id)) + 1;
 
+/** In a goal being edited: a condition on an account still to be added. Real ids start at 1. */
+export const NEW_ACCOUNT = 0;
+
+/** Adds the account at `bank` that the goal's NEW_ACCOUNT conditions ask for, if any, and points them at it. */
+export function openAccount(data: Data, goal: Goal, bank: string, color: string): { data: Data; goal: Goal } {
+  const on = goal.conditions.filter((c) => c.accountId === NEW_ACCOUNT);
+  if (!on.length) return { data, goal };
+  const id = nextId(data.accounts);
+  const held = [...new Set(on.filter((c) => isMoney(c.kind)).map(conditionCurrency))];
+  return {
+    data: { ...data, accounts: [...data.accounts, { id, name: bank, bank, color, currencies: held.length ? held : ['CZK'] }] },
+    goal: { ...goal, conditions: goal.conditions.map((c) => (c.accountId === NEW_ACCOUNT ? { ...c, accountId: id } : c)) },
+  };
+}
+
 // ---------- stored data and backup ----------
 
 type GoalV1 = Omit<Goal, 'schedule'> & { recurring?: boolean; schedule?: Schedule };

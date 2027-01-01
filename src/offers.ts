@@ -176,8 +176,9 @@ export function sourceLabel(s: Promo['sources'][number]): string {
 /** Can this offer be added as a goal? Only when the research mapped it onto the app's goals. */
 export const hasGoal = (p: Promo) => !!p.goal?.conditions.length;
 
-/** The CZK a goal earns, only when the reward is one plain amount ('500 Kč', '10 × 400 Kč', '300 Kč a month'); others are left to the user. */
+/** The CZK a goal earns: as noted in the dataset, or when the reward is one plain amount ('500 Kč', '10 × 400 Kč', '300 Kč a month'); others are left to the user. */
 export function goalReward(p: Promo): number | undefined {
+  if (p.goal?.reward != null) return p.goal.reward;
   const m = p.reward.match(/^(?:\d+\s×\s)?(\d[\d\s]*)\sKč(?: a month)?$/);
   return m ? Number(m[1]!.replace(/\s/g, '')) : undefined;
 }
